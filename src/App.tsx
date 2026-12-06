@@ -41,7 +41,7 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-4 pt-4 pb-28">
+    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-4 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
       <header className="flex items-center justify-between">
         <h1 className="flex items-center gap-2">
           <span aria-hidden="true" className="precio grid size-9 place-items-center rounded-lg bg-percha text-2xl">R</span>
@@ -58,8 +58,8 @@ export default function App() {
           </div>
         )}
         {tab === 'manual' && <ManualComparisonPage initialProducts={draft} />}
-        {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} />}
-        {tab === 'cuenta' && <AccountPage client={supabase} user={user} />}
+        {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} onOpenScanner={() => setTab('escaner')} />}
+        {tab === 'cuenta' && <AccountPage client={supabase} user={user} online={online} iaLista={isGeminiConfigured()} />}
       </main>
       <BarraInferior actual={tab} onIr={setTab} />
     </div>

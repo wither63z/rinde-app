@@ -30,7 +30,7 @@ test('del escaneo al Radar y a la verificación sin conexión', async ({ page, c
 
   await page.getByRole('button', { name: 'Radar', exact: true }).click()
   const ranking = page.getByRole('region', { name: 'Ranking de ahorro por categoría' })
-  await expect(ranking.getByText('despensa', { exact: true })).toBeVisible()
+  await expect(ranking.getByText('Despensa', { exact: true })).toBeVisible()
   await expect(ranking.getByText('33,3 % promedio')).toBeVisible()
 
   await context.setOffline(true)
