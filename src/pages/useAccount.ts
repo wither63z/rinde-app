@@ -1,21 +1,15 @@
 import { useEffect, useState } from 'react'
-import type { SupabaseClient, User } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { useSesion } from '../features/sesion/contexto'
 
 export type RindeRole = 'usuario' | 'inspector'
 
+/** Entrada: cliente Supabase · Proceso: usuario de Clerk + rol en profiles · Salida: usuario y si es inspector. */
 export function useAccount(client: SupabaseClient | null) {
-  const [user, setUser] = useState<User | null>(null)
+  const { usuario } = useSesion()
   const [profile, setProfile] = useState<{ id: string; role: RindeRole } | null>(null)
 
-  useEffect(() => {
-    if (!client) return
-    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
-    })
-    return () => subscription.unsubscribe()
-  }, [client])
-
-  const userId = user?.id
+  const userId = usuario?.id
   useEffect(() => {
     if (!client || !userId) return
     let active = true
@@ -28,5 +22,5 @@ export function useAccount(client: SupabaseClient | null) {
     return () => { active = false }
   }, [client, userId])
 
-  return { user, isInspector: Boolean(userId && profile?.id === userId && profile.role === 'inspector') }
+  return { user: usuario, isInspector: Boolean(userId && profile?.id === userId && profile.role === 'inspector') }
 }

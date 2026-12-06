@@ -69,7 +69,7 @@ export default function App() {
         )}
         {tab === 'manual' && <ManualComparisonPage initialProducts={draft} />}
         {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} onOpenScanner={() => setTab('escaner')} />}
-        {tab === 'cuenta' && <AccountPage client={supabase} user={user} online={online} iaLista={isGeminiConfigured()} />}
+        {tab === 'cuenta' && <AccountPage conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} />}
         </Suspense>
       </main>
       <BarraInferior actual={tab} onIr={setTab} />

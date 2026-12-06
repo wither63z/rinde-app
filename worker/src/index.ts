@@ -23,14 +23,19 @@ export function createDeps(env: Env): ScanDeps {
   const base = env.SUPABASE_URL.replace(/\/+$/, '')
   return {
     async verifyUser(token) {
-      const r = await fetch(`${base}/auth/v1/user`, { headers: supabaseHeaders(env, token) })
+      // Supabase valida el token de Clerk (proveedor externo) y devuelve su `sub` (migración 0007).
+      const r = await fetch(`${base}/rest/v1/rpc/usuario_actual`, {
+        method: 'POST',
+        headers: { ...supabaseHeaders(env, token), 'Content-Type': 'application/json' },
+        body: '{}',
+      })
       if (!r.ok) return null
-      const user = (await r.json()) as { id?: unknown }
-      return typeof user.id === 'string' ? user.id : null
+      const id: unknown = await r.json()
+      return typeof id === 'string' && id !== '' ? id : null
     },
 
     async consumeQuota(token) {
-      // RPC con el JWT del usuario: auth.uid() identifica a quién descontar (migración 0003).
+      // RPC con el token de Clerk: usuario_actual() identifica a quién descontar (migración 0007).
       const r = await fetch(`${base}/rest/v1/rpc/consume_gemini_quota`, {
         method: 'POST',
         headers: { ...supabaseHeaders(env, token), 'Content-Type': 'application/json' },

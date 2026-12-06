@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient'
+import { tokenSesion } from './tokenSesion'
 import { aiScanResponseSchema, type AiScanResponse } from '../schemas/rinde.schemas'
 import { calculateRealCost, type ComparisonError, type ComparisonResult } from '../lib/calculateRealCost'
 
@@ -18,11 +18,10 @@ const ENDPOINT_PRODUCCION = (import.meta.env.VITE_GEMINI_ENDPOINT as string | un
 
 export const isGeminiConfigured = () => __RINDE_GEMINI_ENABLED__ || ENDPOINT_PRODUCCION !== ''
 
-/** El Worker exige la sesión de Supabase; el servidor local no la necesita. */
+/** El Worker exige la sesión (token de Clerk); el servidor local no la necesita. */
 async function cabecerasAuth(): Promise<Record<string, string>> {
-  if (!ENDPOINT_PRODUCCION || !supabase) return {}
-  const { data } = await supabase.auth.getSession()
-  const token = data.session?.access_token
+  if (!ENDPOINT_PRODUCCION) return {}
+  const token = await tokenSesion()
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 

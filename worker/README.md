@@ -5,7 +5,7 @@ Proxy seguro entre la app (web publicada y APK) y Gemini. La clave de Gemini **n
 ```
 App (web / APK) ──POST /api/gemini/scan + JWT de Supabase──▶ Worker ──▶ Gemini
                                                    │
-                                                   ├─ /auth/v1/user       (¿sesión válida?)
+                                                   ├─ /rpc/usuario_actual  (¿token de Clerk válido?)
                                                    └─ rpc/consume_gemini_quota (¿le queda cupo?)
 ```
 

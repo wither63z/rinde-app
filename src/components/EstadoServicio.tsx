@@ -1,0 +1,32 @@
+import { Database, ShieldCheck, Sparkles, Wifi, type LucideIcon } from 'lucide-react'
+
+type Tono = 'ok' | 'aviso' | 'neutro'
+const PUNTO: Record<Tono, string> = { ok: 'bg-rinde', aviso: 'bg-aviso', neutro: 'bg-gris/50' }
+
+function Fila({ Icono, nombre, valor, tono }: { Icono: LucideIcon; nombre: string; valor: string; tono: Tono }) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-2.5">
+      <dt className="flex items-center gap-2.5 font-medium">
+        <Icono aria-hidden="true" size={18} className="text-gris" /> {nombre}
+      </dt>
+      <dd className="flex items-center gap-2 text-sm font-semibold">
+        <span aria-hidden="true" className={`size-2 rounded-full ${PUNTO[tono]}`} /> {valor}
+      </dd>
+    </div>
+  )
+}
+
+/** Estado de conexión, base de datos, sesión e IA, con texto (nunca solo color). */
+export function EstadoServicio({ online, conectado, clerk, iaLista }: { online: boolean; conectado: boolean; clerk: boolean; iaLista: boolean }) {
+  return (
+    <section className="panel-rinde" aria-labelledby="estado-servicio">
+      <h2 id="estado-servicio" className="titular text-lg">Estado del servicio</h2>
+      <dl className="mt-2 divide-y divide-borde">
+        <Fila Icono={Wifi} nombre="Conexión" valor={online ? 'En línea' : 'Sin conexión'} tono={online ? 'ok' : 'aviso'} />
+        <Fila Icono={Database} nombre="Supabase" valor={conectado ? 'Configurado' : 'Modo demo'} tono={conectado ? 'ok' : 'neutro'} />
+        <Fila Icono={ShieldCheck} nombre="Inicio de sesión" valor={clerk ? 'Clerk' : 'Invitado'} tono={clerk ? 'ok' : 'neutro'} />
+        <Fila Icono={Sparkles} nombre="Lectura con IA" valor={iaLista ? (online ? 'Disponible' : 'Sin conexión') : 'Solo manual'} tono={iaLista && online ? 'ok' : 'neutro'} />
+      </dl>
+    </section>
+  )
+}
