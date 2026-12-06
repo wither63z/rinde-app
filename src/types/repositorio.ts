@@ -1,4 +1,4 @@
-import type { PriceAlertInput, ProductInput, Unit } from '../schemas/rinde.schemas'
+import type { Category, PriceAlertInput, ProductInput, Unit } from '../schemas/rinde.schemas'
 import type { Winner } from '../lib/calculateRealCost'
 
 /**
@@ -17,6 +17,8 @@ export interface NewScan {
   winner: Winner
   savings_percent: number
   source: ScanSource
+  /** Para el ranking del Radar. Si falta, cuenta como 'otro'. */
+  category?: Category
   photo_paths?: string[]
 }
 
