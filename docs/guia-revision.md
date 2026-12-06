@@ -36,9 +36,9 @@
 
 | Comando | Qué cubre | Resultado del 06/12 |
 | --- | --- | --- |
-| `npm run check` | typecheck, ≤ 150 líneas, 54 pruebas Vitest (cálculo, lectura, Worker, formato) y build | ✓ |
+| `npm run check` | typecheck, ≤ 150 líneas, 69 pruebas Vitest (cálculo, lectura, Worker, contrato de fotos, formato) y build | ✓ |
 | `npm run lint` | oxlint | ✓ sin avisos |
-| `npm run test:e2e` | Playwright, Chrome con Gemini simulado: flujo hasta el Radar, solo B, respuesta parcial, cámara cancelada, 429/503/sin red con reintento, respuesta tardía, teclado y anuncios del escáner, 320 px y zoom 200 %, 5 tamaños de pantalla | ✓ 17/17 (`RINDE_E2E_BROWSER=chrome`) |
+| `npm run test:e2e` | Playwright, Chrome con Gemini simulado: flujo hasta el Radar, solo B, respuesta parcial, cámara cancelada, 429/503/sin red con reintento, respuesta tardía, teclado y anuncios del escáner, 320 px y zoom 200 %, fotos rechazadas 400/413, 5 tamaños de pantalla | ✓ 19/19 (`RINDE_E2E_BROWSER=chrome`) |
 | `npm run worker:check` | empaquetado del Worker (dry-run) | ✓ |
 | Android | Cámara real, modo avión real y permisos | Emulador ✓ (Codex). **Teléfono físico: pendiente.** |
 

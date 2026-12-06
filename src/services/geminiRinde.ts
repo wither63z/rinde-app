@@ -104,6 +104,7 @@ export async function fileToScanImage(file: File): Promise<ScanImage> {
 /** Traduce fallos de la API a mensajes accionables, sin exponer detalles internos. */
 export function mensajeDeError(err: unknown): string {
   if (err === 401 && ENDPOINT_PRODUCCION) return 'Inicia sesión para usar la lectura con IA, o usa el ajuste manual.'
+  if (err === 400) return 'La foto no es una imagen válida (JPEG, PNG o WebP). Vuelve a tomarla o usa el ajuste manual.'
   if (err === 413) return 'Las fotos son demasiado grandes. Vuelve a tomarlas.'
   const texto = err instanceof Error ? err.message : String(err)
   if (/abort/i.test(texto)) return 'Análisis cancelado'

@@ -64,3 +64,16 @@ test('una respuesta tardía no reaparece tras salir de la pantalla', async ({ pa
   await expect(duelo.getByText(/te ahorras/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Comparar', exact: true })).toBeDisabled()
 })
+
+for (const [status, mensaje] of [[400, /no es una imagen válida/], [413, /demasiado grandes/]] as const) {
+  test(`foto rechazada (${status}): explica el motivo, no ofrece reintentar y lleva al ajuste manual`, async ({ page }) => {
+    await page.route('**/api/gemini/scan', (route) => route.fulfill({ status, json: { error: 'rechazada' } }))
+    await cargarFotos(page)
+    await page.getByRole('button', { name: 'Comparar', exact: true }).click()
+
+    await expect(page.getByRole('alert')).toContainText(mensaje)
+    await expect(page.getByRole('button', { name: 'Reintentar con las mismas fotos' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Corregir a mano' }).click()
+    await expect(page.getByRole('heading', { name: 'Comparar productos' })).toBeVisible()
+  })
+}
