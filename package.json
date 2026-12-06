@@ -15,7 +15,8 @@
     "verificar": "node scripts/verificar-lineas.mjs",
     "check": "npm run typecheck && npm run verificar && npm test && npm run build",
     "worker:dev": "wrangler dev --cwd worker",
-    "worker:check": "wrangler deploy --dry-run --cwd worker --outdir ../node_modules/.tmp/worker-dist"
+    "worker:check": "wrangler deploy --dry-run --cwd worker --outdir ../node_modules/.tmp/worker-dist",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.0",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^9.1.0",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
