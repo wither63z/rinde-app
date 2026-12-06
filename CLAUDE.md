@@ -1,13 +1,15 @@
 # Rinde — reglas para humanos e IAs
 
-Fuente única del reparto, las reglas y los checks. Si otro documento (Google Doc, Whimsical, prompt) contradice esta página, manda esta página.
+Guía de contribución. El [README](README.md) orienta a quienes revisan el código. Los acuerdos y avances de cada rama se registran en MASTER_SPEC_RINDE.
 
 ## Reparto de carpetas (exclusivo)
 
-| Persona | Ramas | Carpetas propias |
-| --- | --- | --- |
-| William | `feat/core-ai-scanner`, `feat/offline-capacitor` | `src/schemas`, `src/lib`, `src/services`, `src/types`, `src/data`, `supabase/`, `capacitor.config.ts`, `android/`, `App.tsx` |
-| María | `feat/ui-forms-calculator`, `feat/radar-ahorro-landing` | `src/components`, `src/pages`, `src/index.css`, `landing/`, `brand/`, `src/data/mockComparisons.ts` |
+| Responsable | Ramas y áreas |
+| --- | --- |
+| William | Coordinación e integración en main; arquitectura y diagramas |
+| Claude | Escáner, pruebas de lectura, Worker de Gemini y landing |
+| Codex | Integración de la app, Manual, Radar, Cuenta, Playwright y Android |
+| María | Ícono definitivo y acceso al proyecto de Supabase |
 
 - Tocar una carpeta ajena = pedido en el tablero ("Bloqueos y pedidos"), no edición directa.
 - Cambiar un contrato (`src/schemas`, `src/types`, SQL) = avisar en la Bitácora de `MASTER_SPEC_RINDE` y actualizar los tres a la vez.
@@ -24,7 +26,7 @@ Dependencias solo hacia abajo: `schemas/types → lib (puras, con tests) → ser
 ## Reglamento de código
 
 - TypeScript estricto (`strict`, `noUncheckedIndexedAccess`), sin `any`.
-- Máximo 150 líneas por archivo en `src/` (`npm run verificar`).
+- Máximo 150 líneas por archivo de código, configuración o documentación, comprobado con `npm run verificar`. El lockfile y los archivos generados se excluyen en el script.
 - Comentario breve "Entrada · Proceso · Salida" en funciones importantes.
 - Antes de cada commit: `npm run check` (typecheck + verificar + test + build).
 - Finales de línea LF (`.gitattributes`).

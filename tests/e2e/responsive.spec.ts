@@ -1,0 +1,47 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+
+const sizes = [
+  { width: 320, height: 568 },
+  { width: 375, height: 812 },
+  { width: 667, height: 375 },
+  { width: 768, height: 1024 },
+  { width: 1440, height: 900 },
+]
+
+async function expectUsableAtBottom(page: Page, lastControl: Locator, navigation: Locator) {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  const layout = await page.evaluate(() => ({
+    width: window.innerWidth,
+    contentWidth: document.documentElement.scrollWidth,
+  }))
+  expect(layout.contentWidth).toBeLessThanOrEqual(layout.width)
+
+  const control = await lastControl.boundingBox()
+  const bar = await navigation.boundingBox()
+  expect(control, 'El último control debe estar en el documento').not.toBeNull()
+  expect(bar, 'La navegación inferior debe estar en el documento').not.toBeNull()
+  if (!control || !bar) return
+  expect(control.y).toBeGreaterThanOrEqual(0)
+  expect(control.y + control.height, 'La barra inferior no debe tapar el control').toBeLessThanOrEqual(bar.y + 1)
+  expect(control.x + control.width).toBeLessThanOrEqual(layout.width + 1)
+}
+
+for (const size of sizes) {
+  test(`las cuatro pantallas son utilizables a ${size.width}×${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await page.goto('/')
+    const nav = page.getByRole('navigation', { name: 'Secciones de Rinde' })
+    await expect(page.getByRole('heading', { name: 'Duelo en pasillo' })).toBeVisible()
+    await expectUsableAtBottom(page, page.getByRole('button', { name: /Probar ejemplo: Detergente/ }), nav)
+
+    await nav.getByRole('button', { name: 'Manual', exact: true }).click()
+    await expectUsableAtBottom(page, page.getByRole('button', { name: 'Guardar comparación' }), nav)
+
+    await nav.getByRole('button', { name: 'Radar', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Top de la semana' })).toBeVisible()
+    await expectUsableAtBottom(page, page.getByRole('button', { name: 'Enviar reporte' }), nav)
+
+    await nav.getByRole('button', { name: 'Cuenta', exact: true }).click()
+    await expectUsableAtBottom(page, page.getByRole('region', { name: 'Estado del servicio' }), nav)
+  })
+}
