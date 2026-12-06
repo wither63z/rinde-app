@@ -42,7 +42,7 @@ export function createDeps(env: Env): ScanDeps {
     async generate(body, signal) {
       const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY })
       const result = await ai.models.generateContent({
-        model: env.GEMINI_MODEL || 'gemini-2.5-flash',
+        model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
         contents: [
           {
             role: 'user',
