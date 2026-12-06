@@ -14,7 +14,7 @@ describe('ajustarDimensiones', () => {
 describe('motivoSinIa', () => {
   it('prioriza la falta de red y luego la falta de clave', () => {
     expect(motivoSinIa(false, true)).toMatch(/Sin conexión/)
-    expect(motivoSinIa(true, false)).toMatch(/VITE_GEMINI_API_KEY/)
+    expect(motivoSinIa(true, false)).toMatch(/GEMINI_API_KEY/)
     expect(motivoSinIa(true, true)).toBeNull()
   })
 })

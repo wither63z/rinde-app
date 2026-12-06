@@ -32,7 +32,7 @@ Dependencias solo hacia abajo: `schemas/types → lib (puras, con tests) → ser
 ## Seguridad
 
 - En el front solo claves publicables. `.env*` fuera de git (salvo `.env.example`).
-- `VITE_GEMINI_API_KEY` queda expuesta en el bundle: solo para demo. Antes de publicar, proxy en Worker/Edge Function.
+- `GEMINI_API_KEY` vive en el servidor local de Vite. Para web pública y APK, habilitar Gemini con un backend autenticado que gestione el secreto.
 - RLS en todas las tablas; el rol `inspector` solo se asigna desde el dashboard.
 - Datos de demostración 100 % ficticios. Nada de fotos ni datos reales de personas.
 - Solo se declara "probado" lo que se ejecutó de verdad (APK en celular real, Gemini con clave real, RLS contra la base real).

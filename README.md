@@ -61,7 +61,7 @@ npx cap open android    # compilar el APK en Android Studio
 
 ## Seguridad
 
-`VITE_GEMINI_API_KEY` queda dentro del bundle del cliente. Vale para desarrollo y demo; antes de publicar la web o el APK, mover la llamada a un Cloudflare Worker o Supabase Edge Function.
+Para probar Gemini, llena `GEMINI_API_KEY` en `.env.local` y ejecuta `npm run dev`. El navegador usa `/api/gemini/scan` en el servidor local de Vite. El build estático y el APK requieren un backend autenticado para habilitar Gemini en producción.
 
 ## Ramas
 

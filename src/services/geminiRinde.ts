@@ -1,19 +1,8 @@
-import { GoogleGenAI } from '@google/genai'
-import { z } from 'zod'
 import { aiScanResponseSchema, type AiScanResponse } from '../schemas/rinde.schemas'
 import { calculateRealCost, type ComparisonError, type ComparisonResult } from '../lib/calculateRealCost'
 
-/**
- * Envía 1 o 2 fotos a Gemini, valida el JSON con Zod y calcula el veredicto en TypeScript.
- *
- * Seguridad: con VITE_GEMINI_API_KEY la clave viaja en el bundle del cliente. Sirve para
- * desarrollo y demo; antes de publicar, mover esta llamada a un Worker/Edge Function.
- */
-
-const MODEL = (import.meta.env.VITE_GEMINI_MODEL as string | undefined) ?? 'gemini-2.5-flash'
-
 export interface ScanImage {
-  /** Base64 sin el prefijo `data:...;base64,`. */
+  /** Base64 sin el prefijo data URL. */
   base64: string
   mimeType: string
 }
@@ -23,67 +12,37 @@ export type ScanOutcome =
   | { status: 'invalid_ai_output'; issues: string[]; raw: string }
   | { status: 'error'; message: string }
 
-const PROMPT = `Eres un lector de etiquetas de supermercado.
-Analiza la(s) imagen(es) y devuelve SOLO JSON con el esquema indicado.
-- Un producto por cada envase o etiqueta de precio distinto (máximo 2).
-- price: precio final en la percha, como número (sin símbolo de moneda).
-- quantity + unit: contenido neto o rendimiento. Convierte kg→g y L→ml.
-  Si la etiqueta indica usos/lavadas (ej. "rinde 35 lavadas"), usa unit "usos".
-  Para comparar dos productos, ambos deben usar la MISMA unidad.
-- is_fake_offer_suspect: true si hay un cartel de oferta pero el contenido parece reducido
-  o el precio por unidad no mejora frente a la presentación regular.
-- ai_notes: breve explicación en español; indica si algún dato es ilegible o estimado.
-NO calcules precios unitarios ni porcentajes: eso lo hace la app.`
+export const isGeminiConfigured = () => __RINDE_GEMINI_ENABLED__
 
-/** JSON Schema derivado del contrato Zod, sin metadatos que la API no necesita. */
-function buildResponseJsonSchema(): Record<string, unknown> {
-  const { $schema: _ignored, ...schema } = z.toJSONSchema(aiScanResponseSchema) as Record<string, unknown>
-  return schema
-}
+declare const __RINDE_GEMINI_ENABLED__: boolean
 
-let client: GoogleGenAI | null = null
-function getClient(): GoogleGenAI | null {
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY as string | undefined
-  if (!apiKey) return null
-  client ??= new GoogleGenAI({ apiKey })
-  return client
-}
-
-export const isGeminiConfigured = () => Boolean(import.meta.env.VITE_GEMINI_API_KEY)
-
+/** Envía las fotos al servidor de Rinde y valida el resultado antes de calcular. */
 export async function scanProducts(images: ScanImage[], signal?: AbortSignal): Promise<ScanOutcome> {
   if (images.length < 1 || images.length > 2) {
     return { status: 'error', message: 'Envía 1 o 2 imágenes' }
   }
-  const ai = getClient()
-  if (!ai) return { status: 'error', message: 'Falta VITE_GEMINI_API_KEY' }
-
-  let raw = ''
+  if (!isGeminiConfigured()) return { status: 'error', message: 'Falta GEMINI_API_KEY en el servidor local.' }
   try {
-    const response = await ai.models.generateContent({
-      model: MODEL,
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            { text: PROMPT },
-            ...images.map((img) => ({ inlineData: { data: img.base64, mimeType: img.mimeType } })),
-          ],
-        },
-      ],
-      config: {
-        responseMimeType: 'application/json',
-        responseJsonSchema: buildResponseJsonSchema(),
-        temperature: 0,
-        abortSignal: signal,
-      },
+    const response = await fetch('/api/gemini/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ images }),
+      signal,
     })
-    raw = response.text ?? ''
-  } catch (err) {
-    return { status: 'error', message: mensajeDeError(err) }
+    if (!response.ok) {
+      return { status: 'error', message: mensajeDeError(response.status) }
+    }
+    const data: unknown = await response.json()
+    if (!data || typeof data !== 'object' || !('text' in data) || typeof data.text !== 'string') {
+      return { status: 'error', message: 'El servidor no devolvió una lectura válida.' }
+    }
+    return parseAiOutput(data.text)
+  } catch {
+    return {
+      status: 'error',
+      message: signal?.aborted ? 'Análisis cancelado' : 'Sin conexión con la IA. Usa el ajuste manual.',
+    }
   }
-
-  return parseAiOutput(raw)
 }
 
 /** Separado para poder probarlo sin red. */

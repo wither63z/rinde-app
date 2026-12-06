@@ -19,7 +19,7 @@ export interface Fotos {
 /** Motivo por el que no se puede usar la IA ahora (null = disponible). */
 export function motivoSinIa(online: boolean, configurada: boolean): string | null {
   if (!online) return 'Sin conexión: usa el ajuste manual o un caso de demostración.'
-  if (!configurada) return 'La IA no está configurada (falta VITE_GEMINI_API_KEY).'
+  if (!configurada) return 'La IA no está configurada (falta GEMINI_API_KEY).'
   return null
 }
 
