@@ -1,0 +1,62 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/** Etiquetas y respuestas 100 % ficticias; Gemini se simula interceptando el endpoint local. */
+const producto = (product_name: string, price: number | null, quantity: number, unit: string) => ({
+  product_name,
+  price,
+  quantity,
+  unit,
+  is_fake_offer_suspect: false,
+  ai_notes: '',
+})
+
+async function fotoFicticia(page: Page) {
+  await page.setContent('<h1>Etiqueta ficticia</h1>')
+  return page.locator('h1').screenshot()
+}
+
+async function simularGemini(page: Page, products: object[]) {
+  await page.route('**/api/gemini/scan', (route) => route.fulfill({ json: { text: JSON.stringify({ products }) } }))
+}
+
+test('una foto solo en B sigue siendo B al corregir a mano', async ({ page }) => {
+  await simularGemini(page, [producto('Arroz Prueba 2 kg', 2.3, 2000, 'g')])
+  const imagen = await fotoFicticia(page)
+  await page.goto('/')
+  await page.getByLabel('Tomar foto del producto B').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: imagen })
+  await page.getByRole('button', { name: 'Comparar', exact: true }).click()
+
+  await expect(page.getByText('Producto A: no se pudo leer. Repite la foto o escribe sus datos.')).toBeVisible()
+  await page.getByRole('button', { name: 'Corregir a mano' }).click()
+  await expect(page.getByRole('group', { name: 'Producto B' }).getByLabel('Nombre')).toHaveValue('Arroz Prueba 2 kg')
+  await expect(page.getByRole('group', { name: 'Producto A' }).getByLabel('Nombre')).toHaveValue('')
+})
+
+test('respuesta parcial: dice qué revisar, ofrece repetir la foto y conserva lo válido', async ({ page }) => {
+  await simularGemini(page, [producto('Aceite Prueba 1 L', 3.2, 1000, 'ml'), producto('Aceite Prueba 900 ml', null, 900, 'ml')])
+  const imagen = await fotoFicticia(page)
+  await page.goto('/')
+  await page.getByLabel('Tomar foto del producto A').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: imagen })
+  await page.getByLabel('Tomar foto del producto B').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: imagen })
+  await page.getByRole('button', { name: 'Comparar', exact: true }).click()
+
+  await expect(page.getByText('Producto B: revisa precio.')).toBeVisible()
+  const duelo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Duelo en pasillo' }) })
+  await expect(duelo.getByText(/te ahorras/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Repetir foto B' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Corregir a mano' }).click()
+  const b = page.getByRole('group', { name: 'Producto B' })
+  await expect(b.getByLabel('Nombre')).toHaveValue('Aceite Prueba 900 ml')
+  await expect(b.getByLabel('Cantidad')).toHaveValue('900')
+})
+
+test('volver de la cámara sin foto no cambia nada', async ({ page }) => {
+  await page.goto('/')
+  const comparar = page.getByRole('button', { name: 'Comparar', exact: true })
+  await expect(comparar).toBeDisabled()
+  await page.getByLabel('Tomar foto del producto A').setInputFiles([])
+  await expect(comparar).toBeDisabled()
+  await expect(page.getByText('Toma al menos una foto (puede tener los dos productos)')).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
