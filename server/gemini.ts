@@ -1,33 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { GoogleGenAI } from '@google/genai'
-import { z } from 'zod'
-import { aiScanResponseSchema } from '../src/schemas/rinde.schemas.ts'
+import { MAX_BODY_BYTES, PROMPT, buildResponseJsonSchema, parseScanBody, providerStatusToHttp } from './scanContract.ts'
 
-const PROMPT = `Eres un lector de etiquetas de supermercado.
-Analiza la(s) imagen(es) y devuelve SOLO JSON con el esquema indicado.
-- Un producto por cada envase o etiqueta de precio distinto (máximo 2).
-- price: precio final en la percha, como número (sin símbolo de moneda).
-- quantity + unit: contenido neto o rendimiento. Convierte kg→g y L→ml.
-  Si la etiqueta indica usos/lavadas (ej. "rinde 35 lavadas"), usa unit "usos".
-  Para comparar dos productos, ambos deben usar la MISMA unidad.
-- is_fake_offer_suspect: true si hay un cartel de oferta pero el contenido parece reducido
-  o el precio por unidad no mejora frente a la presentación regular.
-- ai_notes: breve explicación en español; indica si algún dato es ilegible o estimado.
-NO calcules precios unitarios ni porcentajes: eso lo hace la app.`
-
-/** JSON Schema derivado del contrato Zod, sin metadatos que la API no necesita. */
-function buildResponseJsonSchema(): Record<string, unknown> {
-  const { $schema: _ignored, ...schema } = z.toJSONSchema(aiScanResponseSchema) as Record<string, unknown>
-  return schema
-}
-
-const scanBody = z.object({
-  images: z.array(z.object({
-    base64: z.base64().min(4).max(2_000_000),
-    mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
-  })).min(1).max(2),
-})
-const bodyLimit = 4_010_000
+const bodyLimit = MAX_BODY_BYTES
 
 function json(response: ServerResponse, status: number, data: object) {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
@@ -76,8 +51,8 @@ export function createGeminiHandler(apiKey: string, model: string) {
     } catch {
       return json(response, 400, { error: 'JSON inválido.' })
     }
-    const parsed = scanBody.safeParse(body)
-    if (!parsed.success) return json(response, 400, { error: 'Envía una o dos imágenes válidas.' })
+    const parsed = parseScanBody(body)
+    if (!parsed.ok) return json(response, 400, { error: parsed.error })
 
     const cancel = new AbortController()
     response.once('close', () => cancel.abort())
@@ -101,10 +76,7 @@ export function createGeminiHandler(apiKey: string, model: string) {
       if (!response.destroyed) json(response, 200, { text: result.text ?? '' })
     } catch (error) {
       if (response.destroyed) return
-      const providerStatus = typeof error === 'object' && error !== null && 'status' in error
-        ? Number(error.status)
-        : 0
-      const status = [401, 403, 429].includes(providerStatus) ? providerStatus : 502
+      const status = providerStatusToHttp(error)
       json(response, status, { error: 'Gemini no pudo procesar las imágenes.' })
     }
   }

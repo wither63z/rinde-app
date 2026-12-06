@@ -1,0 +1,13 @@
+# Cloudflare Worker de Rinde: proxy seguro hacia Gemini.
+# Despliegue y secretos: worker/README.md
+name = "rinde-gemini"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+# URL pública del proyecto Supabase (no es secreta). Completar al tener el proyecto de María.
+SUPABASE_URL = ""
+# Web publicada + WebView del APK (Capacitor Android usa https://localhost) + dev local.
+ALLOWED_ORIGINS = "https://localhost,http://localhost:5173"
