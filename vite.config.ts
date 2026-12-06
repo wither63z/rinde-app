@@ -18,7 +18,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
       {
         name: 'rinde-local-gemini',
         configureServer(server) {
-          server.middlewares.use('/api/gemini/scan', createGeminiHandler(apiKey, env.GEMINI_MODEL || 'gemini-2.5-flash'))
+          server.middlewares.use('/api/gemini/scan', createGeminiHandler(apiKey, env.GEMINI_MODEL || 'gemini-3.5-flash-lite'))
         },
       },
     ],
