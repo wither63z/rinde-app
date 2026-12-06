@@ -80,7 +80,7 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
     })
     raw = response.text ?? ''
   } catch (err) {
-    return { status: 'error', message: err instanceof Error ? err.message : 'Error al llamar a Gemini' }
+    return { status: 'error', message: mensajeDeError(err) }
   }
 
   return parseAiOutput(raw)
@@ -122,4 +122,14 @@ export async function fileToScanImage(file: File): Promise<ScanImage> {
   })
   const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1)
   return { base64, mimeType: file.type || 'image/jpeg' }
+}
+
+/** Traduce fallos de la API a mensajes accionables, sin exponer detalles internos. */
+export function mensajeDeError(err: unknown): string {
+  const texto = err instanceof Error ? err.message : String(err)
+  if (/abort/i.test(texto)) return 'Análisis cancelado'
+  if (/429|RESOURCE_EXHAUSTED|quota/i.test(texto)) return 'Se agotó el cupo gratuito de la IA. Prueba en un minuto o usa el ajuste manual.'
+  if (/API key|401|403|PERMISSION_DENIED/i.test(texto)) return 'La clave de Gemini no es válida o no tiene permiso.'
+  if (/fetch|network/i.test(texto)) return 'Sin conexión con la IA. Usa el ajuste manual o un caso de demostración.'
+  return 'La IA no pudo leer las fotos. Intenta con más luz o usa el ajuste manual.'
 }

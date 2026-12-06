@@ -3,6 +3,7 @@ import { calculateRealCost, verdictText } from './lib/calculateRealCost'
 import { offlineComparisons } from './data/offlineComparisons'
 import { isSupabaseConfigured } from './services/supabaseClient'
 import { isGeminiConfigured } from './services/geminiRinde'
+import { ScannerScreen } from './features/scanner/ScannerScreen'
 
 type Tab = 'escaner' | 'radar'
 
@@ -80,7 +81,10 @@ export default function App() {
 
       <main className="flex-1">
         {tab === 'escaner' ? (
-          <OfflineDemo />
+          <div className="space-y-8">
+            <ScannerScreen />
+            <OfflineDemo />
+          </div>
         ) : (
           <p className="text-slate-500">Radar de Ahorro: pendiente (rama feat/radar-ahorro-landing).</p>
         )}
