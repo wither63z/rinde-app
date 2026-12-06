@@ -4,7 +4,7 @@ import type { ManualCompareInput, ProductInput } from '../schemas/rinde.schemas'
 import { obtenerRepositorio } from '../services/repositorio'
 
 export function ManualComparisonPage({ initialProducts }: {
-  initialProducts?: Partial<Record<'productA' | 'productB', ProductInput>>
+  initialProducts?: readonly Partial<ProductInput>[]
 }) {
   async function save({ productA, productB }: ManualCompareInput) {
     const result = calculateRealCost(productA, productB)

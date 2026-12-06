@@ -12,7 +12,7 @@ const fields = [
 ] as const
 
 interface Props {
-  initialProducts?: Partial<Record<'productA' | 'productB', ProductInput>>
+  initialProducts?: readonly Partial<ProductInput>[]
   onSave?: (products: ManualCompareInput) => Promise<void>
 }
 
@@ -21,8 +21,8 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
   const { register, control, handleSubmit, formState, setError, clearErrors } = useForm<ManualCompareInput>({
     resolver: zodResolver(manualCompareSchema),
     defaultValues: {
-      productA: { unit: 'g', ...initialProducts?.productA },
-      productB: { unit: 'g', ...initialProducts?.productB },
+      productA: { unit: 'g', ...initialProducts?.[0] },
+      productB: { unit: 'g', ...initialProducts?.[1] },
     },
     mode: 'onChange',
   })
