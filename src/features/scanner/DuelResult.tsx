@@ -1,6 +1,7 @@
 import { verdictText } from '../../lib/calculateRealCost'
 import type { AiProductExtraction } from '../../schemas/rinde.schemas'
 import type { DuelState } from './useDuelScan'
+import { asignarSlots } from './duelSlots'
 
 type Outcome = Extract<DuelState, { fase: 'resultado' }>['outcome']
 
@@ -25,8 +26,8 @@ function ProductoLeido({ letra, p, gana }: { letra: string; p: AiProductExtracti
 }
 
 /** Veredicto del duelo. Los números vienen de calculateRealCost, nunca de la IA. */
-export function DuelResult({ outcome }: { outcome: Outcome }) {
-  const [a, b] = outcome.extraction.products
+export function DuelResult({ outcome, conFoto }: { outcome: Outcome; conFoto: { A: boolean; B: boolean } }) {
+  const { A: a, B: b } = asignarSlots(conFoto, outcome.extraction.products)
   const c = outcome.comparison
   const ganador = c?.ok ? c.winner : null
 
@@ -34,7 +35,7 @@ export function DuelResult({ outcome }: { outcome: Outcome }) {
     <section aria-live="polite" className="space-y-3">
       {c === null && (
         <p className="rounded-xl bg-amber-50 p-3 text-amber-900">
-          Solo se detectó un producto. Agrega la foto del otro para compararlos.
+          Solo se leyó un producto: falta el otro para comparar.
         </p>
       )}
       {c && !c.ok && <p className="rounded-xl bg-red-50 p-3 font-semibold text-rinde-warn">{c.message}</p>}

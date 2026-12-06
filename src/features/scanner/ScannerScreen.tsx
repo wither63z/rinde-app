@@ -1,5 +1,7 @@
 import type { ProductInput } from '../../schemas/rinde.schemas'
 import { DuelResult } from './DuelResult'
+import { AvisosLectura } from './AvisosLectura'
+import { asignarSlots, paraAjusteManual, revisarLectura } from './duelSlots'
 import { PhotoSlot } from './PhotoSlot'
 import { useDuelScan } from './useDuelScan'
 
@@ -19,12 +21,18 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
   const hayFoto = fotos.A !== null || fotos.B !== null
   const motivoDesactivado = hayFoto ? null : 'Toma al menos una foto (puede tener los dos productos)'
 
-  const productosLeidos: Partial<ProductInput>[] =
+  const conFoto = { A: fotos.A !== null, B: fotos.B !== null }
+  const leidos: Partial<ProductInput>[] =
     estado.fase === 'resultado'
       ? estado.outcome.extraction.products.map(({ product_name, price, quantity, unit }) => ({ product_name, price, quantity, unit }))
       : estado.fase === 'fallo'
         ? estado.parciales
         : []
+  const porSlot = asignarSlots(conFoto, leidos)
+  const avisos =
+    estado.fase === 'resultado' || (estado.fase === 'fallo' && leidos.length > 0)
+      ? revisarLectura(porSlot, estado.fase === 'resultado' ? estado.outcome.comparison : null)
+      : []
 
   return (
     <section className="space-y-4">
@@ -53,7 +61,8 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
         </p>
       )}
 
-      {estado.fase === 'resultado' && <DuelResult outcome={estado.outcome} />}
+      {estado.fase === 'resultado' && <DuelResult outcome={estado.outcome} conFoto={conFoto} />}
+      <AvisosLectura avisos={avisos} conFoto={conFoto} onRepetir={(slot) => elegirFoto(slot, null)} />
       {estado.fase === 'fallo' && (
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-rinde-warn">
           {estado.motivo}
@@ -70,7 +79,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
           {onAjusteManual && (
             <button
               type="button"
-              onClick={() => onAjusteManual(productosLeidos)}
+              onClick={() => onAjusteManual(paraAjusteManual(porSlot))}
               className="min-h-11 rounded-lg bg-white font-medium ring-1 ring-slate-300"
             >
               Corregir a mano
