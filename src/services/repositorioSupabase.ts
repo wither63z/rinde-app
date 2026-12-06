@@ -13,10 +13,17 @@ import {
 
 /** Adapter real. La seguridad la imponen las políticas RLS de supabase/migrations. */
 export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
+  // Asegura el perfil antes de escribir (las FK de scans/price_alerts lo exigen). Idempotente.
+  const asegurarPerfil = async () => {
+    const { error } = await db.from('profiles').upsert({}, { onConflict: 'id', ignoreDuplicates: true })
+    if (error) throw error
+  }
+
   return {
     nombre: 'supabase',
 
     async guardarEscaneo(scan: NewScan) {
+      await asegurarPerfil()
       const { data, error } = await db.from('scans').insert(scan).select().single()
       if (error) throw error
       return data as Scan
@@ -31,6 +38,7 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
     },
 
     async reportarAlerta(alerta: PriceAlertInput) {
+      await asegurarPerfil()
       const { data, error } = await db.from('price_alerts').insert(alerta).select().single()
       if (error) throw error
       return data as PriceAlert
