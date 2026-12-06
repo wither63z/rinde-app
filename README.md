@@ -54,10 +54,12 @@ capacitor.config.ts
 
 ```bash
 npm run build
-npx cap add android     # una sola vez (rama feat/offline-capacitor)
-npx cap sync
-npx cap open android    # compilar el APK en Android Studio
+npx cap sync android
+cd android
+./gradlew assembleDebug
 ```
+
+En la rama `feat/offline-capacitor`, el proyecto Android ya está inicializado. Usa JDK 21 y el SDK de Android indicado en `android/variables.gradle`. En Windows ejecuta `.gradlew.bat assembleDebug`. El APK de prueba se genera en `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Seguridad
 
