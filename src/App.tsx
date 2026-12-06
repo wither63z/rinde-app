@@ -50,7 +50,7 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-4 pt-4 pb-28 lg:max-w-6xl lg:pb-10 lg:pl-64 lg:pr-8 lg:pt-6">
+    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-4 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:max-w-6xl lg:pb-10 lg:pl-64 lg:pr-8 lg:pt-6">
       <header className="flex items-center justify-between">
         <h1 className="flex items-center gap-2">
           <img src="/icons/icono-192.png" alt="" width="36" height="36" className="size-9 rounded-lg" />
@@ -68,8 +68,8 @@ export default function App() {
           </div>
         )}
         {tab === 'manual' && <ManualComparisonPage initialProducts={draft} />}
-        {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} />}
-        {tab === 'cuenta' && <AccountPage client={supabase} user={user} />}
+        {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} onOpenScanner={() => setTab('escaner')} />}
+        {tab === 'cuenta' && <AccountPage client={supabase} user={user} online={online} iaLista={isGeminiConfigured()} />}
         </Suspense>
       </main>
       <BarraInferior actual={tab} onIr={setTab} />

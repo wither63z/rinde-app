@@ -2,7 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { CATEGORIES, UNITS, priceAlertSchema, type PriceAlertInput } from '../schemas/rinde.schemas'
 
-const input = 'block w-full rounded-lg border border-slate-300 bg-white px-3 py-2'
+import { CATEGORY_LABEL } from './categoryLabels'
+
+const input = 'control-rinde'
 const optionalNumber = (value: string) => value === '' ? undefined : Number(value)
 
 export function PriceAlertForm({ onReport }: { onReport: (data: PriceAlertInput) => Promise<void> }) {
@@ -22,13 +24,13 @@ export function PriceAlertForm({ onReport }: { onReport: (data: PriceAlertInput)
   })
 
   return (
-    <form className="space-y-3 rounded-xl border border-slate-200 bg-white p-4" onSubmit={submit} noValidate>
-      <h3 className="font-semibold">Reportar una oferta</h3>
+    <form className="panel-rinde space-y-3" onSubmit={submit} noValidate>
+      <h3 className="titular text-lg">Reportar una oferta</h3>
       <label className="block">Producto<input className={input} maxLength={120} {...register('product_name')} /></label>
       <label className="block">Tienda (opcional)<input className={input} maxLength={120} {...register('store_name')} /></label>
       <label className="block">Categoría
         <select className={input} {...register('category')}>
-          {CATEGORIES.map((category) => <option key={category} value={category}>{category.replaceAll('_', ' ')}</option>)}
+          {CATEGORIES.map((category) => <option key={category} value={category}>{CATEGORY_LABEL[category]}</option>)}
         </select>
       </label>
       <label className="block">Tipo de reporte
@@ -56,10 +58,10 @@ export function PriceAlertForm({ onReport }: { onReport: (data: PriceAlertInput)
           </label>
         </>
       )}
-      <div role="alert" className="text-sm text-rinde-warn">
+      <div role="alert" className="text-sm text-aviso">
         {Object.entries(formState.errors).map(([key, error]) => error.message && <p key={key}>{error.message}</p>)}
       </div>
-      <button type="submit" disabled={formState.isSubmitting} className="rounded-lg bg-rinde-ink px-4 py-2 text-white">
+      <button type="submit" disabled={formState.isSubmitting} className="boton-rinde">
         {formState.isSubmitting ? 'Enviando…' : 'Enviar reporte'}
       </button>
     </form>

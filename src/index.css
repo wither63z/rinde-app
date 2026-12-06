@@ -50,3 +50,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+@utility panel-rinde {
+  @apply rounded-2xl border border-borde bg-white p-4;
+}
+
+@utility control-rinde {
+  @apply mt-1 block min-h-11 w-full rounded-xl border border-borde bg-white px-3 py-2 text-tinta;
+}
+
+@utility boton-rinde {
+  @apply min-h-11 w-full rounded-xl bg-tinta px-4 py-2 font-semibold text-white disabled:opacity-50;
+}

@@ -40,23 +40,23 @@ export function AuthForm({ signIn, signUp }: Props) {
   })
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-      <h2 className="text-xl font-semibold">{registering ? 'Crear cuenta' : 'Iniciar sesión'}</h2>
+    <form onSubmit={submit} noValidate className="panel-rinde space-y-3">
+      <h2 className="titular text-2xl">{registering ? 'Crear cuenta' : 'Iniciar sesión'}</h2>
       <label className="block">Correo
-        <input {...register('email')} type="email" autoComplete="email" className="block w-full rounded-lg border p-2" />
-        {formState.errors.email && <span className="text-rinde-warn">{formState.errors.email.message}</span>}
+        <input {...register('email')} type="email" autoComplete="email" className="control-rinde" />
+        {formState.errors.email && <span className="text-aviso">{formState.errors.email.message}</span>}
       </label>
       <label className="block">Contraseña
         <input {...register('password')} type="password" autoComplete={registering ? 'new-password' : 'current-password'}
-          className="block w-full rounded-lg border p-2" />
-        {formState.errors.password && <span className="text-rinde-warn">{formState.errors.password.message}</span>}
+          className="control-rinde" />
+        {formState.errors.password && <span className="text-aviso">{formState.errors.password.message}</span>}
       </label>
       {formState.errors.root && <p role="alert">{formState.errors.root.message}</p>}
       <p role="status">{status}</p>
-      <button type="submit" disabled={formState.isSubmitting} className="rounded-lg bg-rinde-ink px-4 py-2 text-white">
+      <button type="submit" disabled={formState.isSubmitting} className="boton-rinde">
         {registering ? 'Registrarme' : 'Entrar'}
       </button>
-      <button type="button" disabled={formState.isSubmitting} className="ml-3 underline" onClick={() => {
+      <button type="button" disabled={formState.isSubmitting} className="min-h-11 font-semibold underline" onClick={() => {
         setRegistering(!registering)
         setStatus('')
         clearErrors()

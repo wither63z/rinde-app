@@ -4,8 +4,9 @@ import { useForm, useWatch } from 'react-hook-form'
 import { calculateRealCost } from '../lib/calculateRealCost'
 import { CATEGORIES, categorySchema, manualCompareSchema, UNITS, type Category, type ManualCompareInput, type ProductInput } from '../schemas/rinde.schemas'
 import { ComparisonCard } from './ComparisonCard'
+import { CATEGORY_LABEL } from './categoryLabels'
 
-const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2'
+const input = 'control-rinde'
 const fields = [
   ['product_name', 'Nombre', 'text'],
   ['price', 'Precio (USD)', 'number'],
@@ -42,11 +43,11 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
 
   return (
     <form noValidate onSubmit={save} className="space-y-4">
-      <h2 className="text-xl font-semibold">Comparar productos</h2>
+      <h2 className="titular text-2xl">Comparar productos</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         {(['productA', 'productB'] as const).map((key) => (
-          <fieldset key={key} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-            <legend className="px-1 font-semibold">Producto {key === 'productA' ? 'A' : 'B'}</legend>
+          <fieldset key={key} className="panel-rinde space-y-3">
+            <legend className="titular rounded bg-percha px-2 py-1">Producto {key === 'productA' ? 'A' : 'B'}</legend>
             {fields.map(([name, label, type]) => (
               <label key={name} className="block text-sm font-medium">
                 {label}
@@ -60,7 +61,7 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
                   {...register(`${key}.${name}`, { valueAsNumber: type === 'number' })}
                 />
                 {formState.errors[key]?.[name]?.message && (
-                  <span className="text-rinde-warn">{formState.errors[key]?.[name]?.message}</span>
+                  <span className="text-aviso">{formState.errors[key]?.[name]?.message}</span>
                 )}
               </label>
             ))}
@@ -70,7 +71,7 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
                 {UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}
               </select>
               {formState.errors[key]?.unit?.message && (
-                <span className="text-rinde-warn">{formState.errors[key]?.unit?.message}</span>
+                <span className="text-aviso">{formState.errors[key]?.unit?.message}</span>
               )}
             </label>
           </fieldset>
@@ -78,7 +79,7 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
       </div>
       <div aria-live="polite">
         {result?.ok && <ComparisonCard result={result} />}
-        {result && !result.ok && <p className="text-rinde-warn">{result.message}</p>}
+        {result && !result.ok && <p className="text-aviso">{result.message}</p>}
       </div>
       {onSave && (
         <div className="space-y-3">
@@ -86,11 +87,11 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
             Categoría de la comparación
             <select aria-label="Categoría de la comparación" className={input} value={category}
               onChange={(event) => setCategory(categorySchema.parse(event.target.value))}>
-              {CATEGORIES.map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
+              {CATEGORIES.map((value) => <option key={value} value={value}>{CATEGORY_LABEL[value]}</option>)}
             </select>
           </label>
           <button type="submit" disabled={!result?.ok || formState.isSubmitting}
-            className="rounded-lg bg-rinde-ink px-4 py-2 text-white disabled:opacity-50">
+            className="boton-rinde">
             {formState.isSubmitting ? 'Guardando…' : 'Guardar comparación'}
           </button>
         </div>
