@@ -1,9 +1,9 @@
 // Entrada: archivos .ts/.tsx/.sql en src/ y supabase/ · Proceso: cuenta líneas · Salida: error si alguno supera el máximo.
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, extname } from 'node:path'
 
 const MAX = 150
-const ROOTS = ['src']
+const ROOTS = ['src', 'landing', 'worker', 'server'].filter((r) => existsSync(r))
 const EXT = new Set(['.ts', '.tsx'])
 
 function* walk(dir) {

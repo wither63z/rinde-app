@@ -1,0 +1,77 @@
+import { GoogleGenAI } from '@google/genai'
+import { PROMPT, buildResponseJsonSchema } from '../../server/scanContract.ts'
+import { handleScan, type ScanDeps } from './scanHandler.ts'
+
+/**
+ * Cloudflare Worker de producción para Gemini. Configuración en worker/wrangler.toml.
+ * Secretos (nunca en git): GEMINI_API_KEY, SUPABASE_ANON_KEY → `npx wrangler secret put …`.
+ */
+export interface Env {
+  GEMINI_API_KEY: string
+  GEMINI_MODEL?: string
+  SUPABASE_URL: string
+  SUPABASE_ANON_KEY: string
+  /** Lista separada por comas, ej. "https://rinde.pages.dev,https://localhost,capacitor://localhost" */
+  ALLOWED_ORIGINS: string
+}
+
+function supabaseHeaders(env: Env, token: string): Record<string, string> {
+  return { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
+}
+
+export function createDeps(env: Env): ScanDeps {
+  const base = env.SUPABASE_URL.replace(/\/+$/, '')
+  return {
+    async verifyUser(token) {
+      const r = await fetch(`${base}/auth/v1/user`, { headers: supabaseHeaders(env, token) })
+      if (!r.ok) return null
+      const user = (await r.json()) as { id?: unknown }
+      return typeof user.id === 'string' ? user.id : null
+    },
+
+    async consumeQuota(token) {
+      // RPC con el JWT del usuario: auth.uid() identifica a quién descontar (migración 0003).
+      const r = await fetch(`${base}/rest/v1/rpc/consume_gemini_quota`, {
+        method: 'POST',
+        headers: { ...supabaseHeaders(env, token), 'Content-Type': 'application/json' },
+        body: '{}',
+      })
+      return r.ok && (await r.json()) === true
+    },
+
+    async generate(body, signal) {
+      const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY })
+      const result = await ai.models.generateContent({
+        model: env.GEMINI_MODEL || 'gemini-2.5-flash',
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: PROMPT }, ...body.images.map(({ base64, mimeType }) => ({ inlineData: { data: base64, mimeType } }))],
+          },
+        ],
+        config: {
+          responseMimeType: 'application/json',
+          responseJsonSchema: buildResponseJsonSchema(),
+          temperature: 0,
+          abortSignal: signal,
+        },
+      })
+      return result.text ?? ''
+    },
+  }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const { pathname } = new URL(request.url)
+    if (pathname !== '/api/gemini/scan') return new Response('No encontrado', { status: 404 })
+    if (!env.GEMINI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+      return new Response(JSON.stringify({ error: 'Servicio no configurado.' }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      })
+    }
+    const allowedOrigins = env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+    return handleScan(request, createDeps(env), { allowedOrigins })
+  },
+}

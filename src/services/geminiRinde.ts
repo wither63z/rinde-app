@@ -1,3 +1,4 @@
+import { supabase } from './supabaseClient'
 import { aiScanResponseSchema, type AiScanResponse } from '../schemas/rinde.schemas'
 import { calculateRealCost, type ComparisonError, type ComparisonResult } from '../lib/calculateRealCost'
 
@@ -12,7 +13,18 @@ export type ScanOutcome =
   | { status: 'invalid_ai_output'; issues: string[]; raw: string }
   | { status: 'error'; message: string }
 
-export const isGeminiConfigured = () => __RINDE_GEMINI_ENABLED__
+/** Producción: URL completa del Worker (worker/). Vacío = servidor local de Vite en desarrollo. */
+const ENDPOINT_PRODUCCION = (import.meta.env.VITE_GEMINI_ENDPOINT as string | undefined)?.trim() ?? ''
+
+export const isGeminiConfigured = () => __RINDE_GEMINI_ENABLED__ || ENDPOINT_PRODUCCION !== ''
+
+/** El Worker exige la sesión de Supabase; el servidor local no la necesita. */
+async function cabecerasAuth(): Promise<Record<string, string>> {
+  if (!ENDPOINT_PRODUCCION || !supabase) return {}
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
 
 declare const __RINDE_GEMINI_ENABLED__: boolean
 
@@ -23,9 +35,9 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
   }
   if (!isGeminiConfigured()) return { status: 'error', message: 'Falta GEMINI_API_KEY en el servidor local.' }
   try {
-    const response = await fetch('/api/gemini/scan', {
+    const response = await fetch(ENDPOINT_PRODUCCION || '/api/gemini/scan', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(await cabecerasAuth()) },
       body: JSON.stringify({ images }),
       signal,
     })
@@ -85,6 +97,8 @@ export async function fileToScanImage(file: File): Promise<ScanImage> {
 
 /** Traduce fallos de la API a mensajes accionables, sin exponer detalles internos. */
 export function mensajeDeError(err: unknown): string {
+  if (err === 401 && ENDPOINT_PRODUCCION) return 'Inicia sesión para usar la lectura con IA, o usa el ajuste manual.'
+  if (err === 413) return 'Las fotos son demasiado grandes. Vuelve a tomarlas.'
   const texto = err instanceof Error ? err.message : String(err)
   if (/abort/i.test(texto)) return 'Análisis cancelado'
   if (/429|RESOURCE_EXHAUSTED|quota/i.test(texto)) return 'Se agotó el cupo gratuito de la IA. Prueba en un minuto o usa el ajuste manual.'
