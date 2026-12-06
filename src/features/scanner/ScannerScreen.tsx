@@ -9,10 +9,11 @@ interface Props {
    * Recibe los productos leídos (completos o parciales) o [] si no hubo lectura.
    */
   onAjusteManual?: (productos: Partial<ProductInput>[]) => void
+  onSignIn?: () => void
 }
 
 /** Duelo A/B: 1 o 2 fotos → Gemini → Zod → calculateRealCost. */
-export function ScannerScreen({ onAjusteManual }: Props) {
+export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
   const { fotos, estado, elegirFoto, analizar, reiniciar } = useDuelScan()
   const ocupado = estado.fase === 'analizando'
   const hayFoto = fotos.A !== null || fotos.B !== null
@@ -59,6 +60,11 @@ export function ScannerScreen({ onAjusteManual }: Props) {
         </p>
       )}
 
+      {estado.fase === 'fallo' && estado.requiresSignIn && onSignIn && (
+        <button type="button" onClick={onSignIn} className="min-h-11 rounded-lg bg-rinde-ink px-4 text-white">
+          Iniciar sesión
+        </button>
+      )}
       {(estado.fase === 'resultado' || estado.fase === 'fallo') && (
         <div className="grid grid-cols-2 gap-2">
           {onAjusteManual && (

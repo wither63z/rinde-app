@@ -9,7 +9,7 @@ export type DuelState =
   | { fase: 'captura' }
   | { fase: 'analizando' }
   | { fase: 'resultado'; outcome: Extract<ScanOutcome, { status: 'ok' }> }
-  | { fase: 'fallo'; motivo: string; parciales: Partial<ProductInput>[] }
+  | { fase: 'fallo'; motivo: string; parciales: Partial<ProductInput>[]; requiresSignIn?: boolean }
 
 export interface Fotos {
   A: File | null
@@ -19,7 +19,7 @@ export interface Fotos {
 /** Motivo por el que no se puede usar la IA ahora (null = disponible). */
 export function motivoSinIa(online: boolean, configurada: boolean): string | null {
   if (!online) return 'Sin conexión: usa el ajuste manual o un caso de demostración.'
-  if (!configurada) return 'La IA no está configurada (falta GEMINI_API_KEY).'
+  if (!configurada) return 'Gemini no está configurado en esta versión. Usa el ajuste manual.'
   return null
 }
 
@@ -75,7 +75,9 @@ export function useDuelScan() {
 
 export function aEstado(outcome: ScanOutcome): DuelState {
   if (outcome.status === 'ok') return { fase: 'resultado', outcome }
-  if (outcome.status === 'error') return { fase: 'fallo', motivo: outcome.message, parciales: [] }
+  if (outcome.status === 'error') {
+    return { fase: 'fallo', motivo: outcome.message, parciales: [], requiresSignIn: outcome.requiresSignIn }
+  }
   return {
     fase: 'fallo',
     motivo: 'La IA devolvió datos incompletos. Revísalos y corrígelos a mano.',

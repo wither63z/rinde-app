@@ -11,7 +11,7 @@ export interface ScanImage {
 export type ScanOutcome =
   | { status: 'ok'; extraction: AiScanResponse; comparison: ComparisonResult | ComparisonError | null }
   | { status: 'invalid_ai_output'; issues: string[]; raw: string }
-  | { status: 'error'; message: string }
+  | { status: 'error'; message: string; requiresSignIn?: boolean }
 
 /** Producción: URL completa del Worker (worker/). Vacío = servidor local de Vite en desarrollo. */
 const ENDPOINT_PRODUCCION = (import.meta.env.VITE_GEMINI_ENDPOINT as string | undefined)?.trim() ?? ''
@@ -33,7 +33,7 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
   if (images.length < 1 || images.length > 2) {
     return { status: 'error', message: 'Envía 1 o 2 imágenes' }
   }
-  if (!isGeminiConfigured()) return { status: 'error', message: 'Falta GEMINI_API_KEY en el servidor local.' }
+  if (!isGeminiConfigured()) return { status: 'error', message: 'Gemini no está configurado en esta versión. Usa el ajuste manual.' }
   try {
     const response = await fetch(ENDPOINT_PRODUCCION || '/api/gemini/scan', {
       method: 'POST',
@@ -42,7 +42,11 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
       signal,
     })
     if (!response.ok) {
-      return { status: 'error', message: mensajeDeError(response.status) }
+      return {
+        status: 'error',
+        message: mensajeDeError(response.status),
+        requiresSignIn: response.status === 401 && Boolean(ENDPOINT_PRODUCCION),
+      }
     }
     const data: unknown = await response.json()
     if (!data || typeof data !== 'object' || !('text' in data) || typeof data.text !== 'string') {
