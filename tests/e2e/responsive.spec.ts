@@ -9,9 +9,11 @@ const sizes = [
 ]
 
 async function expectUsableAtBottom(page: Page, lastControl: Locator, navigation: Locator) {
+  await lastControl.waitFor()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   const layout = await page.evaluate(() => ({
     width: window.innerWidth,
+    height: window.innerHeight,
     contentWidth: document.documentElement.scrollWidth,
   }))
   expect(layout.contentWidth).toBeLessThanOrEqual(layout.width)
@@ -22,7 +24,9 @@ async function expectUsableAtBottom(page: Page, lastControl: Locator, navigation
   expect(bar, 'La navegación inferior debe estar en el documento').not.toBeNull()
   if (!control || !bar) return
   expect(control.y).toBeGreaterThanOrEqual(0)
-  expect(control.y + control.height, 'La barra inferior no debe tapar el control').toBeLessThanOrEqual(bar.y + 1)
+  // En escritorio la navegación es lateral: no debe tapar el contenido por la izquierda.
+  if (bar.height >= layout.height - 1) expect(control.x).toBeGreaterThanOrEqual(bar.x + bar.width - 1)
+  else expect(control.y + control.height, 'La barra inferior no debe tapar el control').toBeLessThanOrEqual(bar.y + 1)
   expect(control.x + control.width).toBeLessThanOrEqual(layout.width + 1)
 }
 
