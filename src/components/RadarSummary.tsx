@@ -1,3 +1,4 @@
+import { FakeOfferAlertIllustration, SmartSavingsIllustration } from './illustrations'
 import { CATEGORY_LABEL } from './categoryLabels'
 import type { ResumenRadar } from '../lib/radar'
 
@@ -17,7 +18,9 @@ export function RadarSummary({ summary, hasAlerts, hasScans }: {
           <p className="text-sm text-gris">
             Últimos 7 días · Ofertas engañosas: {conteoSemana.oferta_falsa} · Reduflación: {conteoSemana.reduflacion}
           </p>
-          {topSemana.length === 0 ? <p>No se verificaron alertas esta semana.</p> : (
+          {topSemana.length === 0 ? (
+            <div className="panel-rinde flex items-center gap-4"><FakeOfferAlertIllustration size={88} className="shrink-0" /><p className="text-gris">No se verificaron alertas esta semana.</p></div>
+          ) : (
             <ul className="divide-y divide-borde rounded-2xl border border-borde bg-white">
               {topSemana.map((alert) => (
                 <li className="p-3" key={alert.id}>
@@ -34,7 +37,9 @@ export function RadarSummary({ summary, hasAlerts, hasScans }: {
       {hasScans && (
         <section className="space-y-2" aria-labelledby="radar-ranking">
           <h3 className="titular text-lg" id="radar-ranking">Ranking de ahorro por categoría</h3>
-          {ranking.length === 0 ? <p>Guarda una comparación para ver tu ranking.</p> : (
+          {ranking.length === 0 ? (
+            <div className="panel-rinde flex items-center gap-4"><SmartSavingsIllustration size={88} className="shrink-0" /><p className="text-gris">Guarda una comparación para ver tu ranking.</p></div>
+          ) : (
             <ol className="divide-y divide-borde rounded-2xl border border-borde bg-white">
               {ranking.map((row) => (
                 <li key={row.category} className="flex items-start justify-between gap-3 p-3">

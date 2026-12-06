@@ -43,5 +43,7 @@ La app y la landing comparten esta marca. Fuente de verdad de los tokens: `src/i
 - **Avisos:** fondo `#fff4d6`, texto `aviso`, acción secundaria a la derecha.
 - **Casos offline:** carrusel horizontal con `scroll-snap`, tarjetas de 80 % de ancho con el veredicto y «Probar».
 
+- **Iconografía:** cero emojis y cero símbolos Unicode como iconos (⚠, ⇄, →) en la interfaz. Iconos funcionales solo con `lucide-react` (ya instalado; trazo 2–2,25, `aria-hidden` si hay texto al lado). Ilustraciones solo con los componentes SVG de `src/components/illustrations/` (`CompareDuelIllustration`, `SmartSavingsIllustration`, `FakeOfferAlertIllustration`), que aceptan `size` y `className` y usan los tokens de marca. Lo comprueba `scripts/verificar-emojis.mjs` dentro de `npm run verificar`.
+
 ## No hacer
 Degradados morados, sombras grandes en todo, emojis como iconos, píldoras técnicas, texto gris claro sobre blanco, animaciones que no respeten `prefers-reduced-motion`.

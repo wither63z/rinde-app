@@ -1,3 +1,5 @@
+import { ChevronsRight } from 'lucide-react'
+import { CompareDuelIllustration } from '../../components/illustrations'
 import { calculateRealCost, verdictText } from '../../lib/calculateRealCost'
 import { offlineComparisons } from '../../data/offlineComparisons'
 import type { ProductInput } from '../../schemas/rinde.schemas'
@@ -6,9 +8,12 @@ import type { ProductInput } from '../../schemas/rinde.schemas'
 export function CasosOffline({ onProbar }: { onProbar: (productos: ProductInput[]) => void }) {
   return (
     <section aria-labelledby="casos-offline" className="space-y-3">
-      <div className="flex items-baseline justify-between">
-        <h2 id="casos-offline" className="titular text-xl">Casos sin internet</h2>
-        <p className="text-sm text-gris lg:hidden">Desliza →</p>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <CompareDuelIllustration size={56} className="shrink-0" />
+          <h2 id="casos-offline" className="titular text-xl">Casos sin internet</h2>
+        </div>
+        <p className="flex items-center gap-1 text-sm text-gris lg:hidden">Desliza <ChevronsRight aria-hidden="true" size={16} /></p>
       </div>
       <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
         {offlineComparisons.map((c) => {

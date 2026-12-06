@@ -1,3 +1,4 @@
+import { ArrowRight, TriangleAlert } from 'lucide-react'
 import { verdictText } from '../../lib/calculateRealCost'
 import type { AiProductExtraction } from '../../schemas/rinde.schemas'
 import type { DuelState } from './useDuelScan'
@@ -14,10 +15,10 @@ function ProductoLeido({ letra, p, gana }: { letra: string; p: AiProductExtracti
       </p>
       <p className="font-semibold">{p.product_name}</p>
       <p className="precio text-base text-tinta">
-        {dinero(p.price)} por {numero(p.quantity)} {p.unit} → {costoUnitario(p.price / p.quantity)} por {p.unit === 'usos' ? 'uso' : p.unit}
+        {dinero(p.price)} por {numero(p.quantity)} {p.unit} <ArrowRight aria-label="equivale a" size={14} className="inline align-[-2px]" /> {costoUnitario(p.price / p.quantity)} por {p.unit === 'usos' ? 'uso' : p.unit}
       </p>
       {p.is_fake_offer_suspect && (
-        <p className="mt-1 text-sm font-semibold text-rinde-warn">⚠ Posible oferta engañosa</p>
+        <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-rinde-warn"><TriangleAlert aria-hidden="true" size={16} /> Posible oferta engañosa</p>
       )}
       {p.ai_notes && <p className="mt-1 text-xs text-gris">IA: {p.ai_notes}</p>}
     </li>

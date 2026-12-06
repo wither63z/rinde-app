@@ -1,3 +1,4 @@
+import { ArrowLeftRight, Eraser } from 'lucide-react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -65,8 +66,8 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="titular text-2xl">Comparar productos</h2>
         <div className="flex gap-2">
-          <button type="button" onClick={intercambiar} className="min-h-11 rounded-xl border border-borde bg-white px-3 text-sm font-semibold hover:bg-niebla">⇄ Intercambiar</button>
-          <button type="button" onClick={() => reset({ productA: { unit: 'g' }, productB: { unit: 'g' } })} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-gris hover:bg-white">Limpiar</button>
+          <button type="button" onClick={intercambiar} className="min-h-11 rounded-xl border border-borde bg-white px-3 text-sm font-semibold hover:bg-niebla inline-flex items-center gap-1.5"><ArrowLeftRight aria-hidden="true" size={16} /> Intercambiar</button>
+          <button type="button" onClick={() => reset({ productA: { unit: 'g' }, productB: { unit: 'g' } })} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-gris hover:bg-white inline-flex items-center gap-1.5"><Eraser aria-hidden="true" size={16} /> Limpiar</button>
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2">

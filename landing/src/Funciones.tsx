@@ -1,16 +1,20 @@
+import { CompareDuelIllustration, FakeOfferAlertIllustration, SmartSavingsIllustration } from '../../src/components/illustrations'
 import { Encabezado } from './ComoFunciona'
 
 const FUNCIONES = [
   {
+    Ilustracion: CompareDuelIllustration,
     titulo: 'Duelo A vs B',
     texto: 'Dos productos, un veredicto: cuál cuesta menos por gramo, mililitro, unidad o uso, y por cuánto.',
   },
   {
+    Ilustracion: FakeOfferAlertIllustration,
     titulo: 'Detector de reduflación',
     texto:
       'Si el cartel dice oferta pero el envase trae menos contenido, o el precio por unidad no mejora, Rinde lo marca en rojo.',
   },
   {
+    Ilustracion: SmartSavingsIllustration,
     titulo: 'Calculadora manual',
     texto:
       '¿Etiqueta borrosa? Escribe precio y cantidad. El formulario revisa cada campo y no deja comparar gramos con mililitros.',
@@ -33,9 +37,12 @@ export function Funciones() {
         <div className="mt-12 grid gap-12 md:grid-cols-[1fr_minmax(0,26rem)] md:gap-16">
           <dl className="divide-y-2 divide-niebla">
             {FUNCIONES.map((f) => (
-              <div key={f.titulo} className="py-6 first:pt-0">
-                <dt className="text-2xl font-bold">{f.titulo}</dt>
-                <dd className="mt-2 max-w-[52ch] text-gris">{f.texto}</dd>
+              <div key={f.titulo} className="flex items-start gap-5 py-6 first:pt-0">
+                <f.Ilustracion size={96} className="shrink-0" />
+                <div>
+                  <dt className="text-2xl font-bold">{f.titulo}</dt>
+                  <dd className="mt-2 max-w-[52ch] text-gris">{f.texto}</dd>
+                </div>
               </div>
             ))}
           </dl>

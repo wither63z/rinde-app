@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ComparisonCard } from '../components/ComparisonCard'
 import { PriceAlertForm } from '../components/PriceAlertForm'
+import { SmartSavingsIllustration } from '../components/illustrations'
 import { RadarSummary } from '../components/RadarSummary'
 import { resumenRadar } from '../lib/radar'
 import { calculateRealCost } from '../lib/calculateRealCost'
@@ -101,7 +102,8 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
       <section className="space-y-2">
         <h3 className="titular text-lg">Historial de comparaciones</h3>
         {history?.length === 0 && (
-          <div className="panel-rinde space-y-2">
+          <div className="panel-rinde flex flex-col items-center gap-3 text-center">
+            {!scans?.length && <SmartSavingsIllustration size={120} />}
             <p className="text-gris">{scans?.length ? 'No hay comparaciones que coincidan con la búsqueda.' : 'Tu historial todavía está vacío.'}</p>
             {!scans?.length && <button type="button" className="boton-rinde" onClick={onOpenScanner}>Compara tu primer producto</button>}
           </div>
@@ -113,7 +115,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
       </section>
       <section className="space-y-2">
         <h3 className="titular text-lg">{canModerate ? 'Reportes para moderar' : 'Alertas verificadas'}</h3>
-        {visibleAlerts?.length === 0 && <p>No hay alertas para mostrar.</p>}
+        {visibleAlerts?.length === 0 && <p className="panel-rinde text-gris">No hay alertas para mostrar.</p>}
         {visibleAlerts?.map((alert) => (
           <article className="panel-rinde" key={alert.id}>
             <h4 className="font-semibold">{alert.product_name}</h4>
