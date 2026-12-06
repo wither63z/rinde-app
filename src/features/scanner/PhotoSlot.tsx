@@ -1,6 +1,7 @@
 import { Camera } from 'lucide-react'
-import { useEffect, useId, useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { Slot } from './useDuelScan'
+import { enfocarFoto, idFoto } from './focoFoto'
 
 interface Props {
   slot: Slot
@@ -11,7 +12,7 @@ interface Props {
 
 /** Botón de cámara/galería con vista previa. En Android (Capacitor) abre la cámara trasera. */
 export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
-  const id = useId()
+  const id = idFoto(slot)
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file])
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview)
@@ -46,7 +47,7 @@ export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
         />
       </label>
       {file && !disabled && (
-        <button type="button" onClick={() => onChange(null)} className="min-h-11 text-sm font-medium text-gris underline underline-offset-4">
+        <button type="button" onClick={() => { onChange(null); enfocarFoto(slot) }} className="min-h-11 text-sm font-medium text-gris underline underline-offset-4">
           Quitar foto {slot}
         </button>
       )}

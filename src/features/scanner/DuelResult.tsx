@@ -31,7 +31,7 @@ export function DuelResult({ outcome, conFoto }: { outcome: Outcome; conFoto: { 
   const ganador = c?.ok ? c.winner : null
 
   return (
-    <section aria-live="polite" className="space-y-3">
+    <section className="space-y-3">
       {c === null && (
         <p className="rounded-xl bg-[#fff4d6] p-3 text-aviso">
           Solo se leyó un producto: falta el otro para comparar.

@@ -3,6 +3,8 @@ import { DuelResult } from './DuelResult'
 import { AvisosLectura } from './AvisosLectura'
 import { asignarSlots, paraAjusteManual, revisarLectura } from './duelSlots'
 import { PhotoSlot } from './PhotoSlot'
+import { enfocarFoto } from './focoFoto'
+import { verdictText } from '../../lib/calculateRealCost'
 import { useDuelScan } from './useDuelScan'
 import { SkeletonTarjeta } from '../shell/Skeleton'
 
@@ -22,6 +24,11 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
   const hayFoto = fotos.A !== null || fotos.B !== null
   const motivoDesactivado = hayFoto ? null : 'Toma al menos una foto (puede tener los dos productos)'
 
+  const anuncio =
+    estado.fase === 'analizando' ? 'Leyendo etiquetas…'
+    : estado.fase === 'resultado' ? (estado.outcome.comparison?.ok ? verdictText(estado.outcome.comparison) : 'Lectura terminada. Revisa los avisos.')
+    : ''
+  const nuevo = () => { reiniciar(); enfocarFoto('A') }
   const conFoto = { A: fotos.A !== null, B: fotos.B !== null }
   const leidos: Partial<ProductInput>[] =
     estado.fase === 'resultado'
@@ -55,10 +62,11 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
 
       <button
         type="button"
-        onClick={analizar}
-        disabled={!hayFoto || ocupado}
+        onClick={() => !ocupado && analizar()}
+        disabled={!hayFoto}
+        aria-disabled={ocupado || undefined}
         aria-describedby={motivoDesactivado ? 'motivo-analizar' : undefined}
-        className="min-h-13 w-full rounded-xl bg-tinta text-lg font-bold text-white transition-transform duration-150 active:scale-[.98] disabled:opacity-50"
+        className="min-h-13 w-full rounded-xl bg-tinta text-lg font-bold text-white transition-transform duration-150 active:scale-[.98] disabled:opacity-50 aria-disabled:opacity-60"
       >
         {ocupado ? 'Leyendo etiquetas…' : 'Comparar'}
       </button>
@@ -68,14 +76,10 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
         </p>
       )}
 
-      {ocupado && (
-        <div role="status">
-          <span className="sr-only">Leyendo etiquetas…</span>
-          <SkeletonTarjeta />
-        </div>
-      )}
+      <p role="status" className="sr-only">{anuncio}</p>
+      {ocupado && <div aria-hidden="true"><SkeletonTarjeta /></div>}
       {estado.fase === 'resultado' && <DuelResult outcome={estado.outcome} conFoto={conFoto} />}
-      <AvisosLectura avisos={avisos} conFoto={conFoto} onRepetir={(slot) => elegirFoto(slot, null)} />
+      <AvisosLectura avisos={avisos} conFoto={conFoto} onRepetir={(slot) => { elegirFoto(slot, null); enfocarFoto(slot) }} />
       {estado.fase === 'fallo' && (
         <p role="alert" className="rounded-xl border-l-[6px] border-oferta bg-white p-3 font-medium text-oferta">
           {estado.motivo}
@@ -103,7 +107,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
               Corregir a mano
             </button>
           )}
-          <button type="button" onClick={reiniciar} className="min-h-11 rounded-xl bg-white font-semibold shadow-[0_0_0_1px_var(--color-borde)]">
+          <button type="button" onClick={nuevo} className="min-h-11 rounded-xl bg-white font-semibold shadow-[0_0_0_1px_var(--color-borde)]">
             Nuevo duelo
           </button>
         </div>
