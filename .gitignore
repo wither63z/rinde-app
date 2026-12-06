@@ -39,3 +39,7 @@ android/local.properties
 
 # Vitest
 coverage
+
+# Playwright
+playwright-report/
+test-results/
