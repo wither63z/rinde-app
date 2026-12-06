@@ -1,11 +1,22 @@
 import { useEffect, useState } from 'react'
 import { calculateRealCost, verdictText } from './lib/calculateRealCost'
 import { offlineComparisons } from './data/offlineComparisons'
-import { isSupabaseConfigured } from './services/supabaseClient'
+import { isSupabaseConfigured, supabase } from './services/supabaseClient'
 import { isGeminiConfigured } from './services/geminiRinde'
 import { ScannerScreen } from './features/scanner/ScannerScreen'
 
-type Tab = 'escaner' | 'radar'
+import { AccountPage, useAccount } from './pages/AccountPage'
+import { ManualComparisonPage } from './pages/ManualComparisonPage'
+import { SavingsRadar } from './pages/SavingsRadar'
+import type { ProductInput } from './schemas/rinde.schemas'
+
+const tabs = [
+  ['escaner', 'Escáner'],
+  ['manual', 'Manual'],
+  ['radar', 'Radar'],
+  ['cuenta', 'Cuenta'],
+] as const
+type Tab = (typeof tabs)[number][0]
 
 function useOnline() {
   const [online, setOnline] = useState(() => navigator.onLine)
@@ -32,7 +43,7 @@ function StatusPill({ ok, label }: { ok: boolean; label: string }) {
   )
 }
 
-function OfflineDemo() {
+function OfflineDemo({ onTry }: { onTry: (products: ProductInput[]) => void }) {
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">Respaldo offline (casos de demostración)</h2>
@@ -44,6 +55,10 @@ function OfflineDemo() {
             <p className={`mt-1 font-semibold ${r.ok ? 'text-rinde-win' : 'text-rinde-warn'}`}>
               {r.ok ? verdictText(r) : r.message}
             </p>
+            <button type="button" className="mt-2 text-sm font-medium underline"
+              aria-label={`Probar ejemplo: ${c.title}`} onClick={() => onTry([c.productA, c.productB])}>
+              Probar ejemplo
+            </button>
           </article>
         )
       })}
@@ -53,7 +68,14 @@ function OfflineDemo() {
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('escaner')
+  const [draft, setDraft] = useState<readonly Partial<ProductInput>[]>([])
   const online = useOnline()
+  const { user, isInspector } = useAccount(supabase)
+
+  function openManual(products: readonly Partial<ProductInput>[]) {
+    setDraft(products)
+    setTab('manual')
+  }
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col gap-4 p-4">
@@ -66,28 +88,30 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="grid grid-cols-2 gap-2">
-        {(['escaner', 'radar'] as const).map((t) => (
+      <nav aria-label="Secciones de Rinde" className="grid grid-cols-4 gap-2">
+        {tabs.map(([t, label]) => (
           <button
             key={t}
             type="button"
+            aria-current={tab === t ? 'page' : undefined}
             onClick={() => setTab(t)}
             className={`rounded-lg py-2 font-medium ${tab === t ? 'bg-rinde-ink text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}
           >
-            {t === 'escaner' ? 'Escáner' : 'Radar de Ahorro'}
+            {label}
           </button>
         ))}
       </nav>
 
       <main className="flex-1">
-        {tab === 'escaner' ? (
+        {tab === 'escaner' && (
           <div className="space-y-8">
-            <ScannerScreen />
-            <OfflineDemo />
+            <ScannerScreen onAjusteManual={openManual} />
+            <OfflineDemo onTry={openManual} />
           </div>
-        ) : (
-          <p className="text-slate-500">Radar de Ahorro: pendiente (rama feat/radar-ahorro-landing).</p>
         )}
+        {tab === 'manual' && <ManualComparisonPage initialProducts={draft} />}
+        {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} />}
+        {tab === 'cuenta' && <AccountPage client={supabase} user={user} />}
       </main>
     </div>
   )
