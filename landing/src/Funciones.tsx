@@ -1,0 +1,73 @@
+import { Encabezado } from './ComoFunciona'
+
+const FUNCIONES = [
+  {
+    titulo: 'Duelo A vs B',
+    texto: 'Dos productos, un veredicto: cuál cuesta menos por gramo, mililitro, unidad o uso, y por cuánto.',
+  },
+  {
+    titulo: 'Detector de reduflación',
+    texto:
+      'Si el cartel dice oferta pero el envase trae menos contenido, o el precio por unidad no mejora, Rinde lo marca en rojo.',
+  },
+  {
+    titulo: 'Calculadora manual',
+    texto:
+      '¿Etiqueta borrosa? Escribe precio y cantidad. El formulario revisa cada campo y no deja comparar gramos con mililitros.',
+  },
+]
+
+/** Alertas de ejemplo: datos ficticios, solo para mostrar el formato del Radar. */
+const ALERTAS = [
+  { producto: 'Galletas surtidas', detalle: 'De 450 g a 400 g, mismo precio', tipo: 'Reduflación' },
+  { producto: 'Aceite 900 ml «oferta»', detalle: 'Más caro por ml que el envase de 1 L', tipo: 'Oferta falsa' },
+  { producto: 'Papel higiénico x12', detalle: 'Rollos más cortos: 30 m a 25 m', tipo: 'Reduflación' },
+]
+
+export function Funciones() {
+  return (
+    <section aria-labelledby="funciones" className="py-20">
+      <div className="mx-auto max-w-6xl px-5">
+        <Encabezado numero="02" titulo="Funciones y Radar de Ahorro" id="funciones" />
+
+        <div className="mt-12 grid gap-12 md:grid-cols-[1fr_minmax(0,26rem)] md:gap-16">
+          <dl className="divide-y-2 divide-niebla">
+            {FUNCIONES.map((f) => (
+              <div key={f.titulo} className="py-6 first:pt-0">
+                <dt className="text-2xl font-bold">{f.titulo}</dt>
+                <dd className="mt-2 max-w-[52ch] text-gris">{f.texto}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <aside aria-labelledby="radar-titulo" className="self-start rounded-sm bg-white p-6 shadow-[0_1px_0_#d5dbd7,0_12px_30px_-12px_rgba(19,35,63,.35)] [mask-image:linear-gradient(#000_96%,transparent)]">
+            <h3 id="radar-titulo" className="titular text-3xl">Radar comunitario</h3>
+            <p className="mt-1 text-sm text-gris">
+              Lo que otros compradores reportaron. Un inspector verifica cada alerta antes de publicarla.
+            </p>
+            <ul className="mt-5 border-t-2 border-dashed border-tinta/30">
+              {ALERTAS.map((a) => (
+                <li key={a.producto} className="flex items-start justify-between gap-3 border-b-2 border-dashed border-tinta/30 py-3">
+                  <div>
+                    <p className="font-semibold">{a.producto}</p>
+                    <p className="text-sm text-gris">{a.detalle}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-sm font-bold text-oferta">{a.tipo}</p>
+                    <p className="flex items-center justify-end gap-1 text-xs font-semibold text-rinde">
+                      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="currentColor">
+                        <path d="M6.5 11.3 3.2 8l1.1-1.1 2.2 2.2 5.2-5.2 1.1 1.1z" />
+                      </svg>
+                      Verificada
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-xs text-gris">Ejemplos ficticios para mostrar el formato.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  )
+}

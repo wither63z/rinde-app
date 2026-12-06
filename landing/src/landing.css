@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --color-tinta: #13233f;
+  --color-percha: #ffd43b;
+  --color-rinde: #0a7a3d;
+  --color-oferta: #c21f2f;
+  --color-niebla: #edf1ee;
+  --color-gris: #4a5568;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white font-sans text-tinta antialiased; font-size: 1.0625rem; line-height: 1.55; }
+  :focus-visible { outline: 3px solid var(--color-tinta); outline-offset: 3px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@utility titular {
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+
+@utility precio {
+  font-stretch: 62%;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Secuencia única del hero: etiquetas → escaneo → veredicto. */
+@keyframes tag-in { from { opacity: 0; transform: translateY(10px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+@keyframes scan { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes stamp { 0% { opacity: 0; transform: scale(1.4) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(-4deg); } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+.duel-tag { animation: tag-in 500ms cubic-bezier(.2,.8,.2,1) both; }
+.duel-tag-b { animation-delay: 180ms; }
+.duel-scan { animation: scan 1100ms ease-in-out 700ms both; }
+.duel-stamp { animation: stamp 380ms cubic-bezier(.2,1.4,.4,1) 1850ms both; }
+.duel-late { animation: fade 400ms ease-out 2100ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-tag, .duel-scan, .duel-stamp, .duel-late { animation: none; }
+  .duel-scan { display: none; }
+}

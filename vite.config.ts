@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { resolve } from 'node:path'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { createGeminiHandler } from './server/gemini.ts'
@@ -22,6 +23,12 @@ export default defineConfig(({ command, mode, isPreview }) => {
         },
       },
     ],
+    build: {
+      rollupOptions: {
+        // App en / y landing en /landing/
+        input: { app: resolve(__dirname, 'index.html'), landing: resolve(__dirname, 'landing/index.html') },
+      },
+    },
     test: {
       environment: 'node',
       include: ['src/**/*.test.ts', 'worker/**/*.test.ts', 'server/**/*.test.ts'],
