@@ -8,13 +8,13 @@ export function CasosOffline({ onProbar }: { onProbar: (productos: ProductInput[
     <section aria-labelledby="casos-offline" className="space-y-3">
       <div className="flex items-baseline justify-between">
         <h2 id="casos-offline" className="titular text-xl">Casos sin internet</h2>
-        <p className="text-sm text-gris">Desliza →</p>
+        <p className="text-sm text-gris lg:hidden">Desliza →</p>
       </div>
-      <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">
+      <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
         {offlineComparisons.map((c) => {
           const r = calculateRealCost(c.productA, c.productB)
           return (
-            <li key={c.id} className="w-[80%] shrink-0 snap-start">
+            <li key={c.id} className="w-[80%] shrink-0 snap-start lg:w-full">
               <article className="flex h-full flex-col gap-3 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)]">
                 <p className="text-sm font-medium text-gris">{c.title}</p>
                 <p className={`precio text-xl ${r.ok ? 'text-rinde' : 'text-oferta'}`}>{r.ok ? verdictText(r) : r.message}</p>

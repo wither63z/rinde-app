@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { calculateRealCost, verdictText } from '../../src/lib/calculateRealCost'
 import { offlineComparisons } from '../../src/data/offlineComparisons'
+import { costoUnitario, dinero } from '../../src/lib/formato'
 
 const caso = offlineComparisons[0]!
 const r = calculateRealCost(caso.productA, caso.productB)
 const resultado = r.ok ? r : null
-const precioUso = (n: number) => `$${n.toFixed(3)}`
 
 function Etiqueta({ letra, nombre, precio, detalle, porUso, gana, extraClass }: {
   letra: string
@@ -19,10 +19,10 @@ function Etiqueta({ letra, nombre, precio, detalle, porUso, gana, extraClass }: 
   return (
     <div className={`duel-tag relative rounded-md bg-percha p-3 shadow-[0_2px_0_#c9a300] ${extraClass ?? ''}`}>
       <p className="text-xs font-semibold">{letra} · {nombre}</p>
-      <p className="precio mt-1 text-4xl">${precio.toFixed(2)}</p>
+      <p className="precio mt-1 text-4xl">{dinero(precio)}</p>
       <p className="text-xs">{detalle}</p>
       <p className={`duel-late mt-2 rounded bg-white/80 px-1.5 py-0.5 text-xs font-bold ${gana ? 'text-rinde' : 'text-oferta'}`}>
-        {precioUso(porUso)} por lavada
+        {costoUnitario(porUso)} por lavada
       </p>
       {gana && (
         <span className="duel-stamp absolute -top-3 -right-2 rounded-full border-2 border-rinde bg-white px-2 py-0.5 text-xs font-extrabold text-rinde">

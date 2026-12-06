@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SkeletonLista } from '../features/shell/Skeleton'
 import { ComparisonCard } from '../components/ComparisonCard'
 import { PriceAlertForm } from '../components/PriceAlertForm'
 import { RadarSummary } from '../components/RadarSummary'
@@ -88,9 +89,9 @@ export function SavingsRadar({ isInspector = false }: { isInspector?: boolean })
           value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
       {loadErrors.length > 0 && <p role="alert">{loadErrors.join(' ')}</p>}
-      {scans === null && alerts === null && !loadErrors.length && <p role="status">Cargando…</p>}
       <section className="space-y-2">
         <h3 className="font-semibold">Historial de comparaciones</h3>
+        {scans === null && !loadErrors.length && <SkeletonLista filas={2} etiqueta="Cargando historial…" />}
         {history?.length === 0 && <p>No hay comparaciones para mostrar.</p>}
         {history?.map((scan) => {
           const result = calculateRealCost(scan.product_a, scan.product_b)
@@ -99,6 +100,7 @@ export function SavingsRadar({ isInspector = false }: { isInspector?: boolean })
       </section>
       <section className="space-y-2">
         <h3 className="font-semibold">{canModerate ? 'Reportes para moderar' : 'Alertas verificadas'}</h3>
+        {alerts === null && !loadErrors.length && <SkeletonLista filas={2} etiqueta="Cargando alertas…" />}
         {visibleAlerts?.length === 0 && <p>No hay alertas para mostrar.</p>}
         {visibleAlerts?.map((alert) => (
           <article className="rounded-xl border border-slate-200 bg-white p-4" key={alert.id}>

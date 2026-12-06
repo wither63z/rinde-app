@@ -4,7 +4,7 @@ import { PhoneDuel } from './PhoneDuel'
 export function Marca() {
   return (
     <a href="#inicio" className="flex min-h-11 items-center gap-2 font-extrabold">
-      <span aria-hidden="true" className="precio grid size-8 place-items-center rounded-md bg-percha text-xl">R</span>
+      <img src="/icons/icono-192.png" alt="" width="32" height="32" className="size-8 rounded-md" />
       <span className="titular text-2xl">Rinde</span>
     </a>
   )

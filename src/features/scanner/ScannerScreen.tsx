@@ -4,6 +4,7 @@ import { AvisosLectura } from './AvisosLectura'
 import { asignarSlots, paraAjusteManual, revisarLectura } from './duelSlots'
 import { PhotoSlot } from './PhotoSlot'
 import { useDuelScan } from './useDuelScan'
+import { SkeletonTarjeta } from '../shell/Skeleton'
 
 interface Props {
   /**
@@ -67,6 +68,12 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
         </p>
       )}
 
+      {ocupado && (
+        <div role="status">
+          <span className="sr-only">Leyendo etiquetas…</span>
+          <SkeletonTarjeta />
+        </div>
+      )}
       {estado.fase === 'resultado' && <DuelResult outcome={estado.outcome} conFoto={conFoto} />}
       <AvisosLectura avisos={avisos} conFoto={conFoto} onRepetir={(slot) => elegirFoto(slot, null)} />
       {estado.fase === 'fallo' && (

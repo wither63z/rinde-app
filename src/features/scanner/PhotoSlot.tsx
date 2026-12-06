@@ -21,7 +21,7 @@ export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
     <div className="flex flex-col gap-2">
       <label
         htmlFor={id}
-        className={`relative flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-[20px] bg-white text-center transition-shadow duration-150 focus-within:ring-3 focus-within:ring-tinta ${file ? 'shadow-[0_8px_24px_rgb(19_35_63/.14)]' : 'shadow-[inset_0_0_0_2px_var(--color-borde)]'} ${disabled ? 'pointer-events-none opacity-60' : ''}`}
+        className={`relative flex aspect-[3/4] cursor-pointer lg:aspect-[4/3] lg:hover:shadow-[inset_0_0_0_2px_var(--color-tinta)] flex-col items-center justify-center gap-2 overflow-hidden rounded-[20px] bg-white text-center transition-shadow duration-150 focus-within:ring-3 focus-within:ring-tinta ${file ? 'shadow-[0_8px_24px_rgb(19_35_63/.14)]' : 'shadow-[inset_0_0_0_2px_var(--color-borde)]'} ${disabled ? 'pointer-events-none opacity-60' : ''}`}
       >
         <span className="precio absolute top-2.5 left-2.5 z-[1] rounded-md bg-percha px-2 py-1 text-sm">PRODUCTO {slot}</span>
         {preview ? (

@@ -2,10 +2,9 @@ import { verdictText } from '../../lib/calculateRealCost'
 import type { AiProductExtraction } from '../../schemas/rinde.schemas'
 import type { DuelState } from './useDuelScan'
 import { asignarSlots } from './duelSlots'
+import { costoUnitario, dinero, numero } from '../../lib/formato'
 
 type Outcome = Extract<DuelState, { fase: 'resultado' }>['outcome']
-
-const dinero = (n: number) => n.toLocaleString('es', { maximumFractionDigits: 4 })
 
 function ProductoLeido({ letra, p, gana }: { letra: string; p: AiProductExtraction; gana: boolean }) {
   return (
@@ -15,7 +14,7 @@ function ProductoLeido({ letra, p, gana }: { letra: string; p: AiProductExtracti
       </p>
       <p className="font-semibold">{p.product_name}</p>
       <p className="precio text-base text-tinta">
-        {dinero(p.price)} por {dinero(p.quantity)} {p.unit} → {dinero(p.price / p.quantity)} por {p.unit === 'usos' ? 'uso' : p.unit}
+        {dinero(p.price)} por {numero(p.quantity)} {p.unit} → {costoUnitario(p.price / p.quantity)} por {p.unit === 'usos' ? 'uso' : p.unit}
       </p>
       {p.is_fake_offer_suspect && (
         <p className="mt-1 text-sm font-semibold text-rinde-warn">⚠ Posible oferta engañosa</p>

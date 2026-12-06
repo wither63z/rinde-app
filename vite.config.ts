@@ -26,7 +26,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
     build: {
       rollupOptions: {
         // App en / y landing en /landing/
-        input: { app: resolve(__dirname, 'index.html'), landing: resolve(__dirname, 'landing/index.html') },
+        input: { app: resolve(import.meta.dirname, 'index.html'), landing: resolve(import.meta.dirname, 'landing/index.html') },
       },
     },
     test: {

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { SkeletonPantalla } from './features/shell/Skeleton'
 import { supabase } from './services/supabaseClient'
 import { BarraInferior, type Destino } from './features/shell/BarraInferior'
 import { CasosOffline } from './features/shell/CasosOffline'
@@ -6,11 +7,16 @@ import { EstadoApp } from './features/shell/EstadoApp'
 import { isGeminiConfigured } from './services/geminiRinde'
 import { ScannerScreen } from './features/scanner/ScannerScreen'
 
-import { AccountPage } from './pages/AccountPage'
 import { useAccount } from './pages/useAccount'
-import { ManualComparisonPage } from './pages/ManualComparisonPage'
-import { SavingsRadar } from './pages/SavingsRadar'
 import type { ProductInput } from './schemas/rinde.schemas'
+
+// Pestañas bajo demanda (skeleton mientras llegan) y precargadas al iniciar para que funcionen sin red.
+const cargarCuenta = () => import('./pages/AccountPage')
+const cargarManual = () => import('./pages/ManualComparisonPage')
+const cargarRadar = () => import('./pages/SavingsRadar')
+const AccountPage = lazy(() => cargarCuenta().then((m) => ({ default: m.AccountPage })))
+const ManualComparisonPage = lazy(() => cargarManual().then((m) => ({ default: m.ManualComparisonPage })))
+const SavingsRadar = lazy(() => cargarRadar().then((m) => ({ default: m.SavingsRadar })))
 
 type Tab = Destino
 
@@ -33,6 +39,9 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('escaner')
   const [draft, setDraft] = useState<readonly Partial<ProductInput>[]>([])
   const online = useOnline()
+  useEffect(() => {
+    void Promise.all([cargarManual(), cargarRadar(), cargarCuenta()])
+  }, [])
   const { user, isInspector } = useAccount(supabase)
 
   function openManual(products: readonly Partial<ProductInput>[]) {
@@ -41,7 +50,7 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-4 pt-4 pb-28">
+    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-4 pt-4 pb-28 lg:max-w-6xl lg:pb-10 lg:pl-64 lg:pr-8 lg:pt-6">
       <header className="flex items-center justify-between">
         <h1 className="flex items-center gap-2">
           <img src="/icons/icono-192.png" alt="" width="36" height="36" className="size-9 rounded-lg" />
@@ -51,8 +60,9 @@ export default function App() {
       </header>
 
       <main className="flex-1">
+        <Suspense fallback={<SkeletonPantalla />}>
         {tab === 'escaner' && (
-          <div className="space-y-8">
+          <div className="space-y-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 lg:space-y-0">
             <ScannerScreen onAjusteManual={openManual} onSignIn={() => setTab('cuenta')} />
             <CasosOffline onProbar={openManual} />
           </div>
@@ -60,6 +70,7 @@ export default function App() {
         {tab === 'manual' && <ManualComparisonPage initialProducts={draft} />}
         {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} />}
         {tab === 'cuenta' && <AccountPage client={supabase} user={user} />}
+        </Suspense>
       </main>
       <BarraInferior actual={tab} onIr={setTab} />
     </div>
