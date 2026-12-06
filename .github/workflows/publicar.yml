@@ -1,0 +1,65 @@
+# Publica una versión: compila la APK (Android) y la sube a un GitHub Release con nombre fijo
+# (Rinde.apk, la que enlaza la landing: releases/latest/download/Rinde.apk).
+# Se ejecuta al subir un tag v* (git tag v1.0.0 && git push origin v1.0.0) o a mano desde Actions.
+name: Publicar
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag del Release a crear o actualizar (p. ej. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run typecheck && npm run verificar && npm test
+      # Usa .env.production (solo claves publicables).
+      - run: npm run apk:preparar
+      - name: Compilar APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Rinde.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rinde-apk
+          path: Rinde.apk
+
+  release:
+    needs: [apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rinde-apk
+          path: binarios
+      - name: Crear o actualizar el Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          name: Rinde ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          body: |
+            Descarga de Rinde: compara dos productos y compra el que rinde más. Datos de demostración ficticios.
+            - **Rinde.apk**: Android (permitir instalar apps de orígenes desconocidos).
+          files: binarios/Rinde.apk
+          fail_on_unmatched_files: true
