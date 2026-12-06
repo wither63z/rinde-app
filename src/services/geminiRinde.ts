@@ -11,7 +11,7 @@ export interface ScanImage {
 export type ScanOutcome =
   | { status: 'ok'; extraction: AiScanResponse; comparison: ComparisonResult | ComparisonError | null }
   | { status: 'invalid_ai_output'; issues: string[]; raw: string }
-  | { status: 'error'; message: string; requiresSignIn?: boolean }
+  | { status: 'error'; message: string; requiresSignIn?: boolean; reintentable?: boolean }
 
 /** Producción: URL completa del Worker (worker/). Vacío = servidor local de Vite en desarrollo. */
 const ENDPOINT_PRODUCCION = (import.meta.env.VITE_GEMINI_ENDPOINT as string | undefined)?.trim() ?? ''
@@ -46,6 +46,7 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
         status: 'error',
         message: mensajeDeError(response.status),
         requiresSignIn: response.status === 401 && Boolean(ENDPOINT_PRODUCCION),
+        reintentable: response.status === 429 || response.status >= 500,
       }
     }
     const data: unknown = await response.json()
@@ -57,6 +58,7 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
     return {
       status: 'error',
       message: signal?.aborted ? 'Análisis cancelado' : 'Sin conexión con la IA. Usa el ajuste manual.',
+      reintentable: !signal?.aborted,
     }
   }
 }
@@ -106,6 +108,7 @@ export function mensajeDeError(err: unknown): string {
   const texto = err instanceof Error ? err.message : String(err)
   if (/abort/i.test(texto)) return 'Análisis cancelado'
   if (/429|RESOURCE_EXHAUSTED|quota/i.test(texto)) return 'Se agotó el cupo gratuito de la IA. Prueba en un minuto o usa el ajuste manual.'
+  if (/^50[234]$/.test(texto)) return 'El servicio de lectura no responde ahora. Tus fotos siguen aquí: reintenta o usa el ajuste manual.'
   if (/API key|401|403|PERMISSION_DENIED/i.test(texto)) return 'La clave de Gemini no es válida o no tiene permiso.'
   if (/fetch|network/i.test(texto)) return 'Sin conexión con la IA. Usa el ajuste manual o un caso de demostración.'
   return 'La IA no pudo leer las fotos. Intenta con más luz o usa el ajuste manual.'

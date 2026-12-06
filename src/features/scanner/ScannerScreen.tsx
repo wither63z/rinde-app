@@ -82,6 +82,11 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
         </p>
       )}
 
+      {estado.fase === 'fallo' && estado.reintentable && hayFoto && (
+        <button type="button" onClick={analizar} className="min-h-11 w-full rounded-xl bg-tinta px-4 font-semibold text-white">
+          Reintentar con las mismas fotos
+        </button>
+      )}
       {estado.fase === 'fallo' && estado.requiresSignIn && onSignIn && (
         <button type="button" onClick={onSignIn} className="min-h-11 rounded-xl bg-tinta px-4 font-semibold text-white">
           Iniciar sesión

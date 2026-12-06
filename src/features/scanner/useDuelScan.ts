@@ -11,7 +11,7 @@ export type DuelState =
   | { fase: 'captura' }
   | { fase: 'analizando' }
   | { fase: 'resultado'; outcome: Extract<ScanOutcome, { status: 'ok' }> }
-  | { fase: 'fallo'; motivo: string; parciales: Partial<ProductInput>[]; requiresSignIn?: boolean }
+  | { fase: 'fallo'; motivo: string; parciales: Partial<ProductInput>[]; requiresSignIn?: boolean; reintentable?: boolean }
 
 export interface Fotos {
   A: File | null
@@ -37,6 +37,7 @@ export function useDuelScan() {
   useEffect(() => () => abortRef.current?.abort(), [])
 
   const elegirFoto = useCallback((slot: Slot, file: File | null) => {
+    abortRef.current?.abort() // una lectura en curso ya no corresponde a estas fotos
     setFotos((f) => ({ ...f, [slot]: file }))
     setEstado({ fase: 'captura' })
   }, [])
@@ -68,7 +69,7 @@ export function useDuelScan() {
       setEstado(aEstado(outcome))
     } catch (err) {
       if (ctrl.signal.aborted) return
-      setEstado({ fase: 'fallo', motivo: err instanceof Error ? err.message : 'No se pudo procesar la foto', parciales: [] })
+      setEstado({ fase: 'fallo', motivo: err instanceof Error ? err.message : 'No se pudo procesar la foto', parciales: [], reintentable: true })
     }
   }, [fotos])
 
@@ -78,7 +79,7 @@ export function useDuelScan() {
 export function aEstado(outcome: ScanOutcome): DuelState {
   if (outcome.status === 'ok') return { fase: 'resultado', outcome }
   if (outcome.status === 'error') {
-    return { fase: 'fallo', motivo: outcome.message, parciales: [], requiresSignIn: outcome.requiresSignIn }
+    return { fase: 'fallo', motivo: outcome.message, parciales: [], requiresSignIn: outcome.requiresSignIn, reintentable: outcome.reintentable }
   }
   return {
     fase: 'fallo',
