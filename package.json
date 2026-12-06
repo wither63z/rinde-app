@@ -16,7 +16,8 @@
     "check": "npm run typecheck && npm run verificar && npm test && npm run build",
     "worker:dev": "wrangler dev --cwd worker",
     "worker:check": "wrangler deploy --dry-run --cwd worker --outdir ../node_modules/.tmp/worker-dist",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "deploy:web": "npm run build && wrangler deploy -c wrangler.web.toml"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.0",

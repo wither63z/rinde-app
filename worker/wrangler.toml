@@ -7,7 +7,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 GEMINI_MODEL = "gemini-3.5-flash-lite"
-# URL pública del proyecto Supabase (no es secreta). Completar al tener el proyecto de María.
-SUPABASE_URL = ""
+# URL pública del proyecto Supabase (no es secreta).
+SUPABASE_URL = "https://dvbvkdicafqzemskheoi.supabase.co"
 # Web publicada + WebView del APK (Capacitor Android usa https://localhost) + dev local.
-ALLOWED_ORIGINS = "https://localhost,http://localhost:5173"
+ALLOWED_ORIGINS = "https://rinde.rinde-ec.workers.dev,https://localhost,http://localhost:5173"
