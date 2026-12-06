@@ -28,6 +28,17 @@ npm run dev
 
 Con `VITE_USE_MOCK=true` (o sin claves) todo funciona con datos ficticios locales. Reglas de equipo, reparto de carpetas y seguridad: [CLAUDE.md](CLAUDE.md).
 
+## Prueba de navegador
+
+Instala Chromium para Playwright y ejecuta la prueba del escáner, el ajuste manual y el Radar:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+La prueba arranca su propio servidor local, intercepta la respuesta de Gemini y usa datos de demostración. Puedes usar Chrome instalado configurando `RINDE_E2E_BROWSER=chrome`.
+
 ## Estructura
 
 ```

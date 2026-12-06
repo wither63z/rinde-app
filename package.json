@@ -15,15 +15,18 @@
     "verificar": "node scripts/verificar-lineas.mjs",
     "check": "npm run typecheck && npm run verificar && npm test && npm run build",
     "worker:dev": "wrangler dev --cwd worker",
-    "worker:check": "wrangler deploy --dry-run --cwd worker --outdir ../node_modules/.tmp/worker-dist"
+    "worker:check": "wrangler deploy --dry-run --cwd worker --outdir ../node_modules/.tmp/worker-dist",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.0",
     "@capacitor/camera": "^9.0.0",
     "@capacitor/core": "^9.1.0",
+    "@fontsource-variable/archivo": "^5.3.1",
     "@google/genai": "^3.7.0",
     "@hookform/resolvers": "^7.0.12",
     "@supabase/supabase-js": "^2.120.0",
+    "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",
@@ -31,6 +34,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^9.1.0",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",

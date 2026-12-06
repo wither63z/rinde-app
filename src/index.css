@@ -1,9 +1,21 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
 
+/* Tokens de marca: ver DESIGN.md (compartidos con landing/src/landing.css). */
 @theme {
-  --color-rinde-win: #15803d;
-  --color-rinde-warn: #b91c1c;
-  --color-rinde-ink: #0f172a;
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --color-tinta: #13233f;
+  --color-percha: #ffd43b;
+  --color-rinde: #0a7a3d;
+  --color-oferta: #c21f2f;
+  --color-aviso: #8a5a00;
+  --color-niebla: #edf1ee;
+  --color-borde: #d8dfda;
+  --color-gris: #4a5568;
+  /* Alias usados por los componentes existentes. */
+  --color-rinde-win: #0a7a3d;
+  --color-rinde-warn: #c21f2f;
+  --color-rinde-ink: #13233f;
 }
 
 html,
@@ -13,5 +25,40 @@ body,
 }
 
 body {
-  @apply bg-slate-50 text-rinde-ink antialiased;
+  @apply bg-niebla font-sans text-tinta antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+
+@utility titular {
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+@utility precio {
+  font-stretch: 62%;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+@utility panel-rinde {
+  @apply rounded-2xl border border-borde bg-white p-4;
+}
+
+@utility control-rinde {
+  @apply mt-1 block min-h-11 w-full rounded-xl border border-borde bg-white px-3 py-2 text-tinta;
+}
+
+@utility boton-rinde {
+  @apply min-h-11 w-full rounded-xl bg-tinta px-4 py-2 font-semibold text-white disabled:opacity-50;
 }

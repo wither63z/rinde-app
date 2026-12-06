@@ -9,7 +9,9 @@ import type { PriceAlertInput } from '../schemas/rinde.schemas'
 import { obtenerRepositorio } from '../services/repositorio'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
-export function SavingsRadar({ isInspector = false }: { isInspector?: boolean }) {
+export function SavingsRadar({ isInspector = false, onOpenScanner }: {
+  isInspector?: boolean; onOpenScanner: () => void
+}) {
   const [demoInspector, setDemoInspector] = useState(false)
   const [query, setQuery] = useState('')
   const [scans, setScans] = useState<Scan[] | null>(null)
@@ -66,6 +68,7 @@ export function SavingsRadar({ isInspector = false }: { isInspector?: boolean })
     }
   }
 
+  const loading = scans === null && alerts === null && !loadErrors.length
   const summary = resumenRadar(alerts ?? [], scans ?? [])
   const history = scans?.filter(({ product_a, product_b }) =>
     matchesSearch(`${product_a.product_name} ${product_b.product_name}`, query))
@@ -75,38 +78,49 @@ export function SavingsRadar({ isInspector = false }: { isInspector?: boolean })
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-semibold">Radar de Ahorro</h2>
+      <h2 className="titular text-2xl">Radar de Ahorro</h2>
       {repo.nombre === 'mock' && (
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" checked={demoInspector} onChange={(event) => setDemoInspector(event.target.checked)} />
           Simular vista de inspector
         </label>
       )}
       <RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} />
       <label className="block text-sm font-medium">Buscar producto o tienda
-        <input type="search" className="block w-full rounded-lg border border-slate-300 bg-white p-2"
+        <input type="search" className="control-rinde"
           value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
       {loadErrors.length > 0 && <p role="alert">{loadErrors.join(' ')}</p>}
-      {scans === null && alerts === null && !loadErrors.length && <p role="status">Cargando…</p>}
+      {loading && (
+        <div role="status" className="panel-rinde space-y-3">
+          <p className="text-sm text-gris">Cargando Radar e historial…</p>
+          <div aria-hidden="true" className="h-5 w-2/3 animate-pulse rounded bg-niebla motion-reduce:animate-none" />
+          <div aria-hidden="true" className="h-14 animate-pulse rounded-xl bg-niebla motion-reduce:animate-none" />
+        </div>
+      )}
       <section className="space-y-2">
-        <h3 className="font-semibold">Historial de comparaciones</h3>
-        {history?.length === 0 && <p>No hay comparaciones para mostrar.</p>}
+        <h3 className="titular text-lg">Historial de comparaciones</h3>
+        {history?.length === 0 && (
+          <div className="panel-rinde space-y-2">
+            <p className="text-gris">{scans?.length ? 'No hay comparaciones que coincidan con la búsqueda.' : 'Tu historial todavía está vacío.'}</p>
+            {!scans?.length && <button type="button" className="boton-rinde" onClick={onOpenScanner}>Compara tu primer producto</button>}
+          </div>
+        )}
         {history?.map((scan) => {
           const result = calculateRealCost(scan.product_a, scan.product_b)
           return result.ok ? <ComparisonCard key={scan.id} result={result} /> : null
         })}
       </section>
       <section className="space-y-2">
-        <h3 className="font-semibold">{canModerate ? 'Reportes para moderar' : 'Alertas verificadas'}</h3>
+        <h3 className="titular text-lg">{canModerate ? 'Reportes para moderar' : 'Alertas verificadas'}</h3>
         {visibleAlerts?.length === 0 && <p>No hay alertas para mostrar.</p>}
         {visibleAlerts?.map((alert) => (
-          <article className="rounded-xl border border-slate-200 bg-white p-4" key={alert.id}>
+          <article className="panel-rinde" key={alert.id}>
             <h4 className="font-semibold">{alert.product_name}</h4>
             <p className="text-sm">{alert.store_name ? `${alert.store_name} · ` : ''}{alert.alert_type === 'reduflacion' ? 'Reduflación' : 'Oferta engañosa'}</p>
             <p>{alert.description}</p>
             {canModerate && alert.status === 'pendiente' && (
-              <button type="button" className="mt-2 underline" disabled={busy !== null} onClick={() => void verify(alert.id)}>
+              <button type="button" className="mt-2 min-h-11 font-semibold underline" disabled={busy !== null} onClick={() => void verify(alert.id)}>
                 {busy === alert.id ? 'Verificando…' : 'Verificar reporte'}
               </button>
             )}

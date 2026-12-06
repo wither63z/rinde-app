@@ -3,7 +3,9 @@ import { comprimirFoto } from '../../lib/imagen'
 import { isGeminiConfigured, scanProducts, type ScanOutcome } from '../../services/geminiRinde'
 import { productInputSchema, type ProductInput } from '../../schemas/rinde.schemas'
 
-export type Slot = 'A' | 'B'
+import type { Slot } from './duelSlots'
+
+export type { Slot }
 
 export type DuelState =
   | { fase: 'captura' }

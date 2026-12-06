@@ -1,0 +1,36 @@
+import { calculateRealCost, verdictText } from '../../lib/calculateRealCost'
+import { offlineComparisons } from '../../data/offlineComparisons'
+import type { ProductInput } from '../../schemas/rinde.schemas'
+
+/** Casos de demostración (ficticios) en carrusel: funcionan sin red ni IA. */
+export function CasosOffline({ onProbar }: { onProbar: (productos: ProductInput[]) => void }) {
+  return (
+    <section aria-labelledby="casos-offline" className="space-y-3">
+      <div className="flex items-baseline justify-between">
+        <h2 id="casos-offline" className="titular text-xl">Casos sin internet</h2>
+        <p className="text-sm text-gris">Desliza →</p>
+      </div>
+      <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">
+        {offlineComparisons.map((c) => {
+          const r = calculateRealCost(c.productA, c.productB)
+          return (
+            <li key={c.id} className="w-[80%] shrink-0 snap-start">
+              <article className="flex h-full flex-col gap-3 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)]">
+                <p className="text-sm font-medium text-gris">{c.title}</p>
+                <p className={`precio text-xl ${r.ok ? 'text-rinde' : 'text-oferta'}`}>{r.ok ? verdictText(r) : r.message}</p>
+                <button
+                  type="button"
+                  aria-label={`Probar ejemplo: ${c.title}`}
+                  onClick={() => onProbar([c.productA, c.productB])}
+                  className="mt-auto min-h-11 rounded-xl bg-niebla font-semibold text-tinta"
+                >
+                  Probar ejemplo
+                </button>
+              </article>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}

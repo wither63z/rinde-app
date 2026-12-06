@@ -1,6 +1,7 @@
 import { verdictText } from '../../lib/calculateRealCost'
 import type { AiProductExtraction } from '../../schemas/rinde.schemas'
 import type { DuelState } from './useDuelScan'
+import { asignarSlots } from './duelSlots'
 
 type Outcome = Extract<DuelState, { fase: 'resultado' }>['outcome']
 
@@ -8,38 +9,38 @@ const dinero = (n: number) => n.toLocaleString('es', { maximumFractionDigits: 4 
 
 function ProductoLeido({ letra, p, gana }: { letra: string; p: AiProductExtraction; gana: boolean }) {
   return (
-    <li className={`rounded-xl border bg-white p-3 ${gana ? 'border-rinde-win ring-2 ring-rinde-win' : 'border-slate-200'}`}>
-      <p className="text-xs font-semibold text-slate-500">
+    <li className={`rounded-2xl bg-white p-3 ${gana ? 'shadow-[0_0_0_3px_var(--color-rinde)]' : 'shadow-[0_0_0_1px_var(--color-borde)]'}`}>
+      <p className="text-xs font-semibold text-gris">
         Producto {letra} {gana && <span className="text-rinde-win">· Ganador</span>}
       </p>
       <p className="font-semibold">{p.product_name}</p>
-      <p className="text-sm text-slate-700">
+      <p className="precio text-base text-tinta">
         {dinero(p.price)} por {dinero(p.quantity)} {p.unit} → {dinero(p.price / p.quantity)} por {p.unit === 'usos' ? 'uso' : p.unit}
       </p>
       {p.is_fake_offer_suspect && (
         <p className="mt-1 text-sm font-semibold text-rinde-warn">⚠ Posible oferta engañosa</p>
       )}
-      {p.ai_notes && <p className="mt-1 text-xs text-slate-500">IA: {p.ai_notes}</p>}
+      {p.ai_notes && <p className="mt-1 text-xs text-gris">IA: {p.ai_notes}</p>}
     </li>
   )
 }
 
 /** Veredicto del duelo. Los números vienen de calculateRealCost, nunca de la IA. */
-export function DuelResult({ outcome }: { outcome: Outcome }) {
-  const [a, b] = outcome.extraction.products
+export function DuelResult({ outcome, conFoto }: { outcome: Outcome; conFoto: { A: boolean; B: boolean } }) {
+  const { A: a, B: b } = asignarSlots(conFoto, outcome.extraction.products)
   const c = outcome.comparison
   const ganador = c?.ok ? c.winner : null
 
   return (
     <section aria-live="polite" className="space-y-3">
       {c === null && (
-        <p className="rounded-xl bg-amber-50 p-3 text-amber-900">
-          Solo se detectó un producto. Agrega la foto del otro para compararlos.
+        <p className="rounded-xl bg-[#fff4d6] p-3 text-aviso">
+          Solo se leyó un producto: falta el otro para comparar.
         </p>
       )}
-      {c && !c.ok && <p className="rounded-xl bg-red-50 p-3 font-semibold text-rinde-warn">{c.message}</p>}
+      {c && !c.ok && <p className="rounded-xl border-l-[6px] border-oferta bg-white p-3 font-semibold text-oferta">{c.message}</p>}
       {c?.ok && (
-        <p className="rounded-xl bg-green-50 p-4 text-lg font-bold text-rinde-win">{verdictText(c)}</p>
+        <p className="precio rounded-2xl border-l-[6px] border-rinde bg-white p-4 text-2xl text-rinde">{verdictText(c)}</p>
       )}
       <ul className="space-y-2">
         {a && <ProductoLeido letra="A" p={a} gana={ganador === 'A'} />}

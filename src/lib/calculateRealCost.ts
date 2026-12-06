@@ -73,7 +73,7 @@ export function calculateRealCost(a: ProductInput, b: ProductInput): ComparisonR
   }
 }
 
-const UNIT_LABEL: Record<Unit, string> = {
+export const UNIT_LABEL: Record<Unit, string> = {
   g: 'gramo',
   ml: 'mililitro',
   unidades: 'unidad',
