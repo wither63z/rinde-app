@@ -1,3 +1,4 @@
+import { demoAlerts } from '../data/demoAlerts'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
 import { matchesSearch } from '../lib/normalizeText'
 import {
@@ -29,8 +30,9 @@ function cargar(persistir: boolean): Estado {
   return { scans: [], alerts: [] }
 }
 
-export function crearRepositorioMock({ persistir = true } = {}): RepositorioRinde {
+export function crearRepositorioMock({ persistir = true, demo = false } = {}): RepositorioRinde {
   const estado = cargar(persistir)
+  const examples = demo ? demoAlerts() : []
   const guardar = () => {
     if (persistir && typeof localStorage !== 'undefined') localStorage.setItem(CLAVE, JSON.stringify(estado))
   }
@@ -63,7 +65,7 @@ export function crearRepositorioMock({ persistir = true } = {}): RepositorioRind
     },
 
     async listarAlertas(filtros: AlertFilters = {}) {
-      return estado.alerts.filter(
+      return [...estado.alerts, ...examples].filter(
         (a) =>
           (!filtros.status || a.status === filtros.status) &&
           (!filtros.category || a.category === filtros.category) &&

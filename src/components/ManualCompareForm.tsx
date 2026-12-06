@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { calculateRealCost } from '../lib/calculateRealCost'
-import { manualCompareSchema, UNITS, type ManualCompareInput, type ProductInput } from '../schemas/rinde.schemas'
+import { CATEGORIES, categorySchema, manualCompareSchema, UNITS, type Category, type ManualCompareInput, type ProductInput } from '../schemas/rinde.schemas'
 import { ComparisonCard } from './ComparisonCard'
 
 const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2'
@@ -13,11 +14,12 @@ const fields = [
 
 interface Props {
   initialProducts?: readonly Partial<ProductInput>[]
-  onSave?: (products: ManualCompareInput) => Promise<void>
+  onSave?: (products: ManualCompareInput, category: Category) => Promise<void>
 }
 
 // Entrada: productos manuales o extraídos. Proceso: validar y calcular. Salida: veredicto y guardado opcional.
 export function ManualCompareForm({ initialProducts, onSave }: Props) {
+  const [category, setCategory] = useState<Category>('otro')
   const { register, control, handleSubmit, formState, setError, clearErrors } = useForm<ManualCompareInput>({
     resolver: zodResolver(manualCompareSchema),
     defaultValues: {
@@ -32,7 +34,7 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
   const save = handleSubmit(async (products) => {
     clearErrors('root.save')
     try {
-      await onSave?.(products)
+      await onSave?.(products, category)
     } catch (error) {
       setError('root.save', { message: error instanceof Error ? error.message : 'No se pudo guardar la comparación.' })
     }
@@ -79,10 +81,19 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
         {result && !result.ok && <p className="text-rinde-warn">{result.message}</p>}
       </div>
       {onSave && (
-        <button type="submit" disabled={!result?.ok || formState.isSubmitting}
-          className="rounded-lg bg-rinde-ink px-4 py-2 text-white disabled:opacity-50">
-          {formState.isSubmitting ? 'Guardando…' : 'Guardar comparación'}
-        </button>
+        <div className="space-y-3">
+          <label className="block text-sm font-medium">
+            Categoría de la comparación
+            <select aria-label="Categoría de la comparación" className={input} value={category}
+              onChange={(event) => setCategory(categorySchema.parse(event.target.value))}>
+              {CATEGORIES.map((value) => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
+            </select>
+          </label>
+          <button type="submit" disabled={!result?.ok || formState.isSubmitting}
+            className="rounded-lg bg-rinde-ink px-4 py-2 text-white disabled:opacity-50">
+            {formState.isSubmitting ? 'Guardando…' : 'Guardar comparación'}
+          </button>
+        </div>
       )}
       {formState.errors.root?.save?.message && <p role="alert">{formState.errors.root.save.message}</p>}
       {formState.isSubmitSuccessful && <p role="status">Comparación guardada.</p>}

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ComparisonCard } from '../components/ComparisonCard'
 import { PriceAlertForm } from '../components/PriceAlertForm'
+import { RadarSummary } from '../components/RadarSummary'
+import { resumenRadar } from '../lib/radar'
 import { calculateRealCost } from '../lib/calculateRealCost'
 import { matchesSearch } from '../lib/normalizeText'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
@@ -8,6 +10,7 @@ import { obtenerRepositorio } from '../services/repositorio'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
 export function SavingsRadar({ isInspector = false }: { isInspector?: boolean }) {
+  const [demoInspector, setDemoInspector] = useState(false)
   const [query, setQuery] = useState('')
   const [scans, setScans] = useState<Scan[] | null>(null)
   const [alerts, setAlerts] = useState<PriceAlert[] | null>(null)
@@ -16,32 +19,34 @@ export function SavingsRadar({ isInspector = false }: { isInspector?: boolean })
   const [busy, setBusy] = useState<string | null>(null)
   const [moderationError, setModerationError] = useState('')
   const repo = obtenerRepositorio()
+  const canModerate = isInspector || (repo.nombre === 'mock' && demoInspector)
 
   useEffect(() => {
     let active = true
-    setAlerts(null)
-    setScans(null)
-    setLoadErrors([])
+
     void Promise.allSettled([
       repo.listarEscaneos(),
-      repo.listarAlertas(isInspector ? undefined : { status: 'verificado' }),
+      repo.listarAlertas(canModerate ? undefined : { status: 'verificado' }),
     ]).then(([history, radar]) => {
       if (!active) return
       const errors: string[] = []
       if (history.status === 'fulfilled') setScans(history.value)
       else errors.push('No se pudo cargar el historial.')
       if (radar.status === 'fulfilled') setAlerts(radar.value)
-      else errors.push('No se pudo cargar el radar.')
+      else {
+        setAlerts(null)
+        errors.push('No se pudo cargar el radar.')
+      }
       setLoadErrors(errors)
     })
     return () => { active = false }
-  }, [repo, isInspector])
+  }, [repo, canModerate])
 
   async function report(data: PriceAlertInput) {
     setStatus('')
     try {
       const alert = await repo.reportarAlerta(data)
-      if (isInspector) setAlerts((current) => [alert, ...(current ?? [])])
+      if (canModerate) setAlerts((current) => [alert, ...(current ?? [])])
       setStatus('Reporte enviado para revisión.')
     } catch {
       throw new Error('No se pudo enviar el reporte. Comprueba que tu sesión esté activa.')
@@ -61,15 +66,23 @@ export function SavingsRadar({ isInspector = false }: { isInspector?: boolean })
     }
   }
 
+  const summary = resumenRadar(alerts ?? [], scans ?? [])
   const history = scans?.filter(({ product_a, product_b }) =>
     matchesSearch(`${product_a.product_name} ${product_b.product_name}`, query))
   const visibleAlerts = alerts?.filter((alert) =>
-    (isInspector || alert.status === 'verificado') &&
+    (canModerate || alert.status === 'verificado') &&
     matchesSearch(`${alert.product_name} ${alert.store_name ?? ''}`, query))
 
   return (
     <div className="space-y-5">
       <h2 className="text-xl font-semibold">Radar de Ahorro</h2>
+      {repo.nombre === 'mock' && (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={demoInspector} onChange={(event) => setDemoInspector(event.target.checked)} />
+          Simular vista de inspector
+        </label>
+      )}
+      <RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} />
       <label className="block text-sm font-medium">Buscar producto o tienda
         <input type="search" className="block w-full rounded-lg border border-slate-300 bg-white p-2"
           value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -85,14 +98,14 @@ export function SavingsRadar({ isInspector = false }: { isInspector?: boolean })
         })}
       </section>
       <section className="space-y-2">
-        <h3 className="font-semibold">{isInspector ? 'Reportes para moderar' : 'Alertas verificadas'}</h3>
+        <h3 className="font-semibold">{canModerate ? 'Reportes para moderar' : 'Alertas verificadas'}</h3>
         {visibleAlerts?.length === 0 && <p>No hay alertas para mostrar.</p>}
         {visibleAlerts?.map((alert) => (
           <article className="rounded-xl border border-slate-200 bg-white p-4" key={alert.id}>
             <h4 className="font-semibold">{alert.product_name}</h4>
             <p className="text-sm">{alert.store_name ? `${alert.store_name} · ` : ''}{alert.alert_type === 'reduflacion' ? 'Reduflación' : 'Oferta engañosa'}</p>
             <p>{alert.description}</p>
-            {isInspector && alert.status === 'pendiente' && (
+            {canModerate && alert.status === 'pendiente' && (
               <button type="button" className="mt-2 underline" disabled={busy !== null} onClick={() => void verify(alert.id)}>
                 {busy === alert.id ? 'Verificando…' : 'Verificar reporte'}
               </button>

@@ -46,9 +46,10 @@ let instancia: RepositorioRinde | null = null
 
 export function obtenerRepositorio(): RepositorioRinde {
   if (instancia) return instancia
-  const mock = crearRepositorioMock()
+  const demo = forzarMock || !supabase
+  const mock = crearRepositorioMock({ demo })
   instancia =
-    forzarMock || !supabase
+    demo || !supabase
       ? mock
       : conRespaldo(crearRepositorioSupabase(supabase), mock, (e) => console.warn('[Rinde] usando respaldo offline', e))
   return instancia
