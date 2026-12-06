@@ -44,7 +44,7 @@ export default function App() {
     <div className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-4 pt-4 pb-28">
       <header className="flex items-center justify-between">
         <h1 className="flex items-center gap-2">
-          <span aria-hidden="true" className="precio grid size-9 place-items-center rounded-lg bg-percha text-2xl">R</span>
+          <img src="/icons/icono-192.png" alt="" width="36" height="36" className="size-9 rounded-lg" />
           <span className="titular text-2xl">Rinde</span>
         </h1>
         <EstadoApp online={online} iaLista={isGeminiConfigured()} />
