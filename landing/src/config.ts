@@ -2,8 +2,8 @@
 export const ENLACES = {
   /** Ruta de la app web (la landing vive en /). */
   app: '/app/',
-  /** null mientras el APK no se haya probado en un celular real. */
-  apk: null as string | null,
+  /** APK de prueba (debug), probado en emulador; falta prueba en un celular real. Lo copia `npm run deploy:web`. */
+  apk: '/descargas/rinde-prueba.apk' as string | null,
   repo: 'https://github.com/wither63z/rinde-app',
 }
 

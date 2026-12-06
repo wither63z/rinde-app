@@ -6,7 +6,7 @@ import { Landing } from './Landing'
 import { debeIrALaApp } from './sesionGuardada'
 
 // Con sesión iniciada (o dentro del APK) se pasa directo a la app.
-if (debeIrALaApp()) window.location.replace('/app/')
+if (debeIrALaApp()) window.location.replace('/app/index.html')
 else createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Landing />

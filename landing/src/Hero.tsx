@@ -22,7 +22,7 @@ export function Descargas({ claro = false }: { claro?: boolean }) {
         </a>
         {ENLACES.apk ? (
           <a href={ENLACES.apk} className="inline-flex min-h-12 items-center rounded-lg bg-percha px-5 font-semibold text-tinta">
-            Descargar APK para Android
+            Descargar APK de prueba (Android)
           </a>
         ) : (
           <button
