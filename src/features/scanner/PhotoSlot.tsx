@@ -35,6 +35,7 @@ export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
           type="file"
           accept="image/*"
           capture="environment"
+          aria-label={file ? `Cambiar foto del producto ${slot}` : `Tomar foto del producto ${slot}`}
           className="sr-only"
           disabled={disabled}
           onChange={(e) => onChange(e.target.files?.[0] ?? null)}
