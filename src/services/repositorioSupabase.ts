@@ -22,6 +22,9 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
     },
 
     async listarEscaneos() {
+      // Sin sesión no hay historial propio (anon no tiene permiso sobre scans desde 0006).
+      const { data: sesion } = await db.auth.getSession()
+      if (!sesion.session) return []
       const { data, error } = await db.from('scans').select('*').order('created_at', { ascending: false })
       if (error) throw error
       return data as Scan[]
