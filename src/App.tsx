@@ -106,7 +106,7 @@ export default function App() {
       <main className="flex-1">
         {tab === 'escaner' && (
           <div className="space-y-8">
-            <ScannerScreen onAjusteManual={openManual} />
+            <ScannerScreen onAjusteManual={openManual} onSignIn={() => setTab('cuenta')} />
             <OfflineDemo onTry={openManual} />
           </div>
         )}

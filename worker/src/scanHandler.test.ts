@@ -1,0 +1,108 @@
+import { describe, expect, it, vi } from 'vitest'
+import { handleScan, type ScanDeps } from './scanHandler'
+import { sniffImageType } from '../../server/scanContract'
+
+// JPEG mínimo: firma FF D8 FF + relleno. Solo importa la cabecera para la validación.
+const JPEG = btoa('\xff\xd8\xff\xe0' + 'x'.repeat(40))
+const PNG = btoa('\x89PNG\r\n\x1a\n' + 'x'.repeat(40))
+const ORIGEN = 'https://rinde.pages.dev'
+const CFG = { allowedOrigins: [ORIGEN, 'https://localhost'] }
+
+function deps(over: Partial<ScanDeps> = {}): ScanDeps {
+  return {
+    verifyUser: vi.fn(async (t: string) => (t === 'ok' ? 'user-1' : null)),
+    consumeQuota: vi.fn(async () => true),
+    generate: vi.fn(async () => '{"products":[]}'),
+    ...over,
+  }
+}
+
+function req(body: unknown, headers: Record<string, string> = {}, method = 'POST') {
+  return new Request('https://api.example/api/gemini/scan', {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ok', Origin: ORIGEN, ...headers },
+    body: method === 'POST' ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined,
+  })
+}
+
+const valido = { images: [{ base64: JPEG, mimeType: 'image/jpeg' }] }
+
+describe('handleScan', () => {
+  it('responde 200 con el texto de Gemini y CORS del origen permitido', async () => {
+    const d = deps()
+    const r = await handleScan(req(valido), d, CFG)
+    expect(r.status).toBe(200)
+    expect(await r.json()).toEqual({ text: '{"products":[]}' })
+    expect(r.headers.get('access-control-allow-origin')).toBe(ORIGEN)
+    expect(d.consumeQuota).toHaveBeenCalledOnce()
+  })
+
+  it('rechaza orígenes no permitidos sin llamar a nada', async () => {
+    const d = deps()
+    const r = await handleScan(req(valido, { Origin: 'https://evil.example' }), d, CFG)
+    expect(r.status).toBe(403)
+    expect(d.verifyUser).not.toHaveBeenCalled()
+  })
+
+  it('preflight OPTIONS devuelve 204 con cabeceras CORS', async () => {
+    const r = await handleScan(req(null, {}, 'OPTIONS'), deps(), CFG)
+    expect(r.status).toBe(204)
+    expect(r.headers.get('access-control-allow-headers')).toContain('Authorization')
+  })
+
+  it('exige sesión válida de Supabase', async () => {
+    const sinToken = await handleScan(req(valido, { Authorization: '' }), deps(), CFG)
+    const tokenMalo = await handleScan(req(valido, { Authorization: 'Bearer malo' }), deps(), CFG)
+    expect(sinToken.status).toBe(401)
+    expect(tokenMalo.status).toBe(401)
+  })
+
+  it('devuelve 429 cuando se agota el cupo y no llama a Gemini', async () => {
+    const d = deps({ consumeQuota: vi.fn(async () => false) })
+    const r = await handleScan(req(valido), d, CFG)
+    expect(r.status).toBe(429)
+    expect(r.headers.get('retry-after')).toBeTruthy()
+    expect(d.generate).not.toHaveBeenCalled()
+  })
+
+  it('no gasta cupo con peticiones inválidas', async () => {
+    const d = deps()
+    expect((await handleScan(req('{malo'), d, CFG)).status).toBe(400)
+    expect((await handleScan(req({ images: [] }), d, CFG)).status).toBe(400)
+    expect(d.consumeQuota).not.toHaveBeenCalled()
+  })
+
+  it('rechaza un archivo cuyo contenido no coincide con el tipo declarado', async () => {
+    const r = await handleScan(req({ images: [{ base64: PNG, mimeType: 'image/jpeg' }] }), deps(), CFG)
+    expect(r.status).toBe(400)
+  })
+
+  it('rechaza cuerpos demasiado grandes', async () => {
+    const enorme = { images: [{ base64: 'A'.repeat(4_100_000), mimeType: 'image/jpeg' }] }
+    expect((await handleScan(req(enorme), deps(), CFG)).status).toBe(413)
+  })
+
+  it('rechaza métodos y tipos de contenido incorrectos', async () => {
+    expect((await handleScan(req(null, {}, 'GET'), deps(), CFG)).status).toBe(405)
+    expect((await handleScan(req(valido, { 'Content-Type': 'text/plain' }), deps(), CFG)).status).toBe(415)
+  })
+
+  it('traduce errores del proveedor sin exponer detalles', async () => {
+    const cupoGoogle = deps({ generate: vi.fn(async () => Promise.reject({ status: 429, message: 'secreto' })) })
+    const otro = deps({ generate: vi.fn(async () => Promise.reject(new Error('stack interno'))) })
+    const r1 = await handleScan(req(valido), cupoGoogle, CFG)
+    const r2 = await handleScan(req(valido), otro, CFG)
+    expect(r1.status).toBe(429)
+    expect(r2.status).toBe(502)
+    expect(JSON.stringify(await r2.json())).not.toContain('stack')
+  })
+})
+
+describe('sniffImageType', () => {
+  it('reconoce JPEG, PNG y WebP por su firma', () => {
+    expect(sniffImageType(JPEG)).toBe('image/jpeg')
+    expect(sniffImageType(PNG)).toBe('image/png')
+    expect(sniffImageType(btoa('RIFF\0\0\0\0WEBPVP8 '))).toBe('image/webp')
+    expect(sniffImageType(btoa('GIF89a......'))).toBeNull()
+  })
+})

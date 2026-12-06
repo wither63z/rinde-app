@@ -10,7 +10,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
   const apiKey = env.GEMINI_API_KEY?.trim() ?? ''
 
   return {
-    envPrefix: ['VITE_USE_MOCK', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'],
+    envPrefix: ['VITE_USE_MOCK', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_GEMINI_ENDPOINT'],
     define: { __RINDE_GEMINI_ENABLED__: JSON.stringify(localGemini && Boolean(apiKey)) },
     plugins: [
       react(),
@@ -24,7 +24,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
     ],
     test: {
       environment: 'node',
-      include: ['src/**/*.test.ts'],
+      include: ['src/**/*.test.ts', 'worker/**/*.test.ts', 'server/**/*.test.ts'],
     },
   }
 })

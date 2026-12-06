@@ -14,7 +14,7 @@ describe('ajustarDimensiones', () => {
 describe('motivoSinIa', () => {
   it('prioriza la falta de red y luego la falta de clave', () => {
     expect(motivoSinIa(false, true)).toMatch(/Sin conexión/)
-    expect(motivoSinIa(true, false)).toMatch(/GEMINI_API_KEY/)
+    expect(motivoSinIa(true, false)).toMatch(/Gemini no está configurado/)
     expect(motivoSinIa(true, true)).toBeNull()
   })
 })
@@ -39,6 +39,13 @@ describe('aEstado', () => {
   it('convierte salida inválida en fallo con parciales', () => {
     const e = aEstado({ status: 'invalid_ai_output', issues: ['x'], raw: '{"products":[{"price":3}]}' })
     expect(e).toMatchObject({ fase: 'fallo', parciales: [{ price: 3 }] })
+  })
+})
+
+describe('sesión para Gemini', () => {
+  it('conserva la indicación de inicio de sesión al mostrar el ajuste manual', () => {
+    const e = aEstado({ status: 'error', message: 'Inicio requerido', requiresSignIn: true })
+    expect(e).toMatchObject({ fase: 'fallo', parciales: [], requiresSignIn: true })
   })
 })
 
