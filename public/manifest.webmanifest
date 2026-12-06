@@ -2,7 +2,7 @@
   "name": "Rinde — Escáner de compra inteligente",
   "short_name": "Rinde",
   "lang": "es",
-  "start_url": "/",
+  "start_url": "/app/",
   "display": "standalone",
   "background_color": "#edf1ee",
   "theme_color": "#13233f",

@@ -1,36 +1,12 @@
 import { SignIn, SignOutButton, UserButton } from '@clerk/react'
-import { BellRing, History, LogOut, ScanLine } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { EstadoServicio } from '../components/EstadoServicio'
-import { SmartSavingsIllustration } from '../components/illustrations'
+import { Presentacion } from '../components/PresentacionCuenta'
 import { aparienciaRinde } from '../features/sesion/apariencia'
 import { useSesion } from '../features/sesion/contexto'
 import { SkeletonTarjeta } from '../features/shell/Skeleton'
 import { useAccount } from './useAccount'
 import { supabase } from '../services/supabaseClient'
-
-const VENTAJAS = [
-  { Icono: History, texto: 'Tu historial de comparaciones en todos tus dispositivos' },
-  { Icono: BellRing, texto: 'Reporta ofertas engañosas y reduflación al Radar' },
-  { Icono: ScanLine, texto: 'Lectura de etiquetas con IA (30 por hora)' },
-]
-
-function Presentacion() {
-  return (
-    <section className="panel-rinde flex flex-col gap-4 sm:flex-row sm:items-center">
-      <SmartSavingsIllustration size={120} className="shrink-0 self-center" />
-      <div className="space-y-3">
-        <h2 className="titular text-2xl">Tu cuenta Rinde</h2>
-        <ul className="space-y-2">
-          {VENTAJAS.map(({ Icono, texto }) => (
-            <li key={texto} className="flex items-start gap-2.5 text-gris">
-              <Icono aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-rinde" /> {texto}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
 
 /** Cuenta: inicio de sesión con Clerk (marca de Rinde), perfil y estado del servicio. */
 export function AccountPage({ conectado, online, iaLista }: { conectado: boolean; online: boolean; iaLista: boolean }) {

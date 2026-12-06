@@ -11,7 +11,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
   const apiKey = env.GEMINI_API_KEY?.trim() ?? ''
 
   return {
-    envPrefix: ['VITE_USE_MOCK', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_GEMINI_ENDPOINT'],
+    envPrefix: ['VITE_USE_MOCK', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_GEMINI_ENDPOINT', 'VITE_CLERK_PUBLISHABLE_KEY'],
     define: { __RINDE_GEMINI_ENABLED__: JSON.stringify(localGemini && Boolean(apiKey)) },
     plugins: [
       react(),
@@ -25,8 +25,8 @@ export default defineConfig(({ command, mode, isPreview }) => {
     ],
     build: {
       rollupOptions: {
-        // App en / y landing en /landing/
-        input: { app: resolve(import.meta.dirname, 'index.html'), landing: resolve(import.meta.dirname, 'landing/index.html') },
+        // Landing en / (lo primero que se abre) y app en /app/
+        input: { landing: resolve(import.meta.dirname, 'index.html'), app: resolve(import.meta.dirname, 'app/index.html') },
       },
     },
     test: {

@@ -22,7 +22,7 @@ async function simularGemini(page: Page, products: object[]) {
 test('una foto solo en B sigue siendo B al corregir a mano', async ({ page }) => {
   await simularGemini(page, [producto('Arroz Prueba 2 kg', 2.3, 2000, 'g')])
   const imagen = await fotoFicticia(page)
-  await page.goto('/')
+  await page.goto('/app/')
   await page.getByLabel('Tomar foto del producto B').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: imagen })
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
 
@@ -35,7 +35,7 @@ test('una foto solo en B sigue siendo B al corregir a mano', async ({ page }) =>
 test('respuesta parcial: dice qué revisar, ofrece repetir la foto y conserva lo válido', async ({ page }) => {
   await simularGemini(page, [producto('Aceite Prueba 1 L', 3.2, 1000, 'ml'), producto('Aceite Prueba 900 ml', null, 900, 'ml')])
   const imagen = await fotoFicticia(page)
-  await page.goto('/')
+  await page.goto('/app/')
   await page.getByLabel('Tomar foto del producto A').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: imagen })
   await page.getByLabel('Tomar foto del producto B').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: imagen })
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
@@ -52,7 +52,7 @@ test('respuesta parcial: dice qué revisar, ofrece repetir la foto y conserva lo
 })
 
 test('volver de la cámara sin foto no cambia nada', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/app/')
   const comparar = page.getByRole('button', { name: 'Comparar', exact: true })
   await expect(comparar).toBeDisabled()
   await page.getByLabel('Tomar foto del producto A').setInputFiles([])

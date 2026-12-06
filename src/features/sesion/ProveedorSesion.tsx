@@ -36,7 +36,8 @@ function Puente({ children }: { children: ReactNode }) {
 export function ProveedorSesion({ children }: { children: ReactNode }) {
   if (!CLERK_KEY) return <>{children}</>
   return (
-    <ClerkProvider publishableKey={CLERK_KEY} localization={esMX} appearance={aparienciaRinde} afterSignOutUrl="/">
+    <ClerkProvider publishableKey={CLERK_KEY} localization={esMX} appearance={aparienciaRinde} afterSignOutUrl="/"
+      signInFallbackRedirectUrl="/app/" signUpFallbackRedirectUrl="/app/">
       <Puente>{children}</Puente>
     </ClerkProvider>
   )

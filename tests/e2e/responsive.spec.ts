@@ -33,7 +33,7 @@ async function expectUsableAtBottom(page: Page, lastControl: Locator, navigation
 for (const size of sizes) {
   test(`las cuatro pantallas son utilizables a ${size.width}×${size.height}`, async ({ page }) => {
     await page.setViewportSize(size)
-    await page.goto('/')
+    await page.goto('/app/')
     const nav = page.getByRole('navigation', { name: 'Secciones de Rinde' })
     await expect(page.getByRole('heading', { name: 'Duelo en pasillo' })).toBeVisible()
     await expectUsableAtBottom(page, page.getByRole('button', { name: /Probar ejemplo: Detergente/ }), nav)

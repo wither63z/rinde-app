@@ -14,7 +14,7 @@ async function preparar(page: Page) {
   await page.route('**/api/gemini/scan', (route) => route.fulfill({ json: respuesta }))
   await page.setContent('<h1>Etiqueta ficticia</h1>')
   const buffer = await page.locator('h1').screenshot()
-  await page.goto('/')
+  await page.goto('/app/')
   for (const slot of ['A', 'B']) {
     await page.getByLabel(`Tomar foto del producto ${slot}`).setInputFiles({ name: `${slot}.png`, mimeType: 'image/png', buffer })
   }

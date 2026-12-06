@@ -3,8 +3,11 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/archivo/wdth.css'
 import './landing.css'
 import { Landing } from './Landing'
+import { debeIrALaApp } from './sesionGuardada'
 
-createRoot(document.getElementById('root')!).render(
+// Con sesión iniciada (o dentro del APK) se pasa directo a la app.
+if (debeIrALaApp()) window.location.replace('/app/')
+else createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Landing />
   </StrictMode>,

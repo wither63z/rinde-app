@@ -8,6 +8,8 @@ import { isGeminiConfigured } from './services/geminiRinde'
 import { ScannerScreen } from './features/scanner/ScannerScreen'
 
 import { useAccount } from './pages/useAccount'
+import { useSesion } from './features/sesion/contexto'
+import { PantallaIngreso } from './features/sesion/PantallaIngreso'
 import type { ProductInput } from './schemas/rinde.schemas'
 
 // Pestañas bajo demanda (skeleton mientras llegan) y precargadas al iniciar para que funcionen sin red.
@@ -43,11 +45,15 @@ export default function App() {
     void Promise.all([cargarManual(), cargarRadar(), cargarCuenta()])
   }, [])
   const { user, isInspector } = useAccount(supabase)
+  const sesion = useSesion()
 
   function openManual(products: readonly Partial<ProductInput>[]) {
     setDraft(products)
     setTab('manual')
   }
+
+  // Con Clerk configurado la app pide iniciar sesión; sin red deja entrar (casos sin internet).
+  if (sesion.clerk && online && !sesion.usuario) return <PantallaIngreso cargando={sesion.cargando} />
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-4 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:max-w-6xl lg:pb-10 lg:pl-64 lg:pr-8 lg:pt-6">

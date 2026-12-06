@@ -1,7 +1,7 @@
 /** Enlaces y estado de entrega. Cambiar aquí cuando exista el APK o el despliegue. */
 export const ENLACES = {
-  /** Ruta de la app web (en dev: http://localhost:5173/). */
-  app: '../',
+  /** Ruta de la app web (la landing vive en /). */
+  app: '/app/',
   /** null mientras el APK no se haya probado en un celular real. */
   apk: null as string | null,
   repo: 'https://github.com/wither63z/rinde-app',

@@ -12,7 +12,7 @@ test('del escaneo al Radar y a la verificación sin conexión', async ({ page, c
   })
   await page.setContent('<h1>Etiqueta ficticia para probar el escáner</h1>')
   const image = await page.locator('h1').screenshot()
-  await page.goto('/')
+  await page.goto('/app/')
   await page.locator('input[type=file]').first().setInputFiles({
     name: 'etiqueta.png',
     mimeType: 'image/png',
