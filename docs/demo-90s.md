@@ -1,6 +1,6 @@
 # Demo de 90 segundos
 
-Datos 100 % ficticios. Funciona con `npm run dev` sin claves (mock). La landing está en `feat/radar-ahorro-landing`, en `/landing/`.
+Datos 100 % ficticios. Funciona con `npm run dev` sin claves (mock). La landing se abre en `/` y la app en `/app/`.
 
 | Tiempo | Pantalla | Qué hacer | Qué decir |
 | --- | --- | --- | --- |

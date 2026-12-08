@@ -25,7 +25,7 @@ Abre la dirección que muestra Vite. La comparación manual, el historial y el R
 | Historial, alertas y permisos | [Selección del repositorio](src/services/repositorio.ts), [migraciones](supabase/migrations/) y [arquitectura](docs/arquitectura.md) |
 | Estilo y colores | [Sistema visual](DESIGN.md) y [tokens CSS](src/index.css) |
 | Pruebas y demostración | [Playwright](tests/e2e/), [casos de lectura](docs/pruebas-lectura.md) y [guion de 90 segundos](docs/demo-90s.md) |
-| Landing y APK | [Rama de la landing](https://github.com/wither63z/rinde-app/tree/feat/radar-ahorro-landing/landing) y [rama de Android](https://github.com/wither63z/rinde-app/tree/feat/offline-capacitor/android) |
+| Landing y APK | [Landing](https://github.com/wither63z/rinde-app/tree/main/landing), [Android](https://github.com/wither63z/rinde-app/tree/main/android) y [descargas en Releases](https://github.com/wither63z/rinde-app/releases/latest) |
 
 ## Verificar cambios
 
@@ -48,7 +48,7 @@ Playwright levanta su propio servidor local y simula Gemini. Para usar Chrome in
 
 ## Android
 
-Usa la rama `feat/offline-capacitor`, JDK 21 y el SDK indicado en `android/variables.gradle`.
+Desde `main`, con JDK 21 y el SDK indicado en `android/variables.gradle`.
 
 ```bash
 npm ci

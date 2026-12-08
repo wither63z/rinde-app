@@ -13,7 +13,8 @@ Guía de contribución. El [README](README.md) orienta a quienes revisan el cód
 
 - Tocar una carpeta ajena = pedido en el tablero ("Bloqueos y pedidos"), no edición directa.
 - Cambiar un contrato (`src/schemas`, `src/types`, SQL) = avisar en la Bitácora de `MASTER_SPEC_RINDE` y actualizar los tres a la vez.
-- William integra en `main` y adelanta las demás ramas. Nunca `push --force`.
+- Solo existe `main`: cada cambio va en una rama corta desde `main` con PR, y se borra al integrarse. Nunca `push --force`.
+- Para Codex u otra IA: pegar [PROMPT_CODEX.md](PROMPT_CODEX.md) al iniciar.
 
 ## Arquitectura
 
