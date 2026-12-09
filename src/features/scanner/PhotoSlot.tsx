@@ -1,5 +1,6 @@
-import { Camera } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import Camera from 'lucide-react/icons/camera'
+import { useEffect, useMemo, useState } from 'react'
+import { useEntornoExpo } from '../../expo/entorno'
 import type { Slot } from './useDuelScan'
 import { enfocarFoto, idFoto } from './focoFoto'
 
@@ -10,9 +11,27 @@ interface Props {
   onChange: (file: File | null) => void
 }
 
-/** Botón de cámara/galería con vista previa. En Android (Capacitor) abre la cámara trasera. */
+/** Captura con la cámara de Expo en móvil y con el selector de imágenes en web. */
 export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
   const id = idFoto(slot)
+  const tomarFoto = useEntornoExpo()?.tomarFoto
+  const [aviso, setAviso] = useState('')
+  const [abriendo, setAbriendo] = useState(false)
+
+  async function capturar() {
+    setAviso('')
+    setAbriendo(true)
+    try {
+      const imagen = await tomarFoto?.()
+      if (!imagen) return
+      const bytes = Uint8Array.from(atob(imagen.base64), (char) => char.charCodeAt(0))
+      onChange(new File([bytes], 'etiqueta.jpg', { type: imagen.mimeType }))
+    } catch {
+      setAviso('No se pudo abrir la cámara. Revisa el permiso de cámara de Rinde.')
+    } finally {
+      setAbriendo(false)
+    }
+  }
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file])
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview)
@@ -21,7 +40,8 @@ export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
   return (
     <div className="flex flex-col gap-2">
       <label
-        htmlFor={id}
+        htmlFor={tomarFoto ? undefined : id}
+        onClick={tomarFoto && !disabled && !abriendo ? () => void capturar() : undefined}
         className={`relative flex aspect-[3/4] cursor-pointer lg:aspect-[4/3] lg:hover:shadow-[inset_0_0_0_2px_var(--color-tinta)] flex-col items-center justify-center gap-2 overflow-hidden rounded-[20px] bg-white text-center transition-shadow duration-150 focus-within:ring-3 focus-within:ring-tinta ${file ? 'shadow-[0_8px_24px_rgb(19_35_63/.14)]' : 'shadow-[inset_0_0_0_2px_var(--color-borde)]'} ${disabled ? 'pointer-events-none opacity-60' : ''}`}
       >
         <span className="precio absolute top-2.5 left-2.5 z-[1] rounded-md bg-percha px-2 py-1 text-sm">PRODUCTO {slot}</span>
@@ -35,7 +55,8 @@ export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
             <span className="text-sm font-semibold text-gris">Tomar foto</span>
           </>
         )}
-        <input
+        {tomarFoto ? <button type="button" id={id} className="sr-only" disabled={disabled || abriendo}
+          aria-label={`Tomar foto del producto ${slot}`} onClick={(event) => { event.stopPropagation(); void capturar() }} /> : <input
           id={id}
           type="file"
           accept="image/*"
@@ -44,8 +65,9 @@ export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
           className="sr-only"
           disabled={disabled}
           onChange={(e) => onChange(e.target.files?.[0] ?? null)}
-        />
+        />}
       </label>
+      {aviso && <p role="alert" className="text-sm text-oferta">{aviso}</p>}
       {file && !disabled && (
         <button type="button" onClick={() => { onChange(null); enfocarFoto(slot) }} className="min-h-11 text-sm font-medium text-gris underline underline-offset-4">
           Quitar foto {slot}

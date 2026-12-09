@@ -8,7 +8,7 @@ Guía de contribución. El [README](README.md) orienta a quienes revisan el cód
 | --- | --- |
 | William | Coordinación e integración en main; arquitectura y diagramas |
 | Claude | Escáner, pruebas de lectura, Worker de Gemini y landing |
-| Codex | Integración de la app, Manual, Radar, Cuenta, Playwright y Android |
+| María (IA: ChatGPT/Gemini/OpenCode) | Integración de la app, Manual, Radar, Cuenta, Playwright y Android |
 | María | Ícono definitivo y acceso al proyecto de Supabase |
 
 - Tocar una carpeta ajena = pedido en el tablero ("Bloqueos y pedidos"), no edición directa.

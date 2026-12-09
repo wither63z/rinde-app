@@ -1,4 +1,6 @@
+import { configuracionPublica } from './configPublica'
 import { tokenSesion } from './tokenSesion'
+import { fetchRinde } from './transporte'
 import { aiScanResponseSchema, type AiScanResponse } from '../schemas/rinde.schemas'
 import { calculateRealCost, type ComparisonError, type ComparisonResult } from '../lib/calculateRealCost'
 
@@ -14,9 +16,9 @@ export type ScanOutcome =
   | { status: 'error'; message: string; requiresSignIn?: boolean; reintentable?: boolean }
 
 /** Producción: URL completa del Worker (worker/). Vacío = servidor local de Vite en desarrollo. */
-const ENDPOINT_PRODUCCION = (import.meta.env.VITE_GEMINI_ENDPOINT as string | undefined)?.trim() ?? ''
+const ENDPOINT_PRODUCCION = configuracionPublica.geminiEndpoint
 
-export const isGeminiConfigured = () => __RINDE_GEMINI_ENABLED__ || ENDPOINT_PRODUCCION !== ''
+export const isGeminiConfigured = () => (typeof __RINDE_GEMINI_ENABLED__ !== 'undefined' && __RINDE_GEMINI_ENABLED__) || ENDPOINT_PRODUCCION !== ''
 
 /** El Worker exige la sesión (token de Clerk); el servidor local no la necesita. */
 async function cabecerasAuth(): Promise<Record<string, string>> {
@@ -34,7 +36,7 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
   }
   if (!isGeminiConfigured()) return { status: 'error', message: 'Gemini no está configurado en esta versión. Usa el ajuste manual.' }
   try {
-    const response = await fetch(ENDPOINT_PRODUCCION || '/api/gemini/scan', {
+    const response = await fetchRinde(ENDPOINT_PRODUCCION || '/api/gemini/scan', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(await cabecerasAuth()) },
       body: JSON.stringify({ images }),

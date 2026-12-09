@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Rinde",
+    "slug": "rinde",
+    "scheme": "rinde",
+    "version": "1.0.1",
+    "icon": "./public/icons/icono-1024.png",
+    "orientation": "portrait",
+    "android": { "package": "app.rinde.scanner" },
+    "ios": { "bundleIdentifier": "app.rinde.scanner" },
+    "web": { "bundler": "metro", "output": "static", "favicon": "./public/icons/icono-48.png" },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "@clerk/expo",
+      ["expo-image-picker", { "cameraPermission": "Rinde necesita la cámara para leer etiquetas.", "microphonePermission": false }]
+    ]
+  }
+}
