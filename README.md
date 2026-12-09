@@ -23,12 +23,12 @@ La comparación manual y los ejemplos de demostración pueden utilizarse sin con
 
 ## Integrantes del equipo
 
-- **William Ariel Ortiz Terán:** coordinación e integración del proyecto, diseño de la estructura y desarrollo de funciones principales.
-- **María:** identidad visual, diseño del ícono y apoyo en la configuración del proyecto.
+- **William Ortiz :** coordinación e integración del proyecto, diseño de la estructura y desarrollo de funciones principales.
+- **María Armijos:** identidad visual, diseño del ícono, apoyo en la configuración del proyecto, creación de la base de datos y el login.
 
 ## Estado actual
 
-El proyecto se encuentra en su primer avance funcional. Ya cuenta con las pantallas principales y las funciones de comparación y demostración. Antes de publicar la versión 1.0.0 se deben completar las configuraciones pendientes y realizar pruebas finales en dispositivos reales.
+El proyecto se encuentra en su primer avance funcional. Ya cuenta con las pantallas principales y las funciones de comparación y demostración. La versión actual es la v1.0.0
 
 ## ¿Cómo ejecutar el proyecto?
 
