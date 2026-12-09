@@ -1,62 +1,46 @@
-# Rinde · Escáner de compra inteligente
+# Rinde – Escáner de compra inteligente
 
-Rinde compara el costo real de dos productos por gramo, mililitro, unidad o uso. Gemini lee las etiquetas, Zod valida la lectura y TypeScript calcula el ahorro. También puedes introducir los datos a mano y probar la app con ejemplos ficticios.
+## ¿Qué es Rinde?
 
-## Empezar en local
+Rinde es una aplicación que ayuda a comparar productos antes de comprarlos. Muestra cuál conviene más según la cantidad que trae y su precio, para que las personas puedan ahorrar y tomar mejores decisiones.
 
-Usa Node.js 24 y ejecuta:
+## Problemática social
+
+Muchas personas eligen un producto porque parece más barato o porque tiene una oferta, sin revisar cuánto cuesta realmente cada gramo, mililitro o unidad. Esto puede hacer que gasten más dinero del necesario.
+
+Rinde busca resolver este problema facilitando la comparación de precios y ayudando a las familias a aprovechar mejor su presupuesto.
+
+## Módulos y funcionalidades del proyecto
+
+- **Escáner:** permite tomar una foto de la etiqueta de un producto para obtener sus datos y compararlos.
+- **Comparación manual:** permite escribir el precio y la cantidad de dos productos para saber cuál conviene más.
+- **Cálculo de ahorro:** muestra el costo por cantidad y ayuda a identificar la opción más económica.
+- **Radar:** presenta alertas y ejemplos de posibles ofertas engañosas o cambios en la cantidad de un producto.
+- **Historial:** permite consultar comparaciones guardadas.
+- **Cuenta:** incluye el apartado para el acceso y la información de la cuenta.
+
+La comparación manual y los ejemplos de demostración pueden utilizarse sin conexión a servicios externos. Algunas funciones, como la lectura con inteligencia artificial y el almacenamiento en línea, todavía requieren configuración y pruebas finales.
+
+## Integrantes del equipo
+
+- **William Ariel Ortiz Terán:** coordinación e integración del proyecto, diseño de la estructura y desarrollo de funciones principales.
+- **María:** identidad visual, diseño del ícono y apoyo en la configuración del proyecto.
+
+## Estado actual
+
+El proyecto se encuentra en su primer avance funcional. Ya cuenta con las pantallas principales y las funciones de comparación y demostración. Antes de publicar la versión 1.0.0 se deben completar las configuraciones pendientes y realizar pruebas finales en dispositivos reales.
+
+## ¿Cómo ejecutar el proyecto?
+
+Se necesita tener instalado Node.js. Desde la carpeta del proyecto, ejecutar:
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Abre la dirección que muestra Expo. La comparación manual, el historial y el Radar de demostración funcionan sin credenciales. Para Clerk, Supabase y Gemini, consulta la [guía de Expo](docs/migracion-expo.md).
+Después, abrir la dirección que aparece en la terminal.
 
-## Dónde buscar
+## Repositorio
 
-| Quiero revisar… | Empieza aquí |
-| --- | --- |
-| Navegación, escáner y casos offline | [App.tsx](src/App.tsx), [escáner](src/features/scanner/) y [navegación](src/features/shell/) |
-| Pantallas de Manual, Radar y Cuenta | [Páginas](src/pages/) y [componentes](src/components/) |
-| Cálculo de ahorro y ranking | [calculateRealCost.ts](src/lib/calculateRealCost.ts) y [radar.ts](src/lib/radar.ts) |
-| Datos y validaciones | [Contratos Zod](src/schemas/rinde.schemas.ts) y [contrato del repositorio](src/types/repositorio.ts) |
-| Gemini local y de producción | [Adaptador de la app](src/services/geminiRinde.ts), [servidor local](server/gemini.ts) y [Worker](worker/README.md) |
-| Historial, alertas y permisos | [Selección del repositorio](src/services/repositorio.ts), [migraciones](supabase/migrations/) y [arquitectura](docs/arquitectura.md) |
-| Estilo y colores | [Sistema visual](DESIGN.md) y [tokens CSS](src/index.css) |
-| Pruebas y demostración | [Playwright](tests/e2e/), [casos de lectura](docs/pruebas-lectura.md) y [guion de 90 segundos](docs/demo-90s.md) |
-| Landing y APK | [Landing](landing/), [rutas Expo](app/) y [guía para compilar Android](docs/migracion-expo.md) |
-
-## Verificar cambios
-
-| Comando | Qué comprueba |
-| --- | --- |
-| `npm run check` | TypeScript, límite de líneas, pruebas de Vitest y build de producción |
-| `npm run lint` | Reglas de oxlint |
-| `npm run test:e2e` | Flujo de compra y Radar, y distribución de las cuatro pantallas en cinco tamaños de viewport |
-| `npm run worker:check` | Empaquetado del Worker en simulación |
-| `npm run verificar` | Máximo de 150 líneas por archivo de código, configuración o documentación. Omite los artefactos generados enumerados en [el script](scripts/verificar-lineas.mjs). |
-
-Antes de ejecutar Playwright por primera vez:
-
-```bash
-npx playwright install chromium
-npm run test:e2e
-```
-
-Playwright levanta su propio servidor local y simula Gemini. Para usar Chrome instalado, configura `RINDE_E2E_BROWSER=chrome`.
-
-## Android
-
-Desde `main`, con JDK 21 y el SDK indicado en `android/variables.gradle`.
-
-```bash
-npm ci
-npm run apk:preparar
-cd android
-./gradlew assembleRelease
-```
-
-En Windows, usa `.\gradlew.bat assembleRelease`. El APK queda en `android/app/build/outputs/apk/release/app-release.apk`. La lectura con IA en un APK requiere un Worker configurado. La comparación manual y los ejemplos funcionan con datos locales.
-
-El reparto y las reglas de trabajo están en [CLAUDE.md](CLAUDE.md). La [bitácora compartida](https://docs.google.com/document/d/1THIPPy8qZaET4epG57KtzStXv77uJEEBbbik8lZl8G8/edit) registra el avance de cada rama.
+[GitHub – Rinde](https://github.com/wither63z/rinde-app)
