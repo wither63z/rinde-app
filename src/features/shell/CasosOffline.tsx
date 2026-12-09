@@ -1,4 +1,4 @@
-import { ChevronsRight } from 'lucide-react'
+import ChevronsRight from 'lucide-react/icons/chevrons-right'
 import { CompareDuelIllustration } from '../../components/illustrations'
 import { calculateRealCost, verdictText } from '../../lib/calculateRealCost'
 import { offlineComparisons } from '../../data/offlineComparisons'

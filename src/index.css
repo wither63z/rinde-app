@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
 
 /* Tokens de marca: ver DESIGN.md (compartidos con landing/src/landing.css). */
 @theme {

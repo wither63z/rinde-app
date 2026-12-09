@@ -1,4 +1,5 @@
-import { ArrowLeftRight, Eraser } from 'lucide-react'
+import ArrowLeftRight from 'lucide-react/icons/arrow-left-right'
+import Eraser from 'lucide-react/icons/eraser'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'

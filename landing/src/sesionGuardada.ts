@@ -6,9 +6,3 @@
 export function haySesionGuardada(cookies = document.cookie): boolean {
   return /(?:^|;\s*)__client_uat(?:_[^=]+)?=([1-9]\d*)/.test(cookies)
 }
-
-/** El APK (Capacitor) abre directamente la app, nunca la landing. */
-export function debeIrALaApp(): boolean {
-  const enApk = typeof window !== 'undefined' && 'Capacitor' in window
-  return enApk || haySesionGuardada()
-}

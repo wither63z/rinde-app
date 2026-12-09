@@ -1,3 +1,4 @@
+import { configuracionPublica } from './configPublica'
 import type { RepositorioRinde } from '../types/repositorio'
 import { supabase } from './supabaseClient'
 import { crearRepositorioMock } from './repositorioMock'
@@ -8,7 +9,7 @@ import { crearRepositorioSupabase } from './repositorioSupabase'
  * Con Supabase, cualquier fallo de red cae automáticamente al mock para que la demo no se congele.
  */
 
-const forzarMock = import.meta.env.VITE_USE_MOCK === 'true'
+const forzarMock = configuracionPublica.mock
 
 /** Solo los fallos de red activan el respaldo; un rechazo de RLS o validación se propaga. */
 export function esErrorDeRed(error: unknown): boolean {

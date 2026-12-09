@@ -1,8 +1,10 @@
+import { configuracionPublica } from './configPublica'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { tokenSesion } from './tokenSesion'
+import { fetchRinde } from './transporte'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+const url = configuracionPublica.supabaseUrl
+const anonKey = configuracionPublica.supabaseAnon
 
 /**
  * Cliente único de Supabase. Es `null` si faltan las variables de entorno:
@@ -11,7 +13,7 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
  * identifica al usuario con auth.jwt()->>'sub' (migración 0007). Sin sesión se usa la clave publicable.
  */
 export const supabase: SupabaseClient | null =
-  url && anonKey ? createClient(url, anonKey, { accessToken: tokenSesion }) : null
+  url && anonKey ? createClient(url, anonKey, { accessToken: tokenSesion, global: { fetch: fetchRinde } }) : null
 
 export const isSupabaseConfigured = supabase !== null
 

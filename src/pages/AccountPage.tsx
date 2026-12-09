@@ -1,5 +1,5 @@
 import { SignIn, SignOutButton, UserButton } from '@clerk/react'
-import { LogOut } from 'lucide-react'
+import LogOut from 'lucide-react/icons/log-out'
 import { EstadoServicio } from '../components/EstadoServicio'
 import { Presentacion } from '../components/PresentacionCuenta'
 import { aparienciaRinde } from '../features/sesion/apariencia'
@@ -10,7 +10,7 @@ import { supabase } from '../services/supabaseClient'
 
 /** Cuenta: inicio de sesión con Clerk (marca de Rinde), perfil y estado del servicio. */
 export function AccountPage({ conectado, online, iaLista }: { conectado: boolean; online: boolean; iaLista: boolean }) {
-  const { clerk, cargando, usuario } = useSesion()
+  const { clerk, cargando, usuario, ingresoNativo, salirNativo } = useSesion()
   const { isInspector } = useAccount(supabase)
   const estado = <EstadoServicio online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} />
 
@@ -28,14 +28,15 @@ export function AccountPage({ conectado, online, iaLista }: { conectado: boolean
     principal = (
       <div className="space-y-4">
         <Presentacion />
-        <SignIn routing="hash" withSignUp appearance={aparienciaRinde} />
+        {ingresoNativo ? <button type="button" className="boton-rinde" onClick={() => void ingresoNativo()}>Iniciar sesión</button> :
+          <SignIn routing="hash" withSignUp appearance={aparienciaRinde} />}
       </div>
     )
   } else {
     principal = (
       <section className="panel-rinde space-y-4" aria-labelledby="perfil">
         <div className="flex items-center gap-3">
-          <UserButton appearance={{ elements: { avatarBox: 'size-12' } }} />
+          {!salirNativo && <UserButton appearance={{ elements: { avatarBox: 'size-12' } }} />}
           <div className="min-w-0">
             <h2 id="perfil" className="titular truncate text-xl">{usuario.nombre ?? 'Tu cuenta'}</h2>
             <p className="truncate text-sm text-gris">{usuario.email}</p>
@@ -44,11 +45,11 @@ export function AccountPage({ conectado, online, iaLista }: { conectado: boolean
             {isInspector ? 'Inspector' : 'Usuario'}
           </span>
         </div>
-        <SignOutButton>
+        {salirNativo ? <button type="button" className="control-rinde" onClick={() => void salirNativo()}>Cerrar sesión</button> : <SignOutButton>
           <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-borde px-4 font-semibold hover:bg-niebla">
             <LogOut aria-hidden="true" size={18} /> Cerrar sesión
           </button>
-        </SignOutButton>
+        </SignOutButton>}
       </section>
     )
   }

@@ -12,7 +12,7 @@ async function expectUsableAtBottom(page: Page, lastControl: Locator, navigation
   await lastControl.waitFor()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   const layout = await page.evaluate(() => ({
-    width: window.innerWidth,
+    width: document.documentElement.clientWidth,
     height: window.innerHeight,
     contentWidth: document.documentElement.scrollWidth,
   }))

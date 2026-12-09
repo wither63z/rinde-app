@@ -1,3 +1,4 @@
+import { configuracionPublica } from '../../services/configPublica'
 import { createContext, useContext } from 'react'
 
 export interface UsuarioRinde {
@@ -11,10 +12,12 @@ export interface EstadoSesion {
   clerk: boolean
   cargando: boolean
   usuario: UsuarioRinde | null
+  ingresoNativo?: () => Promise<void>
+  salirNativo?: () => Promise<void>
 }
 
 export const SesionContext = createContext<EstadoSesion>({ clerk: false, cargando: false, usuario: null })
 
 export const useSesion = () => useContext(SesionContext)
 
-export const CLERK_KEY = (import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined)?.trim() || ''
+export const CLERK_KEY = configuracionPublica.clerk

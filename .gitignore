@@ -29,7 +29,7 @@ dist-ssr
 !.env.example
 !.env.production
 
-# Capacitor / Android
+# Compilación Android
 android/app/build
 android/.gradle
 android/local.properties
@@ -44,3 +44,11 @@ coverage
 # Playwright
 playwright-report/
 test-results/
+
+.expo
+.wrangler/
+dist-expo
+src/expo/archivo.generated.css
+/android/
+/ios/
+dist-android
