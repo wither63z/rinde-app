@@ -1,5 +1,5 @@
 import { ClerkProvider, useAuth, useUser } from '@clerk/react'
-import { esMX } from '@clerk/localizations'
+import { esMX } from '@clerk/localizations/es-MX'
 import { useEffect, useMemo, type ReactNode } from 'react'
 import { supabase } from '../../services/supabaseClient'
 import { registrarToken } from '../../services/tokenSesion'

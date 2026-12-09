@@ -1,0 +1,57 @@
+'use dom'
+
+import { useLayoutEffect, useState } from 'react'
+import type { DOMProps } from 'expo/dom'
+import './archivo.generated.css'
+import '../index.css'
+import App from '../App'
+import { SesionContext, type UsuarioRinde } from '../features/sesion/contexto'
+import { supabase } from '../services/supabaseClient'
+import { registrarToken } from '../services/tokenSesion'
+import { registrarTransporte, type SolicitarNativo } from '../services/transporte'
+import { EntornoExpo, type FotoExpo } from './entorno'
+
+interface Props {
+  dom?: DOMProps
+  online?: boolean
+  usuario: UsuarioRinde | null
+  obtenerToken: () => Promise<string | null>
+  solicitar: SolicitarNativo
+  tomarFoto: () => Promise<FotoExpo | null>
+  ingresar: () => Promise<void>
+  salir: () => Promise<void>
+  usaClerk: boolean
+}
+
+export default function ContenidoNativo(props: Props) {
+  const { obtenerToken, solicitar, usuario } = props
+  const [listo, setListo] = useState(false)
+  const [perfil, setPerfil] = useState<string | null>(null)
+  const userId = usuario?.id
+  useLayoutEffect(() => {
+    registrarToken(obtenerToken)
+    registrarTransporte(solicitar)
+    let activo = true
+    queueMicrotask(() => { if (activo) setListo(true) })
+    return () => { activo = false; registrarToken(null); registrarTransporte() }
+  }, [obtenerToken, solicitar])
+
+  useLayoutEffect(() => {
+    if (!userId || !props.online || !supabase || perfil === userId) return
+    let activo = true
+    void Promise.resolve(supabase.from('profiles').upsert({ id: userId }, { onConflict: 'id', ignoreDuplicates: true }))
+      .then(() => { if (activo) setPerfil(userId) }, () => { if (activo) setPerfil(userId) })
+    return () => { activo = false }
+  }, [userId, perfil, props.online])
+
+  if (!listo) return null
+  return (
+    <EntornoExpo.Provider value={{ online: props.online, tomarFoto: props.tomarFoto }}>
+      <SesionContext.Provider value={{
+        clerk: props.usaClerk, cargando: false, usuario, ingresoNativo: props.ingresar, salirNativo: props.salir,
+      }}>
+        <App />
+      </SesionContext.Provider>
+    </EntornoExpo.Provider>
+  )
+}

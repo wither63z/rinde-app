@@ -1,4 +1,5 @@
-import { ArrowRight, TriangleAlert } from 'lucide-react'
+import ArrowRight from 'lucide-react/icons/arrow-right'
+import TriangleAlert from 'lucide-react/icons/triangle-alert'
 import { verdictText } from '../../lib/calculateRealCost'
 import type { AiProductExtraction } from '../../schemas/rinde.schemas'
 import type { DuelState } from './useDuelScan'

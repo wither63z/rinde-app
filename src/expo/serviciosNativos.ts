@@ -1,0 +1,34 @@
+import { fetch } from 'expo/fetch'
+import * as ImagePicker from 'expo-image-picker'
+import { configuracionPublica } from '../services/configPublica'
+import type { PeticionNativa, RespuestaNativa } from '../services/transporte'
+
+/** Entrada: solicitud del DOM · Proceso: limita destinos al proyecto de Rinde · Salida: HTTP serializable. */
+export async function solicitarNativo(request: PeticionNativa): Promise<RespuestaNativa> {
+  const url = new URL(request.url)
+  const supabase = configuracionPublica.supabaseUrl
+  const esSupabase = supabase && url.origin === new URL(supabase).origin && url.pathname.startsWith('/rest/v1/')
+  const esGemini = url.href === configuracionPublica.geminiEndpoint && request.metodo === 'POST'
+  if (url.protocol !== 'https:' || url.username || url.password || (!esSupabase && !esGemini)) {
+    throw new Error('Destino de red ajeno a Rinde')
+  }
+  const response = await fetch(url.href, {
+    method: request.metodo,
+    headers: request.cabeceras,
+    body: request.cuerpo ?? undefined,
+    redirect: 'error',
+  })
+  return {
+    estado: response.status,
+    cabeceras: [...response.headers.entries()],
+    cuerpo: [204, 205, 304].includes(response.status) ? null : await response.text(),
+  }
+}
+
+export async function tomarFotoExpo() {
+  const permiso = await ImagePicker.requestCameraPermissionsAsync()
+  if (!permiso.granted) throw new Error('Permiso de cámara no concedido')
+  const foto = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7, base64: true })
+  const imagen = foto.assets?.[0]
+  return imagen?.base64 ? { base64: imagen.base64, mimeType: imagen.mimeType ?? 'image/jpeg' } : null
+}

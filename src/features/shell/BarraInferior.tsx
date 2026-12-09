@@ -1,4 +1,8 @@
-import { Calculator, Radar, ScanLine, UserRound, type LucideIcon } from 'lucide-react'
+import Calculator from 'lucide-react/icons/calculator'
+import Radar from 'lucide-react/icons/radar'
+import ScanLine from 'lucide-react/icons/scan-line'
+import UserRound from 'lucide-react/icons/user-round'
+import type { LucideIcon } from 'lucide-react'
 
 export const DESTINOS = [
   ['escaner', 'Escáner', ScanLine],

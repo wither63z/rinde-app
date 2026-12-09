@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEntornoExpo } from '../../expo/entorno'
 import { comprimirFoto } from '../../lib/imagen'
 import { isGeminiConfigured, scanProducts, type ScanOutcome } from '../../services/geminiRinde'
 import { productInputSchema, type ProductInput } from '../../schemas/rinde.schemas'
@@ -32,6 +33,7 @@ export function motivoSinIa(online: boolean, configurada: boolean): string | nul
 export function useDuelScan() {
   const [fotos, setFotos] = useState<Fotos>({ A: null, B: null })
   const [estado, setEstado] = useState<DuelState>({ fase: 'captura' })
+  const onlineNativo = useEntornoExpo()?.online
   const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => () => abortRef.current?.abort(), [])
@@ -51,7 +53,7 @@ export function useDuelScan() {
   const analizar = useCallback(async () => {
     const archivos = [fotos.A, fotos.B].filter((f): f is File => f !== null)
     if (archivos.length === 0) return
-    const sinIa = motivoSinIa(navigator.onLine, isGeminiConfigured())
+    const sinIa = motivoSinIa(onlineNativo ?? navigator.onLine, isGeminiConfigured())
     if (sinIa) {
       setEstado({ fase: 'fallo', motivo: sinIa, parciales: [] })
       return
@@ -71,7 +73,7 @@ export function useDuelScan() {
       if (ctrl.signal.aborted) return
       setEstado({ fase: 'fallo', motivo: err instanceof Error ? err.message : 'No se pudo procesar la foto', parciales: [], reintentable: true })
     }
-  }, [fotos])
+  }, [fotos, onlineNativo])
 
   return { fotos, estado, elegirFoto, analizar, reiniciar }
 }

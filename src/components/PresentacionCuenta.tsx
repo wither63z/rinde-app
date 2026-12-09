@@ -1,4 +1,6 @@
-import { BellRing, History, ScanLine } from 'lucide-react'
+import BellRing from 'lucide-react/icons/bell-ring'
+import History from 'lucide-react/icons/history'
+import ScanLine from 'lucide-react/icons/scan-line'
 import { SmartSavingsIllustration } from './illustrations'
 
 const VENTAJAS = [

@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Abre la dirección que muestra Vite. La comparación manual, el historial y el Radar de demostración funcionan sin credenciales. Para probar la lectura de fotos, copia [`.env.example`](.env.example) como `.env.local`, coloca tu clave en `GEMINI_API_KEY` y reinicia Vite. El servidor local usa Gemini sin enviar la clave al navegador.
+Abre la dirección que muestra Expo. La comparación manual, el historial y el Radar de demostración funcionan sin credenciales. Para Clerk, Supabase y Gemini, consulta la [guía de Expo](docs/migracion-expo.md).
 
 ## Dónde buscar
 
@@ -25,7 +25,7 @@ Abre la dirección que muestra Vite. La comparación manual, el historial y el R
 | Historial, alertas y permisos | [Selección del repositorio](src/services/repositorio.ts), [migraciones](supabase/migrations/) y [arquitectura](docs/arquitectura.md) |
 | Estilo y colores | [Sistema visual](DESIGN.md) y [tokens CSS](src/index.css) |
 | Pruebas y demostración | [Playwright](tests/e2e/), [casos de lectura](docs/pruebas-lectura.md) y [guion de 90 segundos](docs/demo-90s.md) |
-| Landing y APK | [Landing](https://github.com/wither63z/rinde-app/tree/main/landing), [Android](https://github.com/wither63z/rinde-app/tree/main/android) y [descargas en Releases](https://github.com/wither63z/rinde-app/releases/latest) |
+| Landing y APK | [Landing](landing/), [rutas Expo](app/) y [guía para compilar Android](docs/migracion-expo.md) |
 
 ## Verificar cambios
 
@@ -52,11 +52,11 @@ Desde `main`, con JDK 21 y el SDK indicado en `android/variables.gradle`.
 
 ```bash
 npm ci
-npm run cap:sync
+npm run apk:preparar
 cd android
-./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-En Windows, usa `.\gradlew.bat assembleDebug`. El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`. La lectura con IA en un APK requiere un Worker configurado. La comparación manual y los ejemplos funcionan con datos locales.
+En Windows, usa `.\gradlew.bat assembleRelease`. El APK queda en `android/app/build/outputs/apk/release/app-release.apk`. La lectura con IA en un APK requiere un Worker configurado. La comparación manual y los ejemplos funcionan con datos locales.
 
 El reparto y las reglas de trabajo están en [CLAUDE.md](CLAUDE.md). La [bitácora compartida](https://docs.google.com/document/d/1THIPPy8qZaET4epG57KtzStXv77uJEEBbbik8lZl8G8/edit) registra el avance de cada rama.

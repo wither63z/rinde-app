@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { SkeletonPantalla } from './features/shell/Skeleton'
+import { useEntornoExpo } from './expo/entorno'
 import { supabase } from './services/supabaseClient'
 import { BarraInferior, type Destino } from './features/shell/BarraInferior'
 import { CasosOffline } from './features/shell/CasosOffline'
@@ -23,7 +24,7 @@ const SavingsRadar = lazy(() => cargarRadar().then((m) => ({ default: m.SavingsR
 type Tab = Destino
 
 function useOnline() {
-  const [online, setOnline] = useState(() => navigator.onLine)
+  const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false)
   useEffect(() => {
     const on = () => setOnline(true)
     const off = () => setOnline(false)
@@ -40,7 +41,9 @@ function useOnline() {
 export default function App() {
   const [tab, setTab] = useState<Tab>('escaner')
   const [draft, setDraft] = useState<readonly Partial<ProductInput>[]>([])
-  const online = useOnline()
+  const onlineWeb = useOnline()
+  const entorno = useEntornoExpo()
+  const online = entorno?.online ?? onlineWeb
   useEffect(() => {
     void Promise.all([cargarManual(), cargarRadar(), cargarCuenta()])
   }, [])
@@ -53,13 +56,14 @@ export default function App() {
   }
 
   // Con Clerk configurado la app pide iniciar sesión; sin red deja entrar (casos sin internet).
-  if (sesion.clerk && online && !sesion.usuario) return <PantallaIngreso cargando={sesion.cargando} />
+  if (sesion.clerk && online && !sesion.usuario && !sesion.ingresoNativo) return <PantallaIngreso cargando={sesion.cargando} />
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-md flex-col gap-5 px-4 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:max-w-6xl lg:pb-10 lg:pl-64 lg:pr-8 lg:pt-6">
+    <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-md flex-col gap-5 px-4 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:max-w-6xl lg:pb-10 lg:pl-64 lg:pr-8 lg:pt-6">
       <header className="flex items-center justify-between">
         <h1 className="flex items-center gap-2">
-          <img src="/icons/icono-192.png" alt="" width="36" height="36" className="size-9 rounded-lg" />
+          {entorno ? <span aria-hidden="true" className="icono-rinde-nativo size-9 rounded-lg" /> :
+            <img src="/icons/icono-192.png" alt="" width="36" height="36" className="size-9 rounded-lg" />}
           <span className="titular text-2xl">Rinde</span>
         </h1>
         <EstadoApp online={online} iaLista={isGeminiConfigured()} />

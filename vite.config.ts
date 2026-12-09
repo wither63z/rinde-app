@@ -7,12 +7,17 @@ import { createGeminiHandler } from './server/gemini.ts'
 
 export default defineConfig(({ command, mode, isPreview }) => {
   const env = loadEnv(mode, process.cwd(), 'GEMINI_')
+  const publicKeys = ['USE_MOCK', 'SUPABASE_URL', 'SUPABASE_ANON_KEY', 'GEMINI_ENDPOINT', 'CLERK_PUBLISHABLE_KEY']
+  const legacy = loadEnv(mode, process.cwd(), 'VITE_')
+  const publicEnv = Object.fromEntries(publicKeys.map(key => [
+    `process.env.EXPO_PUBLIC_${key}`, JSON.stringify(legacy[`VITE_${key}`] ?? ''),
+  ]))
   const localGemini = command === 'serve' && !isPreview
   const apiKey = env.GEMINI_API_KEY?.trim() ?? ''
 
   return {
     envPrefix: ['VITE_USE_MOCK', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_GEMINI_ENDPOINT', 'VITE_CLERK_PUBLISHABLE_KEY'],
-    define: { __RINDE_GEMINI_ENABLED__: JSON.stringify(localGemini && Boolean(apiKey)) },
+    define: { ...publicEnv, __RINDE_GEMINI_ENABLED__: JSON.stringify(localGemini && Boolean(apiKey)) },
     plugins: [
       react(),
       tailwindcss(),

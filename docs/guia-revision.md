@@ -4,7 +4,7 @@
 
 | Paso | Archivo | Qué pasa |
 | --- | --- | --- |
-| Captura | `src/features/scanner/PhotoSlot.tsx` | `<input capture="environment">` abre la cámara trasera (Android/Capacitor) o la galería. |
+| Captura | `src/features/scanner/PhotoSlot.tsx` | Expo ImagePicker abre la cámara en móvil. En web se usa `<input capture="environment">`. |
 | Compresión | `src/lib/imagen.ts` | JPEG de ≤ 1024 px para gastar menos datos y cupo. |
 | Envío | `src/services/geminiRinde.ts` | `POST /api/gemini/scan` con 1–2 imágenes. No viaja ninguna clave. |
 | Servidor | `server/gemini.ts` (dev) · `worker/` (producción) | Valida tamaño y firma de la imagen (`server/scanContract.ts`) y llama a Gemini con `responseJsonSchema`. |

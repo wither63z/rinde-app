@@ -11,15 +11,16 @@ export default defineConfig({
     channel: useSystemChrome ? 'chrome' : undefined,
   },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4175 --strictPort',
+    command: 'npm run expo:export -- --pruebas && npx expo serve dist-expo --port 4175',
     url,
     reuseExistingServer: false,
+    timeout: 180_000,
     env: {
-      GEMINI_API_KEY: 'rinde-e2e-placeholder',
-      VITE_GEMINI_ENDPOINT: '',
-      VITE_SUPABASE_URL: '',
-      VITE_SUPABASE_ANON_KEY: '',
-      VITE_USE_MOCK: 'true',
+      EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: '',
+      EXPO_PUBLIC_GEMINI_ENDPOINT: '/api/gemini/scan',
+      EXPO_PUBLIC_SUPABASE_URL: '',
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: '',
+      EXPO_PUBLIC_USE_MOCK: 'true',
     },
   },
 })

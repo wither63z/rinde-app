@@ -1,4 +1,8 @@
-import { Database, ShieldCheck, Sparkles, Wifi, type LucideIcon } from 'lucide-react'
+import Database from 'lucide-react/icons/database'
+import ShieldCheck from 'lucide-react/icons/shield-check'
+import Sparkles from 'lucide-react/icons/sparkles'
+import Wifi from 'lucide-react/icons/wifi'
+import type { LucideIcon } from 'lucide-react'
 
 type Tono = 'ok' | 'aviso' | 'neutro'
 const PUNTO: Record<Tono, string> = { ok: 'bg-rinde', aviso: 'bg-aviso', neutro: 'bg-gris/50' }
