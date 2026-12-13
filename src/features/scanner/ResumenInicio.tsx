@@ -1,0 +1,67 @@
+import Activity from 'lucide-react/icons/activity'
+import ChevronRight from 'lucide-react/icons/chevron-right'
+import PiggyBank from 'lucide-react/icons/piggy-bank'
+import { dinero } from '../../lib/formato'
+import { pulsoPercha, resumenAhorro } from '../../lib/resumenInicio'
+import type { DatosInicio } from './useDatosInicio'
+
+const tarjeta = 'rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)]'
+const TIPO = { oferta_falsa: 'Oferta engañosa', reduflacion: 'Reduflación' } as const
+
+/** «Tu ahorro real» y «Pulso de percha»: lo guardado y lo verificado, sin salir del escáner. */
+export function ResumenInicio({ datos, onAbrirRadar }: { datos: DatosInicio; onAbrirRadar?: () => void }) {
+  const ahorro = resumenAhorro(datos.scans)
+  const pulso = pulsoPercha(datos.alertasPulso)
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2" aria-busy={datos.cargando || undefined}>
+      <section aria-labelledby="tu-ahorro" className={tarjeta}>
+        <h3 id="tu-ahorro" className="flex items-center gap-2 titular text-lg">
+          <PiggyBank aria-hidden="true" size={20} className="text-rinde" /> Tu ahorro real
+        </h3>
+        {ahorro.duelos === 0 ? (
+          <p className="mt-2 text-sm text-gris">Guarda tu primer duelo para ver cuánto ahorras.</p>
+        ) : (
+          <>
+            <p className="mt-2 precio text-3xl text-rinde">{dinero(ahorro.ahorroAcumulado)}</p>
+            <p className="text-sm text-gris">
+              ahorrados en <span className="precio text-tinta">{ahorro.duelos}</span> {ahorro.duelos === 1 ? 'duelo guardado' : 'duelos guardados'}
+              {' · '}<span className="precio text-tinta">{Math.round(ahorro.ahorroPromedio)} %</span> promedio
+            </p>
+          </>
+        )}
+      </section>
+
+      <section aria-labelledby="pulso-percha" className={tarjeta}>
+        <div className="flex items-center justify-between gap-2">
+          <h3 id="pulso-percha" className="flex items-center gap-2 titular text-lg">
+            <Activity aria-hidden="true" size={20} className="text-oferta" /> Pulso de percha
+          </h3>
+          {datos.esDemo && pulso.length > 0 && <span className="rounded-md bg-niebla px-2 py-0.5 text-xs font-semibold text-gris">Ejemplos ficticios</span>}
+        </div>
+        {pulso.length === 0 ? (
+          <p className="mt-2 text-sm text-gris">Aún no hay alertas verificadas.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-borde">
+            {pulso.map((a) => (
+              <li key={a.id}>
+                <button type="button" onClick={onAbrirRadar} className="flex min-h-11 w-full items-center justify-between gap-2 py-1.5 text-left">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{a.product_name}</span>
+                    <span className={`text-xs font-semibold ${a.alert_type === 'reduflacion' ? 'text-aviso' : 'text-oferta'}`}>{TIPO[a.alert_type]}</span>
+                  </span>
+                  <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-gris" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {onAbrirRadar && (
+          <button type="button" onClick={onAbrirRadar} className="mt-2 min-h-11 text-sm font-semibold text-tinta underline underline-offset-4">
+            Ver todo en Radar
+          </button>
+        )}
+      </section>
+    </div>
+  )
+}
