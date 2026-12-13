@@ -29,7 +29,7 @@ export function Descargas({ claro = false }: { claro?: boolean }) {
             type="button"
             disabled
             aria-describedby="motivo-apk"
-            className={`min-h-12 cursor-not-allowed rounded-lg border-2 border-dashed px-5 font-semibold ${claro ? 'border-white/50 text-white/80' : 'border-gris/50 text-gris'}`}
+            className={`min-h-12 cursor-not-allowed rounded-lg border-2 border-dashed px-5 font-semibold ${claro ? 'border-white/70 text-white/85' : 'border-gris text-gris'}`}
           >
             APK para Android: pronto
           </button>
@@ -45,7 +45,7 @@ export function Descargas({ claro = false }: { claro?: boolean }) {
 const NAV = [
   ['#como-funciona', 'Cómo funciona'],
   ['#funciones', 'Funciones'],
-  ['#seguridad', 'Seguridad'],
+  ['#seguridad', 'Privacidad'],
 ] as const
 
 export function Hero() {
@@ -70,13 +70,15 @@ export function Hero() {
 
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-10 pb-20 md:grid-cols-[1.15fr_1fr] md:pt-16">
         <div className="max-w-[34rem]">
-          <h1 className="titular text-[clamp(3rem,9vw,5.6rem)]">
+          <h1 className="titular text-[clamp(2.75rem,8.5vw,5.4rem)] text-balance">
             El formato ahorro no siempre ahorra.
           </h1>
-          <p className="mt-6 max-w-[30rem] text-lg text-gris">
-            Toma una foto a dos productos en la percha. Rinde lee el precio y el contenido, calcula cuánto
-            pagas por gramo, mililitro o lavada, y te dice cuál conviene. También avisa cuando una oferta
-            esconde menos producto.
+          <p className="mt-6 max-w-[32rem] text-lg leading-relaxed text-tinta">
+            Toma una foto a dos productos en la percha y Rinde te dice cuál te sale más barato de verdad,
+            sin que tengas que hacer cuentas.
+          </p>
+          <p className="mt-3 max-w-[32rem] text-gris">
+            También te avisa cuando un producto trae menos que antes por el mismo precio.
           </p>
           <div className="mt-8">
             <Descargas />

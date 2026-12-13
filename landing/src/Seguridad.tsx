@@ -1,25 +1,27 @@
 import { Encabezado } from './ComoFunciona'
 import { EQUIPO } from './config'
 
+/** Promesas alineadas con el código actual: la foto no se guarda (subirFotoEtiqueta sigue sin implementar). */
 const GARANTIAS = [
   {
-    titulo: 'Números revisados antes de calcular',
+    titulo: 'La foto solo sirve para leer el precio',
     texto:
-      'Lo que lee la IA pasa por un esquema Zod: si falta el precio o llega texto donde va un número, no se calcula nada y te pedimos corregirlo.',
+      'Rinde envía la foto a un servicio de lectura de imágenes (Gemini, de Google) solo para sacar el precio y la cantidad. Rinde no guarda tus fotos.',
   },
   {
-    titulo: 'Cuentas y permisos en la base de datos',
+    titulo: 'Si no lee bien, no adivina',
     texto:
-      'Supabase guarda tus comparaciones con reglas RLS: solo tú ves tu historial y solo los inspectores pueden verificar alertas.',
+      'Si falta el precio o un número no tiene sentido, Rinde no hace la cuenta y te pide que revises el dato.',
   },
   {
-    titulo: 'Fotos privadas',
-    texto: 'Las fotos de etiquetas se guardan en un espacio privado, dentro de una carpeta que solo tu cuenta puede abrir.',
+    titulo: 'Tu historial es solo tuyo',
+    texto:
+      'Si creas una cuenta, tus comparaciones se guardan en ella y nadie más puede verlas.',
   },
 ]
 
 const INSTALAR = [
-  'Descarga el archivo APK en tu teléfono Android.',
+  'Descarga la app (archivo APK) en tu teléfono Android.',
   'Ábrelo y permite instalar apps de esta fuente cuando Android lo pida.',
   'Abre Rinde y da permiso a la cámara para escanear.',
 ]
@@ -28,12 +30,12 @@ export function Seguridad() {
   return (
     <section aria-labelledby="seguridad" className="bg-niebla py-20">
       <div className="mx-auto max-w-6xl px-5">
-        <Encabezado numero="03" titulo="Seguridad y equipo" id="seguridad" />
+        <Encabezado titulo="Tu privacidad" bajada="Qué pasa con tu foto y con tus datos, sin letra pequeña." id="seguridad" />
 
         <ul className="mt-12 grid gap-8 md:grid-cols-3">
           {GARANTIAS.map((g) => (
             <li key={g.titulo}>
-              <h3 className="text-xl font-bold">{g.titulo}</h3>
+              <h3 className="text-xl leading-snug font-bold">{g.titulo}</h3>
               <p className="mt-2 text-gris">{g.texto}</p>
             </li>
           ))}
@@ -58,7 +60,7 @@ export function Seguridad() {
           </div>
 
           <div>
-            <h3 className="titular text-3xl">Instalar el APK</h3>
+            <h3 className="titular text-3xl">Instalar en Android</h3>
             <ol className="mt-5 space-y-3">
               {INSTALAR.map((paso, i) => (
                 <li key={paso} className="flex gap-4">

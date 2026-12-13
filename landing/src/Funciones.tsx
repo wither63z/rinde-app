@@ -4,35 +4,35 @@ import { Encabezado } from './ComoFunciona'
 const FUNCIONES = [
   {
     Ilustracion: CompareDuelIllustration,
-    titulo: 'Duelo A vs B',
-    texto: 'Dos productos, un veredicto: cuál cuesta menos por gramo, mililitro, unidad o uso, y por cuánto.',
+    titulo: 'Compara dos productos',
+    texto: 'Te dice cuál cuesta menos por gramo, mililitro, unidad o lavada, y cuánto ahorras.',
   },
   {
     Ilustracion: FakeOfferAlertIllustration,
-    titulo: 'Detector de reduflación',
+    titulo: 'Te avisa si trae menos que antes',
     texto:
-      'Si el cartel dice oferta pero el envase trae menos contenido, o el precio por unidad no mejora, Rinde lo marca en rojo.',
+      'Si el paquete ahora trae menos por el mismo precio, o la «oferta» en realidad sale más cara, Rinde te lo dice con palabras claras.',
   },
   {
     Ilustracion: SmartSavingsIllustration,
-    titulo: 'Calculadora manual',
+    titulo: 'Compara a mano',
     texto:
-      '¿Etiqueta borrosa? Escribe precio y cantidad. El formulario revisa cada campo y no deja comparar gramos con mililitros.',
+      '¿Etiqueta borrosa? Escribe el precio y la cantidad. Entiende kilos, libras, litros y promociones como 2x1.',
   },
 ]
 
 /** Alertas de ejemplo: datos ficticios, solo para mostrar el formato del Radar. */
 const ALERTAS = [
-  { producto: 'Galletas surtidas', detalle: 'De 450 g a 400 g, mismo precio', tipo: 'Reduflación' },
-  { producto: 'Aceite 900 ml «oferta»', detalle: 'Más caro por ml que el envase de 1 L', tipo: 'Oferta falsa' },
-  { producto: 'Papel higiénico x12', detalle: 'Rollos más cortos: 30 m a 25 m', tipo: 'Reduflación' },
+  { producto: 'Galletas surtidas', detalle: 'De 450 g a 400 g, mismo precio', tipo: 'Trae menos que antes' },
+  { producto: 'Aceite 900 ml «oferta»', detalle: 'Más caro por ml que el envase de 1 L', tipo: 'Oferta engañosa' },
+  { producto: 'Papel higiénico x12', detalle: 'Rollos más cortos: 30 m a 25 m', tipo: 'Trae menos que antes' },
 ]
 
 export function Funciones() {
   return (
     <section aria-labelledby="funciones" className="py-20">
       <div className="mx-auto max-w-6xl px-5">
-        <Encabezado numero="02" titulo="Funciones y Radar de Ahorro" id="funciones" />
+        <Encabezado titulo="Lo que hace por ti" bajada="Todo pensado para decidir rápido, con el producto en la mano." id="funciones" />
 
         <div className="mt-12 grid gap-12 md:grid-cols-[1fr_minmax(0,26rem)] md:gap-16">
           <dl className="divide-y-2 divide-niebla">
@@ -48,9 +48,9 @@ export function Funciones() {
           </dl>
 
           <aside aria-labelledby="radar-titulo" className="self-start rounded-sm bg-white p-6 shadow-[0_1px_0_#d5dbd7,0_12px_30px_-12px_rgba(19,35,63,.35)] [mask-image:linear-gradient(#000_96%,transparent)]">
-            <h3 id="radar-titulo" className="titular text-3xl">Radar comunitario</h3>
+            <h3 id="radar-titulo" className="titular text-3xl">Avisos de otros compradores</h3>
             <p className="mt-1 text-sm text-gris">
-              Lo que otros compradores reportaron. Un inspector verifica cada alerta antes de publicarla.
+              Lo que otras personas reportaron. Alguien del equipo revisa cada aviso antes de publicarlo.
             </p>
             <ul className="mt-5 border-t-2 border-dashed border-tinta/30">
               {ALERTAS.map((a) => (

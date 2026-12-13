@@ -1,28 +1,29 @@
 const PASOS = [
   {
     n: '1',
-    titulo: 'Escanea dos productos',
-    texto: 'Una foto con los dos envases, o una foto de cada etiqueta de precio. También sirve la galería.',
+    titulo: 'Toma una foto',
+    texto: 'De los dos productos juntos o de cada etiqueta de precio. También puedes elegir una foto que ya tengas.',
   },
   {
     n: '2',
-    titulo: 'La IA lee, la app calcula',
+    titulo: 'Rinde lee la etiqueta y hace la cuenta',
     texto:
-      'Gemini lee precio, gramos, mililitros o lavadas. La división la hace la app, no la IA, así el resultado no depende de que el modelo sepa sumar.',
+      'Lee el precio y cuánto trae cada uno: gramos, mililitros o lavadas. La cuenta la hace la app con una calculadora, no la adivina.',
   },
   {
     n: '3',
-    titulo: 'Compra el que rinde más',
-    texto: 'Ves el costo real por unidad de cada uno y cuánto ahorras con el ganador. Si una etiqueta salió borrosa, corriges el dato a mano.',
+    titulo: 'Llévate el que rinde más',
+    texto: 'Ves cuánto pagas de verdad por cada gramo o lavada y cuánto ahorras. Si la foto salió borrosa, corriges el dato a mano.',
   },
 ]
 
-export function Encabezado({ numero, titulo, id }: { numero: string; titulo: string; id: string }) {
+/** Título de sección con una línea que explica para qué sirve (sin números decorativos). */
+export function Encabezado({ titulo, bajada, id }: { titulo: string; bajada: string; id: string }) {
   return (
-    <h2 id={id} className="flex items-baseline gap-4">
-      <span className="precio text-5xl text-tinta/30 md:text-6xl">{numero}</span>
-      <span className="titular text-4xl md:text-5xl">{titulo}</span>
-    </h2>
+    <div className="max-w-[40rem]">
+      <h2 id={id} className="titular text-4xl text-balance md:text-5xl">{titulo}</h2>
+      <p className="mt-3 text-lg text-gris">{bajada}</p>
+    </div>
   )
 }
 
@@ -30,7 +31,7 @@ export function ComoFunciona() {
   return (
     <section aria-labelledby="como-funciona" className="bg-niebla py-20">
       <div className="mx-auto max-w-6xl px-5">
-        <Encabezado numero="01" titulo="Cómo funciona" id="como-funciona" />
+        <Encabezado titulo="Cómo funciona" bajada="Tres pasos en el pasillo, en menos de un minuto." id="como-funciona" />
 
         <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
           {PASOS.map((p) => (
@@ -48,11 +49,10 @@ export function ComoFunciona() {
             <path d="M6 6l36 36" />
           </svg>
           <div>
-            <h3 className="titular text-3xl">Funciona sin internet</h3>
+            <h3 className="titular text-3xl">Sirve aunque no haya señal</h3>
             <p className="mt-2 max-w-[60ch] text-white/85">
-              Si se cae la red o la IA no responde, Rinde lo avisa y pasa a comparaciones guardadas y al
-              ajuste manual. El cálculo corre en el teléfono, así que el veredicto sale igual. Útil en
-              supermercados con mala señal y en presentaciones en vivo.
+              Sin internet no se pueden leer fotos, pero puedes escribir el precio y la cantidad a mano y
+              Rinde hace la cuenta en tu teléfono. El resultado es el mismo.
             </p>
           </div>
         </div>
