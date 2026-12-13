@@ -5,7 +5,7 @@ import { SmartSavingsIllustration } from './illustrations'
 
 const VENTAJAS = [
   { Icono: History, texto: 'Tu historial de comparaciones en todos tus dispositivos' },
-  { Icono: BellRing, texto: 'Reporta ofertas engañosas y reduflación al Radar' },
+  { Icono: BellRing, texto: 'Avisa de ofertas engañosas y productos que traen menos que antes' },
   { Icono: ScanLine, texto: 'Lectura de etiquetas con IA (30 por hora)' },
 ]
 

@@ -9,7 +9,7 @@ import { BloqueLista } from './BloqueLista'
 import type { DatosInicio } from './useDatosInicio'
 
 const tarjeta = 'rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)]'
-const TIPO = { oferta_falsa: 'Oferta engañosa', reduflacion: 'Reduflación' } as const
+const TIPO = { oferta_falsa: 'Oferta engañosa', reduflacion: 'Trae menos que antes' } as const
 
 type PropsBloque = { datos: DatosInicio; onAbrirRadar?: () => void }
 

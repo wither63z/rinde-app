@@ -1,0 +1,94 @@
+import { conTipoPromo, type AjustesProducto as Ajustes } from '../lib/ajustesProducto'
+import { TIPOS_PROMO, type TipoPromo } from '../lib/promosIva'
+import { esUnidadLocal, ETIQUETA_UNIDAD_LOCAL, type UnidadLocal } from '../lib/unidadesEcuador'
+
+const PROMO_TEXTO: Record<TipoPromo, string> = {
+  ninguna: 'Sin promoción',
+  '2x1': 'Lleva 2, paga 1',
+  '3x2': 'Lleva 3, paga 2',
+  segunda_50: 'La segunda a mitad de precio',
+  lleva_n_por_x: 'Varias por un precio fijo',
+}
+/** Las unidades de siempre primero; las menos usadas, agrupadas. */
+const COMUNES: readonly UnidadLocal[] = ['g', 'kg', 'lb', 'ml', 'l', 'unidades', 'usos']
+const MAS: readonly UnidadLocal[] = ['oz', 'arroba', 'quintal', 'galon']
+const NOMBRE: Partial<Record<UnidadLocal, string>> = {
+  g: 'gramos (g)', kg: 'kilos (kg)', lb: 'libras (lb)', ml: 'mililitros (ml)', l: 'litros (L)',
+  oz: 'onzas (oz)', arroba: 'arrobas', quintal: 'quintales', galon: 'galones', unidades: 'unidades', usos: 'usos o lavadas',
+}
+const nombre = (u: UnidadLocal) => NOMBRE[u] ?? ETIQUETA_UNIDAD_LOCAL[u]
+
+const control = 'block h-11 w-full min-w-0 rounded-xl border border-borde bg-white px-2.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15'
+const etiqueta = 'block min-w-0 space-y-1 text-sm font-semibold text-tinta'
+const numero = (v: string) => (v === '' ? Number.NaN : Number(v.replace(',', '.')))
+
+interface Props {
+  /** Prefijo único para los ids (p. ej. «manual-A»). */
+  id: string
+  valor: Ajustes
+  onCambio: (valor: Ajustes) => void
+}
+
+/** Controles compartidos de Manual y Escáner: unidad, precio final y promoción, en palabras simples. */
+export function ControlesDuelo({ id, valor, onCambio }: Props) {
+  const { unidad, iva, promo } = valor
+  const esFinal = iva.incluido || iva.tasa === 0
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <label className={etiqueta}>
+        ¿En qué viene?
+        <select className={control} value={unidad}
+          onChange={(e) => esUnidadLocal(e.target.value) && onCambio({ ...valor, unidad: e.target.value })}>
+          {COMUNES.map((u) => <option key={u} value={u}>{nombre(u)}</option>)}
+          <optgroup label="Más unidades">
+            {MAS.map((u) => <option key={u} value={u}>{nombre(u)}</option>)}
+          </optgroup>
+        </select>
+      </label>
+      <label className={etiqueta}>
+        ¿Tiene promoción?
+        <select className={control} value={promo.tipo}
+          onChange={(e) => {
+            const tipo = TIPOS_PROMO.find((t) => t === e.target.value)
+            if (tipo) onCambio({ ...valor, promo: conTipoPromo(promo, tipo) })
+          }}>
+          {TIPOS_PROMO.map((t) => <option key={t} value={t}>{PROMO_TEXTO[t]}</option>)}
+        </select>
+      </label>
+
+      {promo.tipo === 'lleva_n_por_x' && (
+        <div className="col-span-2 grid grid-cols-2 gap-3">
+          <label className={etiqueta}>
+            ¿Cuántas llevas?
+            <input className={control} type="number" inputMode="numeric" min="1" step="1"
+              value={Number.isNaN(promo.n) ? '' : promo.n}
+              onChange={(e) => onCambio({ ...valor, promo: { ...promo, n: numero(e.target.value) } })} />
+          </label>
+          <label className={etiqueta}>
+            ¿Cuánto pagas por todas? (USD)
+            <input className={`${control} precio`} type="number" inputMode="decimal" min="0" step="any"
+              value={Number.isNaN(promo.precioTotal) ? '' : promo.precioTotal}
+              onChange={(e) => onCambio({ ...valor, promo: { ...promo, precioTotal: numero(e.target.value) } })} />
+          </label>
+        </div>
+      )}
+
+      <fieldset className="col-span-2 space-y-1">
+        <legend className="text-sm font-semibold text-tinta">¿El precio del cartel ya es el final?</legend>
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-niebla p-1">
+          {([['final', 'Sí, ya es el final'], ['sumar', 'Falta sumar 15 %']] as const).map(([clave, texto]) => {
+            const activo = (clave === 'final') === esFinal
+            return (
+              <label key={clave} htmlFor={`${id}-iva-${clave}`}
+                className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-sm font-semibold ${activo ? 'bg-tinta text-white' : 'text-tinta'}`}>
+                <input id={`${id}-iva-${clave}`} type="radio" name={`${id}-iva`} className="sr-only" checked={activo}
+                  onChange={() => onCambio({ ...valor, iva: clave === 'final' ? { tasa: 15, incluido: true } : { tasa: 15, incluido: false } })} />
+                {texto}
+              </label>
+            )
+          })}
+        </div>
+      </fieldset>
+    </div>
+  )
+}

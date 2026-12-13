@@ -23,7 +23,7 @@ test('del escaneo al Radar y a la verificación sin conexión', async ({ page, c
 
   const productA = page.getByRole('group', { name: 'Producto A' })
   await expect(productA.getByLabel('Nombre')).toHaveValue('Arroz Prueba A')
-  await productA.getByLabel('Precio').fill('3.00')
+  await productA.getByLabel('Precio del cartel (USD)').fill('3.00')
   await page.getByLabel('Categoría de la comparación').selectOption('despensa')
   await page.getByRole('button', { name: 'Guardar comparación' }).click()
   await expect(page.getByText('Comparación guardada.')).toBeVisible()
@@ -35,7 +35,7 @@ test('del escaneo al Radar y a la verificación sin conexión', async ({ page, c
 
   await context.setOffline(true)
   const weekly = page.getByRole('region', { name: 'Top de la semana' })
-  await expect(weekly.getByText(/Ofertas engañosas: 2 · Reduflación: 2/)).toBeVisible()
+  await expect(weekly.getByText(/Ofertas engañosas: 2 · Trae menos que antes: 2/)).toBeVisible()
   await page.getByLabel('Producto', { exact: true }).fill('Galletas Prueba')
   await page.getByLabel('Descripción').fill('El tamaño familiar sale más caro por gramo.')
   await page.getByRole('button', { name: 'Enviar reporte' }).click()
@@ -45,7 +45,7 @@ test('del escaneo al Radar y a la verificación sin conexión', async ({ page, c
   await page.getByRole('checkbox', { name: 'Simular vista de inspector' }).check()
   await page.getByRole('button', { name: 'Verificar reporte' }).click()
   await expect(weekly.getByText('Galletas Prueba', { exact: true })).toBeVisible()
-  await expect(weekly.getByText(/Ofertas engañosas: 3 · Reduflación: 2/)).toBeVisible()
+  await expect(weekly.getByText(/Ofertas engañosas: 3 · Trae menos que antes: 2/)).toBeVisible()
   await page.getByRole('button', { name: 'Escáner', exact: true }).click()
   await page.getByRole('button', { name: 'Radar', exact: true }).click()
   await expect(weekly.getByText('Galletas Prueba', { exact: true })).toBeVisible()

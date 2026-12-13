@@ -120,7 +120,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
         {visibleAlerts?.map((alert) => (
           <article className="panel-rinde" key={alert.id}>
             <h4 className="font-semibold">{alert.product_name}</h4>
-            <p className="text-sm">{alert.store_name ? `${alert.store_name} · ` : ''}{alert.alert_type === 'reduflacion' ? 'Reduflación' : 'Oferta engañosa'}</p>
+            <p className="text-sm">{alert.store_name ? `${alert.store_name} · ` : ''}{alert.alert_type === 'reduflacion' ? 'Trae menos que antes' : 'Oferta engañosa'}</p>
             <p>{alert.description}</p>
             {canModerate && alert.status === 'pendiente' && (
               <button type="button" className="mt-2 min-h-11 font-semibold underline" disabled={busy !== null} onClick={() => void verify(alert.id)}>

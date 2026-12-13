@@ -45,7 +45,7 @@ export const CASOS_LECTURA: CasoLectura[] = [
     esperado: { tipo: 'sin_ganador', avisos: ['Producto B: revisa precio.'] },
   },
   {
-    nombre: 'Posible reduflación: mismo precio, menos contenido',
+    nombre: 'Trae menos que antes: mismo precio, menos contenido',
     fotos: { A: true, B: true },
     raw: json(
       p('Galletas Demo 500 g', 3, 500, 'g'),

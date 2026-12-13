@@ -18,7 +18,7 @@ export function ajustarDimensiones(ancho: number, alto: number, max = MAX_LADO) 
  * Salida: ScanImage en base64 sin prefijo, lista para Gemini
  */
 export async function comprimirFoto(file: File, max = MAX_LADO): Promise<ScanImage> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+  const bitmap = await decodificar(file)
   const { ancho, alto } = ajustarDimensiones(bitmap.width, bitmap.height, max)
   const canvas = document.createElement('canvas')
   canvas.width = ancho
@@ -26,7 +26,31 @@ export async function comprimirFoto(file: File, max = MAX_LADO): Promise<ScanIma
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('El navegador no permite procesar la imagen')
   ctx.drawImage(bitmap, 0, 0, ancho, alto)
-  bitmap.close()
+  if ('close' in bitmap) bitmap.close()
   const dataUrl = canvas.toDataURL('image/jpeg', CALIDAD_JPEG)
   return { base64: dataUrl.slice(dataUrl.indexOf(',') + 1), mimeType: 'image/jpeg' }
+}
+
+/**
+ * Decodifica la foto. Algunos WebView de Android (app móvil) no tienen createImageBitmap
+ * o no aceptan sus opciones: en ese caso se usa <img>, que también respeta la rotación EXIF.
+ */
+async function decodificar(file: File): Promise<ImageBitmap | HTMLImageElement> {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      return await createImageBitmap(file, { imageOrientation: 'from-image' })
+    } catch {
+      // sigue con <img>
+    }
+  }
+  const url = URL.createObjectURL(file)
+  try {
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = url
+    await img.decode()
+    return img
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }

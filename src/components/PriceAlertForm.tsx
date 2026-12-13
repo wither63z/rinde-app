@@ -42,7 +42,7 @@ export function PriceAlertForm({ onReport, valoresIniciales }: Props) {
       <label className="block">Tipo de reporte
         <select className={input} {...register('alert_type')}>
           <option value="oferta_falsa">Oferta engañosa</option>
-          <option value="reduflacion">Reduflación</option>
+          <option value="reduflacion">Trae menos que antes</option>
         </select>
       </label>
       <label className="block">Descripción<textarea className={input} maxLength={1000} {...register('description')} /></label>
