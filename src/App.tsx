@@ -4,6 +4,7 @@ import { useEntornoExpo } from './expo/entorno'
 import { supabase } from './services/supabaseClient'
 import { BarraInferior, type Destino } from './features/shell/BarraInferior'
 import { CasosOffline } from './features/shell/CasosOffline'
+import { moduloActivo } from './features/shell/featureRegistry'
 import { EstadoApp } from './features/shell/EstadoApp'
 import { isGeminiConfigured } from './services/geminiRinde'
 import { ScannerScreen } from './features/scanner/ScannerScreen'
@@ -74,7 +75,7 @@ export default function App() {
         {tab === 'escaner' && (
           <div className="space-y-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 lg:space-y-0">
             <ScannerScreen onAjusteManual={openManual} onSignIn={() => setTab('cuenta')} onAbrirRadar={() => setTab('radar')} />
-            <CasosOffline onProbar={openManual} />
+            {moduloActivo('casos_sin_internet') && <CasosOffline onProbar={openManual} />}
           </div>
         )}
         {tab === 'manual' && <ManualComparisonPage initialProducts={draft} />}
