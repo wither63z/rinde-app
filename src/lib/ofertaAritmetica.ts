@@ -1,5 +1,7 @@
 import type { ProductInput } from '../schemas/rinde.schemas'
-import { unitCost } from './calculateRealCost'
+
+/** Costo por unidad local (evita depender del motor y crear un ciclo de imports). */
+const unitCost = (p: Pick<ProductInput, 'price' | 'quantity'>) => p.price / p.quantity
 
 export interface OfertaEnganosa {
   slot: 'A' | 'B'

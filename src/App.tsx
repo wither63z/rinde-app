@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { SkeletonPantalla } from './features/shell/Skeleton'
+import { SkeletonPantalla } from './features/shell/SkeletonPantallas'
 import { useEntornoExpo } from './expo/entorno'
 import { supabase } from './services/supabaseClient'
 import { BarraInferior, type Destino } from './features/shell/BarraInferior'
@@ -71,7 +71,7 @@ export default function App() {
       </header>
 
       <main className="flex-1">
-        <Suspense fallback={<SkeletonPantalla />}>
+        <Suspense fallback={<SkeletonPantalla pantalla={tab} />}>
         {tab === 'escaner' && (
           <div className="space-y-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 lg:space-y-0">
             <ScannerScreen onAjusteManual={openManual} onSignIn={() => setTab('cuenta')} onAbrirRadar={() => setTab('radar')} />

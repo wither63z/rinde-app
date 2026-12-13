@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Scan } from '../types/repositorio'
-import { evaluarDuelo, type EntradaDuelo, type ProductoDuelo } from './evaluarDuelo'
+import { compararConHistorial, evaluarDuelo, type EntradaDuelo, type ProductoDuelo } from './evaluarDuelo'
 import { IVA_INCLUIDO, SIN_PROMO } from './promosIva'
 
 // Datos 100 % ficticios.
@@ -67,5 +67,25 @@ describe('evaluarDuelo', () => {
     expect(evaluarDuelo(entrada({ productoB: { ...arrozKg, unidad: 'l' } }))).toMatchObject({ ok: false, motivo: 'unidades_distintas' })
     expect(evaluarDuelo(entrada({ productoA: { ...arrozLb, quantity: 0 } }))).toMatchObject({ ok: false, motivo: 'datos_invalidos' })
     expect(evaluarDuelo(entrada({ promo: { A: { tipo: 'lleva_n_por_x', n: 0, precioTotal: 2 }, B: SIN_PROMO } }))).toMatchObject({ ok: false, motivo: 'promo_invalida' })
+  })
+})
+
+describe('compararConHistorial (un solo producto)', () => {
+  const guardado = (fecha: string, precio: number): Scan => ({
+    id: fecha, created_at: fecha, unit: 'g', winner: 'A', savings_percent: 0, source: 'manual',
+    product_a: { product_name: 'ARROZ demo 2 kg', price: precio, quantity: 2000, unit: 'g' },
+    product_b: { product_name: 'Otro ficticio', price: 1, quantity: 1000, unit: 'g' },
+  })
+
+  it('usa el registro más reciente con el mismo nombre (sin tildes ni mayúsculas)', () => {
+    const historial = { scans: [guardado('2026-01-01T00:00:00Z', 2), guardado('2026-03-01T00:00:00Z', 2.5)], alertas: [] }
+    const r = compararConHistorial(arrozKg, SIN_PROMO, IVA_INCLUIDO, historial)
+    expect(r?.fecha).toBe('2026-03-01T00:00:00Z')
+    // Antes 2,50 / 2000 g; ahora 3,00 / 2000 g → 20 % más caro.
+    expect(r?.cambioPercent).toBeCloseTo(20, 6)
+  })
+
+  it('devuelve null si no hay un producto coincidente', () => {
+    expect(compararConHistorial(arrozLb, SIN_PROMO, IVA_INCLUIDO, { scans: [], alertas: [] })).toBeNull()
   })
 })

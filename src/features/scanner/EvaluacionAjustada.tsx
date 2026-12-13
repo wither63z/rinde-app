@@ -1,9 +1,11 @@
+import ChevronDown from 'lucide-react/icons/chevron-down'
 import SlidersHorizontal from 'lucide-react/icons/sliders-horizontal'
-import { AjustesProducto } from '../../components/AjustesProducto'
+import { useState } from 'react'
+import { ControlesDuelo } from '../../components/ControlesDuelo'
 import type { AjustesProducto as Ajustes } from '../../lib/ajustesProducto'
 import type { DueloEvaluado, DueloInvalido } from '../../lib/evaluarDuelo'
 import { dinero } from '../../lib/formato'
-import { verdictText } from '../../lib/calculateRealCost'
+import { verdictText } from '../../lib/veredicto'
 
 interface Props {
   ajustes: { A: Ajustes; B: Ajustes }
@@ -13,22 +15,27 @@ interface Props {
   ajustado: boolean
 }
 
-/** Controles de unidad, IVA y promo por producto, y el veredicto recalculado con ellos. */
+/** Botón «Ajustar impuesto o promo» (cerrado al inicio) y el veredicto recalculado con esos datos. */
 export function EvaluacionAjustada({ ajustes, onCambio, ev, ajustado }: Props) {
+  const [abierto, setAbierto] = useState(false)
   return (
-    <details className="panel-rinde group" open={ajustado || undefined}>
-      <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
-        <SlidersHorizontal aria-hidden="true" size={18} /> Unidad, IVA y promoción
-      </summary>
-      <div className="mt-3 grid gap-4 sm:grid-cols-2">
-        {(['A', 'B'] as const).map((lado) => (
-          <fieldset key={lado} className="min-w-0 space-y-2">
-            <legend className="titular text-sm">Producto {lado}</legend>
-            <AjustesProducto id={`escaner-${lado}`} valor={ajustes[lado]} onCambio={(v) => onCambio(lado, v)} />
-          </fieldset>
-        ))}
-      </div>
-      <div aria-live="polite" className="mt-3 space-y-1">
+    <div className="panel-rinde">
+      <button type="button" aria-expanded={abierto} aria-controls="ajustes-escaner" onClick={() => setAbierto((v) => !v)}
+        className="flex min-h-11 w-full items-center justify-between gap-2 text-left font-semibold">
+        <span className="flex items-center gap-2"><SlidersHorizontal aria-hidden="true" size={18} /> Ajustar impuesto o promo</span>
+        <ChevronDown aria-hidden="true" size={18} className={`transition-transform ${abierto ? 'rotate-180' : ''}`} />
+      </button>
+      {abierto && (
+        <div id="ajustes-escaner" className="mt-3 grid gap-4 sm:grid-cols-2">
+          {(['A', 'B'] as const).map((lado) => (
+            <fieldset key={lado} className="min-w-0 space-y-2">
+              <legend className="titular text-sm">Producto {lado}</legend>
+              <ControlesDuelo id={`escaner-${lado}`} valor={ajustes[lado]} onCambio={(v) => onCambio(lado, v)} />
+            </fieldset>
+          ))}
+        </div>
+      )}
+      <div aria-live="polite" className="space-y-1 empty:hidden [&:not(:empty)]:mt-3">
         {ajustado && ev?.ok && (
           <p className="precio rounded-xl border-l-[6px] border-rinde bg-niebla p-3 text-lg text-rinde">
             Con tus ajustes: {verdictText(ev.comparacion)}
@@ -46,6 +53,6 @@ export function EvaluacionAjustada({ ajustes, onCambio, ev, ajustado }: Props) {
         )}
         {ev && !ev.ok && <p className="text-sm font-medium text-aviso">{ev.mensaje}</p>}
       </div>
-    </details>
+    </div>
   )
 }
