@@ -7,10 +7,16 @@ import { CATEGORY_LABEL } from './categoryLabels'
 const input = 'control-rinde'
 const optionalNumber = (value: string) => value === '' ? undefined : Number(value)
 
-export function PriceAlertForm({ onReport }: { onReport: (data: PriceAlertInput) => Promise<void> }) {
+interface Props {
+  onReport: (data: PriceAlertInput) => Promise<void>
+  /** Prellenado opcional (p. ej. reduflación detectada en el escáner). */
+  valoresIniciales?: Partial<PriceAlertInput>
+}
+
+export function PriceAlertForm({ onReport, valoresIniciales }: Props) {
   const { register, control, handleSubmit, reset, setError, formState } = useForm<PriceAlertInput>({
     resolver: zodResolver(priceAlertSchema),
-    defaultValues: { category: 'otro', alert_type: 'oferta_falsa' },
+    defaultValues: { category: 'otro', alert_type: 'oferta_falsa', ...valoresIniciales },
     shouldUnregister: true,
   })
   const shrinkflation = useWatch({ control, name: 'alert_type' }) === 'reduflacion'
