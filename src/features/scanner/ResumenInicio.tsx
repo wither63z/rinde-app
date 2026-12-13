@@ -3,18 +3,19 @@ import ChevronRight from 'lucide-react/icons/chevron-right'
 import PiggyBank from 'lucide-react/icons/piggy-bank'
 import { dinero } from '../../lib/formato'
 import { pulsoPercha, resumenAhorro } from '../../lib/resumenInicio'
+import type { ReactNode } from 'react'
+import { modulosActivos, type IdModulo } from '../shell/featureRegistry'
 import type { DatosInicio } from './useDatosInicio'
 
 const tarjeta = 'rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)]'
 const TIPO = { oferta_falsa: 'Oferta engañosa', reduflacion: 'Reduflación' } as const
 
-/** «Tu ahorro real» y «Pulso de percha»: lo guardado y lo verificado, sin salir del escáner. */
-export function ResumenInicio({ datos, onAbrirRadar }: { datos: DatosInicio; onAbrirRadar?: () => void }) {
-  const ahorro = resumenAhorro(datos.scans)
-  const pulso = pulsoPercha(datos.alertasPulso)
+type PropsBloque = { datos: DatosInicio; onAbrirRadar?: () => void }
 
+/** «Tu ahorro real»: lo ahorrado en los duelos guardados. */
+function TuAhorroReal({ datos }: PropsBloque) {
+  const ahorro = resumenAhorro(datos.scans)
   return (
-    <div className="grid gap-3 sm:grid-cols-2" aria-busy={datos.cargando || undefined}>
       <section aria-labelledby="tu-ahorro" className={tarjeta}>
         <h3 id="tu-ahorro" className="flex items-center gap-2 titular text-lg">
           <PiggyBank aria-hidden="true" size={20} className="text-rinde" /> Tu ahorro real
@@ -31,7 +32,13 @@ export function ResumenInicio({ datos, onAbrirRadar }: { datos: DatosInicio; onA
           </>
         )}
       </section>
+  )
+}
 
+/** «Pulso de percha»: alertas verificadas recientes (ejemplos ficticios sin sesión o en mock). */
+function PulsoPercha({ datos, onAbrirRadar }: PropsBloque) {
+  const pulso = pulsoPercha(datos.alertasPulso)
+  return (
       <section aria-labelledby="pulso-percha" className={tarjeta}>
         <div className="flex items-center justify-between gap-2">
           <h3 id="pulso-percha" className="flex items-center gap-2 titular text-lg">
@@ -62,6 +69,25 @@ export function ResumenInicio({ datos, onAbrirRadar }: { datos: DatosInicio; onA
           </button>
         )}
       </section>
+  )
+}
+
+/** Bloques secundarios del escáner que pinta el registro (los demás se pintan en su sitio). */
+const BLOQUES: Partial<Record<IdModulo, (p: PropsBloque) => ReactNode>> = {
+  tu_ahorro_real: TuAhorroReal,
+  pulso_percha: PulsoPercha,
+}
+
+/** Pinta en orden los bloques encendidos en featureRegistry.ts, sin cadenas de if/else. */
+export function ResumenInicio(props: PropsBloque) {
+  const activos = modulosActivos('escaner').flatMap((m) => {
+    const Bloque = BLOQUES[m.id]
+    return Bloque ? [{ id: m.id, Bloque }] : []
+  })
+  if (activos.length === 0) return null
+  return (
+    <div className="grid gap-3 sm:grid-cols-2" aria-busy={props.datos.cargando || undefined}>
+      {activos.map(({ id, Bloque }) => <Bloque key={id} {...props} />)}
     </div>
   )
 }

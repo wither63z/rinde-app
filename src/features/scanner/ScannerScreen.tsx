@@ -86,7 +86,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
       {estado.fase === 'resultado' && <DuelResult outcome={estado.outcome} conFoto={conFoto} />}
       {estado.fase === 'resultado' && (() => {
         const { A, B } = asignarSlots(conFoto, estado.outcome.extraction.products)
-        return <AccionesResultado a={A ?? null} b={B ?? null} comparison={estado.outcome.comparison} datos={datos} />
+        return <AccionesResultado key={estado.outcome.extraction.products.map((p) => p.product_name).join('|')} a={A ?? null} b={B ?? null} datos={datos} />
       })()}
       <AvisosLectura avisos={avisos} conFoto={conFoto} onRepetir={(slot) => { elegirFoto(slot, null); enfocarFoto(slot) }} />
       {estado.fase === 'fallo' && (

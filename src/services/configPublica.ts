@@ -6,3 +6,17 @@ export const configuracionPublica = {
   geminiEndpoint: process.env.EXPO_PUBLIC_GEMINI_ENDPOINT?.trim() ?? '',
   mock: process.env.EXPO_PUBLIC_USE_MOCK === 'true',
 }
+
+/**
+ * Bloques secundarios de Escáner y Radar. Cambiar aquí enciende o apaga cada bloque en toda la app
+ * (lo lee src/features/shell/featureRegistry.ts). Valores fijos, sin variables de entorno.
+ */
+export const banderasModulos = {
+  tuAhorroReal: true,
+  pulsoPercha: true,
+  casosSinInternet: true,
+  radarResumen: true,
+  radarHistorial: true,
+  radarAlertas: true,
+  radarReportar: true,
+} as const
