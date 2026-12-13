@@ -1,0 +1,121 @@
+import ClipboardCopy from 'lucide-react/icons/clipboard-copy'
+import ClipboardPaste from 'lucide-react/icons/clipboard-paste'
+import ShoppingBasket from 'lucide-react/icons/shopping-basket'
+import X from 'lucide-react/icons/x'
+import { useState } from 'react'
+import { dinero } from '../lib/formato'
+import { estadoPresupuesto, ETIQUETA_LOCAL, ETIQUETA_MARCA, type NivelPresupuesto } from '../lib/listaCompra'
+import type { ListaCompra, NuevoItem } from '../schemas/listaCompra.schemas'
+import { FormItemLista } from './FormItemLista'
+
+const COLOR: Record<NivelPresupuesto, { barra: string; texto: string }> = {
+  sin_tope: { barra: 'bg-rinde', texto: 'text-gris' },
+  normal: { barra: 'bg-rinde', texto: 'text-rinde' },
+  cerca: { barra: 'bg-aviso', texto: 'text-aviso' },
+  excedido: { barra: 'bg-oferta', texto: 'text-oferta' },
+}
+const boton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-3 text-sm font-semibold text-tinta shadow-[0_0_0_1px_var(--color-borde)]'
+
+interface Props {
+  lista: ListaCompra
+  onPresupuesto: (usd: number) => void
+  onAgregar: (item: NuevoItem) => void
+  onQuitar: (id: string) => void
+  /** Devuelve true si se copió. */
+  onCopiar: () => Promise<boolean>
+  /** Devuelve un mensaje de error o null si se importó. */
+  onImportar: (texto: string) => string | null
+}
+
+/** Lista y presupuesto: barra hacia el tope, ítems y texto para WhatsApp. */
+export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, onCopiar, onImportar }: Props) {
+  const [importando, setImportando] = useState(false)
+  const [texto, setTexto] = useState('')
+  const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null)
+  const e = estadoPresupuesto(lista)
+  const color = COLOR[e.nivel]
+
+  async function copiar() {
+    setMensaje((await onCopiar()) ? { ok: true, texto: 'Lista copiada. Pégala en WhatsApp.' } : { ok: false, texto: 'No se pudo copiar.' })
+  }
+  function importar() {
+    const error = onImportar(texto)
+    setMensaje(error ? { ok: false, texto: error } : { ok: true, texto: 'Lista importada.' })
+    if (!error) { setImportando(false); setTexto('') }
+  }
+
+  return (
+    <section aria-labelledby="lista-presupuesto" className="space-y-3 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)] sm:col-span-2">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h3 id="lista-presupuesto" className="flex items-center gap-2 titular text-lg">
+          <ShoppingBasket aria-hidden="true" size={20} className="text-rinde" /> Lista y presupuesto
+        </h3>
+        <label className="flex items-center gap-2 text-xs font-semibold text-gris">
+          Tope (USD)
+          <input type="number" min="0" step="any" inputMode="decimal" className="h-11 w-24 rounded-xl border border-borde px-2 text-base text-tinta precio"
+            value={lista.presupuesto || ''} onChange={(ev) => onPresupuesto(Number(ev.target.value))} />
+        </label>
+      </div>
+
+      <div>
+        <p className={`text-sm font-semibold ${color.texto}`}>
+          <span className="precio">{dinero(e.gasto)}</span>
+          {e.nivel !== 'sin_tope' && <> de <span className="precio">{dinero(lista.presupuesto)}</span></>}
+          {e.nivel === 'cerca' && ' · cerca del tope'}
+          {e.nivel === 'excedido' && <> · te pasas por <span className="precio">{dinero(-e.restante)}</span></>}
+        </p>
+        {e.nivel !== 'sin_tope' && (
+          <div role="progressbar" aria-label="Gasto frente al presupuesto" aria-valuemin={0} aria-valuemax={100}
+            aria-valuenow={Math.round(Math.min(e.fraccion, 1) * 100)} className="mt-1 h-2.5 overflow-hidden rounded-full bg-niebla">
+            <div className={`h-full rounded-full ${color.barra}`} style={{ width: `${Math.min(e.fraccion, 1) * 100}%` }} />
+          </div>
+        )}
+        {e.ahorro > 0 && <p className="mt-1 text-sm text-gris">Ahorras <span className="precio text-rinde">{dinero(e.ahorro)}</span> frente a lo descartado.</p>}
+      </div>
+
+      {lista.items.length > 0 && (
+        <ul className="divide-y divide-borde">
+          {lista.items.map((i) => {
+            const extras = [i.ciudad, i.local && ETIQUETA_LOCAL[i.local], i.marca && ETIQUETA_MARCA[i.marca]].filter(Boolean).join(' · ')
+            return (
+              <li key={i.id} className="flex items-center justify-between gap-2 py-1.5">
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{i.nombre}</span>
+                  {extras && <span className="block truncate text-xs text-gris">{extras}</span>}
+                </span>
+                <span className="flex shrink-0 items-center gap-1">
+                  <span className="precio">{dinero(i.precio)}</span>
+                  <button type="button" aria-label={`Quitar ${i.nombre}`} onClick={() => onQuitar(i.id)} className="grid size-11 place-items-center rounded-xl text-gris hover:bg-niebla">
+                    <X aria-hidden="true" size={18} />
+                  </button>
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      <FormItemLista onAgregar={onAgregar} />
+
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" className={boton} disabled={lista.items.length === 0} onClick={() => void copiar()}>
+          <ClipboardCopy aria-hidden="true" size={18} /> Copiar para WhatsApp
+        </button>
+        <button type="button" className={boton} aria-expanded={importando} onClick={() => setImportando((v) => !v)}>
+          <ClipboardPaste aria-hidden="true" size={18} /> Importar texto
+        </button>
+      </div>
+      {importando && (
+        <div className="space-y-2">
+          <label className="block text-xs font-semibold text-gris">
+            Pega la lista
+            <textarea rows={4} value={texto} onChange={(ev) => setTexto(ev.target.value)} placeholder={'- Arroz 1 kg: $1,20 (Cuenca, mercado)'}
+              className="mt-1 block w-full rounded-xl border border-borde p-2.5 text-base text-tinta" />
+          </label>
+          <button type="button" className="boton-rinde min-h-11" disabled={!texto.trim()} onClick={importar}>Reemplazar mi lista</button>
+        </div>
+      )}
+      {mensaje && <p role="status" className={`text-sm font-medium ${mensaje.ok ? 'text-rinde' : 'text-oferta'}`}>{mensaje.texto}</p>}
+    </section>
+  )
+}
