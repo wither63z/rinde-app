@@ -18,7 +18,7 @@ const NOMBRE: Partial<Record<UnidadLocal, string>> = {
 }
 const nombre = (u: UnidadLocal) => NOMBRE[u] ?? ETIQUETA_UNIDAD_LOCAL[u]
 
-const control = 'block h-11 w-full min-w-0 rounded-xl border border-borde bg-white px-2.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15'
+const control = 'block h-11 w-full min-w-0 rounded-xl border border-borde-control bg-white px-2.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15'
 const etiqueta = 'block min-w-0 space-y-1 text-sm font-semibold text-tinta'
 const numero = (v: string) => (v === '' ? Number.NaN : Number(v.replace(',', '.')))
 

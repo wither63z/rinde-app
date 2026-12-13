@@ -9,7 +9,8 @@ colors:
   aviso: "#8a5a00"      # dato por revisar (texto sobre #fff4d6)
   niebla: "#edf1ee"     # fondo de la app
   superficie: "#ffffff" # tarjetas
-  borde: "#d8dfda"
+  borde: "#d8dfda"      # divisores y tarjetas (decorativo)
+  borde-control: "#76828f" # borde de campos: >= 3:1 sobre blanco y niebla
   gris: "#4a5568"       # texto secundario (≥ 4.5:1 sobre blanco y niebla)
 typography:
   familia: "Archivo Variable (local, offline), system-ui"

@@ -13,7 +13,7 @@ export function Campo({ ancho = 'w-full', etiqueta = 'w-1/3' }: { ancho?: string
   return (
     <span className={`block min-w-0 space-y-1.5 ${ancho}`}>
       <Barra ancho={etiqueta} alto="h-3" />
-      <span className="block h-11 w-full rounded-xl border border-borde bg-white" />
+      <span className="block h-11 w-full rounded-xl border border-borde-control bg-white" />
     </span>
   )
 }
