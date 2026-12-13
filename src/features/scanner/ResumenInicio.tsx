@@ -5,6 +5,7 @@ import { dinero } from '../../lib/formato'
 import { pulsoPercha, resumenAhorro } from '../../lib/resumenInicio'
 import type { ReactNode } from 'react'
 import { modulosActivos, type IdModulo } from '../shell/featureRegistry'
+import { BloqueLista } from './BloqueLista'
 import type { DatosInicio } from './useDatosInicio'
 
 const tarjeta = 'rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)]'
@@ -76,6 +77,7 @@ function PulsoPercha({ datos, onAbrirRadar }: PropsBloque) {
 const BLOQUES: Partial<Record<IdModulo, (p: PropsBloque) => ReactNode>> = {
   tu_ahorro_real: TuAhorroReal,
   pulso_percha: PulsoPercha,
+  lista_presupuesto: BloqueLista,
 }
 
 /** Pinta en orden los bloques encendidos en featureRegistry.ts, sin cadenas de if/else. */

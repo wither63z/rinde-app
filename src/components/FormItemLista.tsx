@@ -1,0 +1,68 @@
+import Plus from 'lucide-react/icons/plus'
+import { useState, type FormEvent } from 'react'
+import { ETIQUETA_LOCAL, ETIQUETA_MARCA } from '../lib/listaCompra'
+import { CIUDADES_SUGERIDAS, MARCAS_PAGO, TIPOS_LOCAL, type NuevoItem } from '../schemas/listaCompra.schemas'
+
+const control = 'block h-11 w-full min-w-0 rounded-xl border border-borde bg-white px-2.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15'
+const etiqueta = 'block min-w-0 space-y-1 text-xs font-semibold text-gris'
+
+/** Agregar un ítem a mano con etiquetas opcionales de ciudad, local y pago. */
+export function FormItemLista({ onAgregar }: { onAgregar: (item: NuevoItem) => void }) {
+  const [nombre, setNombre] = useState('')
+  const [precio, setPrecio] = useState('')
+  const [ciudad, setCiudad] = useState('')
+  const [local, setLocal] = useState('')
+  const [marca, setMarca] = useState('')
+  const valor = Number(precio.replace(',', '.'))
+  const valido = nombre.trim().length > 0 && precio !== '' && Number.isFinite(valor) && valor >= 0
+
+  function enviar(e: FormEvent) {
+    e.preventDefault()
+    if (!valido) return
+    const tipo = TIPOS_LOCAL.find((t) => t === local)
+    const pago = MARCAS_PAGO.find((m) => m === marca)
+    onAgregar({
+      nombre: nombre.trim(), precio: valor, ahorro: 0,
+      ...(ciudad.trim() ? { ciudad: ciudad.trim() } : {}),
+      ...(tipo ? { local: tipo } : {}),
+      ...(pago ? { marca: pago } : {}),
+    })
+    setNombre('')
+    setPrecio('')
+  }
+
+  return (
+    <form onSubmit={enviar} className="grid grid-cols-2 gap-2">
+      <label className={`${etiqueta} col-span-2`}>
+        Producto
+        <input className={control} value={nombre} maxLength={120} onChange={(e) => setNombre(e.target.value)} placeholder="Ej.: Arroz 1 kg" />
+      </label>
+      <label className={etiqueta}>
+        Precio (USD)
+        <input className={control} value={precio} inputMode="decimal" onChange={(e) => setPrecio(e.target.value)} placeholder="0,00" />
+      </label>
+      <label className={etiqueta}>
+        Ciudad
+        <input className={control} value={ciudad} maxLength={60} list="ciudades-lista" onChange={(e) => setCiudad(e.target.value)} />
+        <datalist id="ciudades-lista">{CIUDADES_SUGERIDAS.map((c) => <option key={c} value={c} />)}</datalist>
+      </label>
+      <label className={etiqueta}>
+        Local
+        <select className={control} value={local} onChange={(e) => setLocal(e.target.value)}>
+          <option value="">Sin indicar</option>
+          {TIPOS_LOCAL.map((t) => <option key={t} value={t}>{ETIQUETA_LOCAL[t]}</option>)}
+        </select>
+      </label>
+      <label className={etiqueta}>
+        Pago
+        <select className={control} value={marca} onChange={(e) => setMarca(e.target.value)}>
+          <option value="">Sin indicar</option>
+          {MARCAS_PAGO.map((m) => <option key={m} value={m}>{ETIQUETA_MARCA[m]}</option>)}
+        </select>
+      </label>
+      <button type="submit" disabled={!valido} className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-niebla font-semibold text-tinta disabled:opacity-50">
+        <Plus aria-hidden="true" size={18} /> Agregar a la lista
+      </button>
+    </form>
+  )
+}

@@ -1,9 +1,12 @@
 import Check from 'lucide-react/icons/check'
+import ListPlus from 'lucide-react/icons/list-plus'
 import Save from 'lucide-react/icons/save'
 import { useState } from 'react'
 import { CATEGORY_LABEL } from '../../components/categoryLabels'
 import { ajustesDesde, evaluarConAjustes, hayAjustes, type AjustesProducto } from '../../lib/ajustesProducto'
 import { CATEGORIES, categorySchema, type AiProductExtraction, type Category } from '../../schemas/rinde.schemas'
+import { agregarItem, itemDesdeDuelo } from '../../lib/listaCompra'
+import { actualizarLista, nuevoIdItem } from '../../services/listaLocal'
 import { obtenerRepositorio } from '../../services/repositorio'
 import { AvisoReduflacion } from './AvisoReduflacion'
 import { EvaluacionAjustada } from './EvaluacionAjustada'
@@ -24,6 +27,7 @@ export function AccionesResultado({ a, b, datos }: Props) {
   const [category, setCategory] = useState<Category>('otro')
   const [estado, setEstado] = useState<'listo' | 'guardando' | 'guardado'>('listo')
   const [error, setError] = useState<string | null>(null)
+  const [enLista, setEnLista] = useState(false)
   const [ajustes, setAjustes] = useState(() => ({ A: ajustesDesde(a?.unit), B: ajustesDesde(b?.unit) }))
   // Se compara contra lo cargado antes de guardar este duelo (no contra sí mismo).
   const [base] = useState(() => ({ scans: datos.scans, alertas: datos.alertas }))
@@ -33,6 +37,12 @@ export function AccionesResultado({ a, b, datos }: Props) {
     : null
   const ajustado = Boolean((a && hayAjustes(ajustes.A, a.unit)) || (b && hayAjustes(ajustes.B, b.unit)))
   const reduflacion = ev?.ok ? ev.reduflacion : null
+  const ganadorLista = ev?.ok ? itemDesdeDuelo(ev) : null
+  const sumarGanador = () => {
+    if (!ganadorLista) return
+    actualizarLista((l) => agregarItem(l, ganadorLista, nuevoIdItem()))
+    setEnLista(true)
+  }
   const precioReducido = reduflacion && b && reduflacion.product_name === b.product_name ? b.price : (a?.price ?? 0)
 
   const cambiar = (lado: 'A' | 'B', valor: AjustesProducto) => {
@@ -75,6 +85,12 @@ export function AccionesResultado({ a, b, datos }: Props) {
             {estado === 'guardando' ? 'Guardando…' : estado === 'guardado' ? 'Duelo guardado' : 'Guardar duelo'}
           </button>
         </div>
+      )}
+      {ganadorLista && (
+        <button type="button" onClick={sumarGanador} disabled={enLista}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white font-semibold text-tinta shadow-[0_0_0_1px_var(--color-borde)] disabled:opacity-60">
+          <ListPlus aria-hidden="true" size={18} /> {enLista ? 'Ganador en tu lista' : 'Sumar ganador a la lista'}
+        </button>
       )}
       {estado === 'guardado' && <p role="status" className="text-sm font-medium text-rinde">Duelo guardado en tu historial.</p>}
       {error && <p role="alert" className="text-sm font-medium text-oferta">{error}</p>}

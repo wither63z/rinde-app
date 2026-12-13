@@ -14,6 +14,7 @@ export const configuracionPublica = {
 export const banderasModulos = {
   tuAhorroReal: true,
   pulsoPercha: true,
+  listaPresupuesto: true,
   casosSinInternet: true,
   radarResumen: true,
   radarHistorial: true,
