@@ -6,7 +6,7 @@ import { PhotoSlot } from './PhotoSlot'
 import { enfocarFoto } from './focoFoto'
 import { verdictText } from '../../lib/calculateRealCost'
 import { useDuelScan } from './useDuelScan'
-import { SkeletonTarjeta } from '../shell/Skeleton'
+import { SkeletonResultado } from '../shell/Skeleton'
 import { AccionesResultado } from './AccionesResultado'
 import { ResumenInicio } from './ResumenInicio'
 import { useDatosInicio } from './useDatosInicio'
@@ -82,7 +82,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
       )}
 
       <p role="status" className="sr-only">{anuncio}</p>
-      {ocupado && <div aria-hidden="true"><SkeletonTarjeta /></div>}
+      {ocupado && <SkeletonResultado />}
       {estado.fase === 'resultado' && <DuelResult outcome={estado.outcome} conFoto={conFoto} />}
       {estado.fase === 'resultado' && (() => {
         const { A, B } = asignarSlots(conFoto, estado.outcome.extraction.products)

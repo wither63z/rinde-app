@@ -3,13 +3,15 @@ import ListPlus from 'lucide-react/icons/list-plus'
 import Save from 'lucide-react/icons/save'
 import { useState } from 'react'
 import { CATEGORY_LABEL } from '../../components/categoryLabels'
-import { ajustesDesde, evaluarConAjustes, hayAjustes, type AjustesProducto } from '../../lib/ajustesProducto'
+import { compararConHistorial } from '../../lib/evaluarDuelo'
+import { aProductoDuelo, ajustesDesde, evaluarConAjustes, hayAjustes, type AjustesProducto } from '../../lib/ajustesProducto'
 import { CATEGORIES, categorySchema, type AiProductExtraction, type Category } from '../../schemas/rinde.schemas'
 import { agregarItem, itemDesdeDuelo } from '../../lib/listaCompra'
 import { actualizarLista, nuevoIdItem } from '../../services/listaLocal'
 import { obtenerRepositorio } from '../../services/repositorio'
 import { AvisoReduflacion } from './AvisoReduflacion'
 import { EvaluacionAjustada } from './EvaluacionAjustada'
+import { FrenteAHistorial } from './FrenteAHistorial'
 import type { DatosInicio } from './useDatosInicio'
 
 interface Props {
@@ -36,14 +38,18 @@ export function AccionesResultado({ a, b, datos }: Props) {
     ? evaluarConAjustes({ A: a, B: b }, ajustes, base, { A: a.is_fake_offer_suspect, B: b.is_fake_offer_suspect })
     : null
   const ajustado = Boolean((a && hayAjustes(ajustes.A, a.unit)) || (b && hayAjustes(ajustes.B, b.unit)))
-  const reduflacion = ev?.ok ? ev.reduflacion : null
+  const solo = a && !b ? { lado: 'A' as const, p: a } : !a && b ? { lado: 'B' as const, p: b } : null
+  const frente = solo
+    ? compararConHistorial(aProductoDuelo(solo.p, ajustes[solo.lado]), ajustes[solo.lado].promo, ajustes[solo.lado].iva, base)
+    : null
+  const reduflacion = ev?.ok ? ev.reduflacion : (frente?.reduflacion ?? null)
   const ganadorLista = ev?.ok ? itemDesdeDuelo(ev) : null
   const sumarGanador = () => {
     if (!ganadorLista) return
     actualizarLista((l) => agregarItem(l, ganadorLista, nuevoIdItem()))
     setEnLista(true)
   }
-  const precioReducido = reduflacion && b && reduflacion.product_name === b.product_name ? b.price : (a?.price ?? 0)
+  const precioReducido = solo ? solo.p.price : reduflacion && b && reduflacion.product_name === b.product_name ? b.price : (a?.price ?? 0)
 
   const cambiar = (lado: 'A' | 'B', valor: AjustesProducto) => {
     setAjustes((previo) => ({ ...previo, [lado]: valor }))
@@ -69,6 +75,7 @@ export function AccionesResultado({ a, b, datos }: Props) {
 
   return (
     <div className="space-y-3">
+      {frente && <FrenteAHistorial frente={frente} />}
       {a && b && <EvaluacionAjustada ajustes={ajustes} onCambio={cambiar} ev={ev} ajustado={ajustado} />}
       {ev?.ok && (
         <div className="grid grid-cols-[1fr_auto] items-end gap-2">
@@ -82,7 +89,7 @@ export function AccionesResultado({ a, b, datos }: Props) {
           <button type="button" onClick={() => void guardar()} disabled={estado !== 'listo'}
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-tinta px-4 font-semibold text-white disabled:opacity-60">
             {estado === 'guardado' ? <Check aria-hidden="true" size={18} /> : <Save aria-hidden="true" size={18} />}
-            {estado === 'guardando' ? 'Guardando…' : estado === 'guardado' ? 'Duelo guardado' : 'Guardar duelo'}
+            {estado === 'guardando' ? 'Guardando…' : estado === 'guardado' ? 'Comparación guardada' : 'Guardar comparación'}
           </button>
         </div>
       )}
@@ -92,7 +99,7 @@ export function AccionesResultado({ a, b, datos }: Props) {
           <ListPlus aria-hidden="true" size={18} /> {enLista ? 'Ganador en tu lista' : 'Sumar ganador a la lista'}
         </button>
       )}
-      {estado === 'guardado' && <p role="status" className="text-sm font-medium text-rinde">Duelo guardado en tu historial.</p>}
+      {estado === 'guardado' && <p role="status" className="text-sm font-medium text-rinde">Comparación guardada en tu historial.</p>}
       {error && <p role="alert" className="text-sm font-medium text-oferta">{error}</p>}
       {reduflacion && <AvisoReduflacion r={reduflacion} precio={precioReducido} category={category} />}
     </div>

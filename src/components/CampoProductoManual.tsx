@@ -1,7 +1,7 @@
 import type { UseFormRegister } from 'react-hook-form'
 import type { AjustesProducto as Ajustes } from '../lib/ajustesProducto'
 import type { ManualCompareInput } from '../schemas/rinde.schemas'
-import { AjustesProducto } from './AjustesProducto'
+import { ControlesDuelo } from './ControlesDuelo'
 
 export const inputManual = 'control-rinde focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15 aria-[invalid=true]:border-oferta'
 const etiqueta = 'block min-w-0 text-sm font-semibold'
@@ -51,7 +51,7 @@ export function CampoProductoManual({ clave, register, errores, ajustes, onAjust
           {errores.quantity && <span className="text-aviso">{errores.quantity}</span>}
         </label>
       </div>
-      <AjustesProducto id={`manual-${letra}`} valor={ajustes} onCambio={onAjustes} />
+      <ControlesDuelo id={`manual-${letra}`} valor={ajustes} onCambio={onAjustes} />
       {errores.unit && <p className="text-sm text-aviso">{errores.unit}</p>}
     </fieldset>
   )

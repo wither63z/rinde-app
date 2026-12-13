@@ -16,7 +16,7 @@ export function RadarSummary({ summary, hasAlerts, hasScans }: {
         <section className="space-y-2" aria-labelledby="radar-weekly">
           <h3 className="titular text-lg" id="radar-weekly">Top de la semana</h3>
           <p className="text-sm text-gris">
-            Últimos 7 días · Ofertas engañosas: {conteoSemana.oferta_falsa} · Reduflación: {conteoSemana.reduflacion}
+            Últimos 7 días · Ofertas engañosas: {conteoSemana.oferta_falsa} · Trae menos que antes: {conteoSemana.reduflacion}
           </p>
           {topSemana.length === 0 ? (
             <div className="panel-rinde flex items-center gap-4"><FakeOfferAlertIllustration size={88} className="shrink-0" /><p className="text-gris">No se verificaron alertas esta semana.</p></div>
@@ -26,7 +26,7 @@ export function RadarSummary({ summary, hasAlerts, hasScans }: {
                 <li className="p-3" key={alert.id}>
                   <p className="font-medium">{alert.product_name}</p>
                   <p className="text-sm text-gris">
-                    {alert.alert_type === 'reduflacion' ? 'Reduflación' : 'Oferta engañosa'} · {alert.description}
+                    {alert.alert_type === 'reduflacion' ? 'Trae menos que antes' : 'Oferta engañosa'} · {alert.description}
                   </p>
                 </li>
               ))}

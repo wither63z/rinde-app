@@ -11,6 +11,8 @@ const sizes = [
 async function expectUsableAtBottom(page: Page, lastControl: Locator, navigation: Locator) {
   await lastControl.waitFor()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  // En escritorio la columna lateral puede quedar arriba si la principal es más alta: se lleva a la vista.
+  await lastControl.scrollIntoViewIfNeeded()
   const layout = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
     height: window.innerHeight,

@@ -32,7 +32,7 @@ export function AvisoReduflacion({ r, precio, category }: { r: Reduflacion; prec
       <p className="flex items-start gap-2 font-semibold text-aviso">
         <PackageMinus aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
         <span>
-          Posible reduflación: {r.product_name} trae {numero(r.cantidadActual)} {r.unit}; antes
+          Trae menos que antes: {r.product_name} trae {numero(r.cantidadActual)} {r.unit}; antes
           tenía {numero(r.cantidadAnterior)} {r.unit}{' '}
           (<span className="precio">{Math.round(r.porcentajePerdido)} %</span> menos).
         </span>
@@ -40,7 +40,7 @@ export function AvisoReduflacion({ r, precio, category }: { r: Reduflacion; prec
       {reportado ? (
         <p role="status" className="text-sm font-medium text-rinde">Reporte enviado. Un inspector lo revisará.</p>
       ) : !reportando && (
-        <button type="button" className={secundario} onClick={() => setReportando(true)}>Reportar reduflación</button>
+        <button type="button" className={secundario} onClick={() => setReportando(true)}>Avisar a otros compradores</button>
       )}
       {reportando && <PriceAlertForm onReport={reportar} valoresIniciales={prellenado(r, precio, category)} />}
     </div>
