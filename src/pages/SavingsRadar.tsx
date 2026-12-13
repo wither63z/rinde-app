@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ComparisonCard } from '../components/ComparisonCard'
 import { PriceAlertForm } from '../components/PriceAlertForm'
+import { moduloActivo } from '../features/shell/featureRegistry'
 import { SmartSavingsIllustration } from '../components/illustrations'
 import { RadarSummary } from '../components/RadarSummary'
 import { resumenRadar } from '../lib/radar'
@@ -86,7 +87,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
           Simular vista de inspector
         </label>
       )}
-      <RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} />
+      {moduloActivo('radar_resumen') && <RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} />}
       <label className="block text-sm font-medium">Buscar producto o tienda
         <input type="search" className="control-rinde"
           value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -99,7 +100,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
           <div aria-hidden="true" className="h-14 animate-pulse rounded-xl bg-niebla motion-reduce:animate-none" />
         </div>
       )}
-      <section className="space-y-2">
+      {moduloActivo('radar_historial') && <section className="space-y-2">
         <h3 className="titular text-lg">Historial de comparaciones</h3>
         {history?.length === 0 && (
           <div className="panel-rinde flex flex-col items-center gap-3 text-center">
@@ -112,8 +113,8 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
           const result = calculateRealCost(scan.product_a, scan.product_b)
           return result.ok ? <ComparisonCard key={scan.id} result={result} /> : null
         })}
-      </section>
-      <section className="space-y-2">
+      </section>}
+      {moduloActivo('radar_alertas') && <section className="space-y-2">
         <h3 className="titular text-lg">{canModerate ? 'Reportes para moderar' : 'Alertas verificadas'}</h3>
         {visibleAlerts?.length === 0 && <p className="panel-rinde text-gris">No hay alertas para mostrar.</p>}
         {visibleAlerts?.map((alert) => (
@@ -129,8 +130,8 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
           </article>
         ))}
         {moderationError && <p role="alert">{moderationError}</p>}
-      </section>
-      <PriceAlertForm onReport={report} />
+      </section>}
+      {moduloActivo('radar_reportar') && <PriceAlertForm onReport={report} />}
       <p role="status">{status}</p>
     </div>
   )
