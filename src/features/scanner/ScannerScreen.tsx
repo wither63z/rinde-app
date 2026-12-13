@@ -7,6 +7,9 @@ import { enfocarFoto } from './focoFoto'
 import { verdictText } from '../../lib/calculateRealCost'
 import { useDuelScan } from './useDuelScan'
 import { SkeletonTarjeta } from '../shell/Skeleton'
+import { AccionesResultado } from './AccionesResultado'
+import { ResumenInicio } from './ResumenInicio'
+import { useDatosInicio } from './useDatosInicio'
 
 interface Props {
   /**
@@ -15,11 +18,13 @@ interface Props {
    */
   onAjusteManual?: (productos: Partial<ProductInput>[]) => void
   onSignIn?: () => void
+  onAbrirRadar?: () => void
 }
 
 /** Duelo A/B: 1 o 2 fotos → Gemini → Zod → calculateRealCost. */
-export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
+export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props) {
   const { fotos, estado, elegirFoto, analizar, reiniciar } = useDuelScan()
+  const datos = useDatosInicio()
   const ocupado = estado.fase === 'analizando'
   const hayFoto = fotos.A !== null || fotos.B !== null
   const motivoDesactivado = hayFoto ? null : 'Toma al menos una foto (puede tener los dos productos)'
@@ -79,6 +84,10 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
       <p role="status" className="sr-only">{anuncio}</p>
       {ocupado && <div aria-hidden="true"><SkeletonTarjeta /></div>}
       {estado.fase === 'resultado' && <DuelResult outcome={estado.outcome} conFoto={conFoto} />}
+      {estado.fase === 'resultado' && (() => {
+        const { A, B } = asignarSlots(conFoto, estado.outcome.extraction.products)
+        return <AccionesResultado a={A ?? null} b={B ?? null} comparison={estado.outcome.comparison} datos={datos} />
+      })()}
       <AvisosLectura avisos={avisos} conFoto={conFoto} onRepetir={(slot) => { elegirFoto(slot, null); enfocarFoto(slot) }} />
       {estado.fase === 'fallo' && (
         <p role="alert" className="rounded-xl border-l-[6px] border-oferta bg-white p-3 font-medium text-oferta">
@@ -112,6 +121,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn }: Props) {
           </button>
         </div>
       )}
+      <ResumenInicio datos={datos} onAbrirRadar={onAbrirRadar} />
     </section>
   )
 }

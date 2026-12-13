@@ -73,7 +73,7 @@ export default function App() {
         <Suspense fallback={<SkeletonPantalla />}>
         {tab === 'escaner' && (
           <div className="space-y-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 lg:space-y-0">
-            <ScannerScreen onAjusteManual={openManual} onSignIn={() => setTab('cuenta')} />
+            <ScannerScreen onAjusteManual={openManual} onSignIn={() => setTab('cuenta')} onAbrirRadar={() => setTab('radar')} />
             <CasosOffline onProbar={openManual} />
           </div>
         )}

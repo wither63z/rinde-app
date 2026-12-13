@@ -5,6 +5,8 @@ import type { AiProductExtraction } from '../../schemas/rinde.schemas'
 import type { DuelState } from './useDuelScan'
 import { asignarSlots } from './duelSlots'
 import { costoUnitario, dinero, numero } from '../../lib/formato'
+import { verificarOferta } from '../../lib/ofertaAritmetica'
+import { UNIT_LABEL } from '../../lib/calculateRealCost'
 
 type Outcome = Extract<DuelState, { fase: 'resultado' }>['outcome']
 
@@ -31,6 +33,7 @@ export function DuelResult({ outcome, conFoto }: { outcome: Outcome; conFoto: { 
   const { A: a, B: b } = asignarSlots(conFoto, outcome.extraction.products)
   const c = outcome.comparison
   const ganador = c?.ok ? c.winner : null
+  const oferta = a && b ? verificarOferta(a, b, { A: a.is_fake_offer_suspect, B: b.is_fake_offer_suspect }) : null
 
   return (
     <section className="space-y-3">
@@ -42,6 +45,17 @@ export function DuelResult({ outcome, conFoto }: { outcome: Outcome; conFoto: { 
       {c && !c.ok && <p className="rounded-xl border-l-[6px] border-oferta bg-white p-3 font-semibold text-oferta">{c.message}</p>}
       {c?.ok && (
         <p className="precio rounded-2xl border-l-[6px] border-rinde bg-white p-4 text-2xl text-rinde">{verdictText(c)}</p>
+      )}
+      {oferta && (
+        <p className="flex items-start gap-2 rounded-xl border-l-[6px] border-oferta bg-white p-3 font-semibold text-oferta">
+          <TriangleAlert aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
+          <span>
+            Comprobado con la calculadora: el producto {oferta.slot}{oferta.motivo === 'mayor_tamano' ? ', el envase más grande,' : ''}{' '}
+            {oferta.sobrecostoPercent > 0
+              ? <>cuesta <span className="precio">{Math.round(oferta.sobrecostoPercent)} %</span> más por {UNIT_LABEL[a?.unit ?? 'g']}.</>
+              : <>no baja el costo por {UNIT_LABEL[a?.unit ?? 'g']}.</>} No es un ahorro real.
+          </span>
+        </p>
       )}
       <ul className="space-y-2">
         {a && <ProductoLeido letra="A" p={a} gana={ganador === 'A'} />}
