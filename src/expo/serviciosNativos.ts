@@ -1,3 +1,4 @@
+import * as Haptics from 'expo-haptics'
 import { fetch } from 'expo/fetch'
 import * as ImagePicker from 'expo-image-picker'
 import { configuracionPublica } from '../services/configPublica'
@@ -37,4 +38,11 @@ export async function tomarFotoExpo() {
   const foto = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.6, base64: true })
   const imagen = foto.assets?.[0]
   return imagen?.base64 ? { base64: imagen.base64, mimeType: imagen.mimeType ?? 'image/jpeg' } : null
+}
+
+/** Entrada: tipo de toque · Proceso: expo-haptics nativo · Salida: vibración corta (errores ignorados). */
+export async function vibrarNativo(toque: 'leve' | 'exito' | 'error'): Promise<void> {
+  if (toque === 'leve') return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})
+  const tipo = toque === 'exito' ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error
+  return Haptics.notificationAsync(tipo).catch(() => {})
 }
