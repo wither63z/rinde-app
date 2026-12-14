@@ -2,6 +2,9 @@ import { SkeletonHistorial } from '../features/shell/SkeletonSesion'
 import { useEffect, useState } from 'react'
 import { ComparisonCard } from '../components/ComparisonCard'
 import { PriceAlertForm } from '../components/PriceAlertForm'
+import { MuroRadar } from '../components/radar/MuroRadar'
+import { BuscadorRadar, type FiltroLugar } from '../components/radar/BuscadorRadar'
+import { coincideLugar } from '../lib/frescuraPrecio'
 import { moduloActivo } from '../features/shell/featureRegistry'
 import { SmartSavingsIllustration } from '../components/illustrations'
 import { RadarSummary } from '../components/RadarSummary'
@@ -9,20 +12,29 @@ import { resumenRadar } from '../lib/radar'
 import { calculateRealCost } from '../lib/calculateRealCost'
 import { matchesSearch } from '../lib/normalizeText'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
+import { obtenerBoletin } from '../services/boletinRadar'
 import { obtenerRepositorio } from '../services/repositorio'
+import type { Boletin } from '../schemas/boletin.schemas'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
 export function SavingsRadar({ isInspector = false, onOpenScanner }: {
   isInspector?: boolean; onOpenScanner: () => void
 }) {
   const [demoInspector, setDemoInspector] = useState(false)
-  const [query, setQuery] = useState('')
+  const [filtro, setFiltro] = useState<FiltroLugar>({ producto: '', ciudad: '', local: null })
+  const query = filtro.producto
   const [scans, setScans] = useState<Scan[] | null>(null)
   const [alerts, setAlerts] = useState<PriceAlert[] | null>(null)
   const [loadErrors, setLoadErrors] = useState<string[]>([])
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [moderationError, setModerationError] = useState('')
+  const [boletin, setBoletin] = useState<Boletin | null>(null)
+  useEffect(() => {
+    const control = new AbortController()
+    void obtenerBoletin(control.signal).then(setBoletin)
+    return () => control.abort()
+  }, [])
   const repo = obtenerRepositorio()
   const canModerate = isInspector || (repo.nombre === 'mock' && demoInspector)
 
@@ -77,11 +89,13 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
     matchesSearch(`${product_a.product_name} ${product_b.product_name}`, query))
   const visibleAlerts = alerts?.filter((alert) =>
     (canModerate || alert.status === 'verificado') &&
-    matchesSearch(`${alert.product_name} ${alert.store_name ?? ''}`, query))
+    coincideLugar(`${alert.product_name} ${alert.store_name ?? ''} ${alert.description}`, filtro))
+  const boletinVisible = boletin && { ...boletin, notas: boletin.notas.filter((n) => coincideLugar(`${n.titulo} ${n.resumen}`, filtro)) }
 
   return (
     <div className="space-y-5">
       <h2 className="titular text-2xl">Radar de Ahorro</h2>
+      <BuscadorRadar valor={filtro} onCambio={setFiltro} />
       {repo.nombre === 'mock' && (
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" checked={demoInspector} onChange={(event) => setDemoInspector(event.target.checked)} />
@@ -89,10 +103,6 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
         </label>
       )}
       {moduloActivo('radar_resumen') && <RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} />}
-      <label className="block text-sm font-medium">Buscar producto o tienda
-        <input type="search" className="control-rinde"
-          value={query} onChange={(event) => setQuery(event.target.value)} />
-      </label>
       {loadErrors.length > 0 && <p role="alert">{loadErrors.join(' ')}</p>}
       {loading && <SkeletonHistorial />}
       {moduloActivo('radar_historial') && <section className="space-y-2">
@@ -109,23 +119,8 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
           return result.ok ? <ComparisonCard key={scan.id} result={result} /> : null
         })}
       </section>}
-      {moduloActivo('radar_alertas') && <section className="space-y-2">
-        <h3 className="titular text-lg">{canModerate ? 'Reportes para moderar' : 'Alertas verificadas'}</h3>
-        {visibleAlerts?.length === 0 && <p className="panel-rinde text-gris">No hay alertas para mostrar.</p>}
-        {visibleAlerts?.map((alert) => (
-          <article className="panel-rinde" key={alert.id}>
-            <h4 className="font-semibold">{alert.product_name}</h4>
-            <p className="text-sm">{alert.store_name ? `${alert.store_name} · ` : ''}{alert.alert_type === 'reduflacion' ? 'Trae menos que antes' : 'Oferta engañosa'}</p>
-            <p>{alert.description}</p>
-            {canModerate && alert.status === 'pendiente' && (
-              <button type="button" className="mt-2 min-h-11 font-semibold underline" disabled={busy !== null} onClick={() => void verify(alert.id)}>
-                {busy === alert.id ? 'Verificando…' : 'Verificar reporte'}
-              </button>
-            )}
-          </article>
-        ))}
-        {moderationError && <p role="alert">{moderationError}</p>}
-      </section>}
+      {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} moderar={canModerate}
+        ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} />}
       {moduloActivo('radar_reportar') && <PriceAlertForm onReport={report} />}
       <p role="status">{status}</p>
     </div>

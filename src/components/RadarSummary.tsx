@@ -1,4 +1,5 @@
 import { FakeOfferAlertIllustration, SmartSavingsIllustration } from './illustrations'
+import { TIPO_ALERTA } from '../lib/etiquetas'
 import { CATEGORY_LABEL } from './categoryLabels'
 import type { ResumenRadar } from '../lib/radar'
 
@@ -16,7 +17,7 @@ export function RadarSummary({ summary, hasAlerts, hasScans }: {
         <section className="space-y-2" aria-labelledby="radar-weekly">
           <h3 className="titular text-lg" id="radar-weekly">Top de la semana</h3>
           <p className="text-sm text-gris">
-            Últimos 7 días · Ofertas engañosas: {conteoSemana.oferta_falsa} · Trae menos que antes: {conteoSemana.reduflacion}
+            Últimos 7 días · Engaños y cobros: {conteoSemana.oferta_falsa + conteoSemana.cobro_irregular} · Trae menos: {conteoSemana.reduflacion} · Ofertas reales: {conteoSemana.oferta_real}
           </p>
           {topSemana.length === 0 ? (
             <div className="panel-rinde flex items-center gap-4"><FakeOfferAlertIllustration size={88} className="shrink-0" /><p className="text-gris">No se verificaron alertas esta semana.</p></div>
@@ -26,7 +27,7 @@ export function RadarSummary({ summary, hasAlerts, hasScans }: {
                 <li className="p-3" key={alert.id}>
                   <p className="font-medium">{alert.product_name}</p>
                   <p className="text-sm text-gris">
-                    {alert.alert_type === 'reduflacion' ? 'Trae menos que antes' : 'Oferta engañosa'} · {alert.description}
+                    {TIPO_ALERTA[alert.alert_type]} · {alert.description}
                   </p>
                 </li>
               ))}

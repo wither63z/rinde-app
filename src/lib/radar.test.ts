@@ -42,7 +42,7 @@ describe('resumenRadar', () => {
       { ahora: AHORA },
     )
     expect(r.topSemana.map((a) => a.id)).toEqual(['hoy', 'ayer'])
-    expect(r.conteoSemana).toEqual({ oferta_falsa: 1, reduflacion: 1 })
+    expect(r.conteoSemana).toEqual({ oferta_real: 0, oferta_falsa: 1, reduflacion: 1, cobro_irregular: 0 })
   })
 
   it('respeta el límite', () => {
@@ -64,7 +64,7 @@ describe('resumenRadar', () => {
   it('sin datos devuelve listas vacías', () => {
     expect(resumenRadar([], [], { ahora: AHORA })).toEqual({
       topSemana: [],
-      conteoSemana: { oferta_falsa: 0, reduflacion: 0 },
+      conteoSemana: { oferta_real: 0, oferta_falsa: 0, reduflacion: 0, cobro_irregular: 0 },
       ranking: [],
     })
   })

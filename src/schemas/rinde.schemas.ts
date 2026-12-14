@@ -56,8 +56,9 @@ export const aiScanResponseSchema = z.object({
 })
 export type AiScanResponse = z.infer<typeof aiScanResponseSchema>
 
-/** Reporte comunitario de oferta falsa o reduflación. */
-export const ALERT_TYPES = ['oferta_falsa', 'reduflacion'] as const
+/** Reporte comunitario: oferta real, oferta engañosa, trae menos o cobro irregular (migración 0009). */
+export const ALERT_TYPES = ['oferta_real', 'oferta_falsa', 'reduflacion', 'cobro_irregular'] as const
+export type AlertType = (typeof ALERT_TYPES)[number]
 export const ALERT_STATUSES = ['pendiente', 'verificado'] as const
 
 export const priceAlertSchema = z
