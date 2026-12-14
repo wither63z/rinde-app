@@ -17,7 +17,10 @@ Rinde busca resolver este problema facilitando la comparación de precios y ayud
 - **Cálculo de ahorro:** muestra el costo por cantidad y ayuda a identificar la opción más económica.
 - **Radar:** presenta alertas y ejemplos de posibles ofertas engañosas o cambios en la cantidad de un producto.
 - **Historial:** permite consultar comparaciones guardadas.
-- **Cuenta:** incluye el apartado para el acceso y la información de la cuenta.
+- **Lista y presupuesto:** lista de compras local con presupuesto, «Sumar ganador» y texto para WhatsApp.
+- **Unidades de Ecuador, IVA y promociones:** libras, onzas, docenas, 2x1, 3x2 y precio con o sin 15 % de IVA.
+- **Trae menos que antes:** avisa si un producto bajó su contenido frente a una compra guardada.
+- **Cuenta:** inicio de sesión con Clerk (en Expo Go, con código por correo) y estado del servicio.
 
 La comparación manual y los ejemplos de demostración pueden utilizarse sin conexión a servicios externos. Algunas funciones, como la lectura con inteligencia artificial y el almacenamiento en línea, todavía requieren configuración y pruebas finales.
 
@@ -26,9 +29,25 @@ La comparación manual y los ejemplos de demostración pueden utilizarse sin con
 - **William Ortiz :** coordinación e integración del proyecto, diseño de la estructura y desarrollo de funciones principales.
 - **María Armijos:** identidad visual, diseño del ícono, apoyo en la configuración del proyecto, creación de la base de datos y el login.
 
-## Estado actual
+## Estado actual: App v2.0.0
 
-El proyecto se encuentra en su primer avance funcional. Ya cuenta con las pantallas principales y las funciones de comparación y demostración. La versión actual es la v1.0.0
+La v1.0.0 fue el primer avance con las pantallas principales. La **v2.0.0** une todo en un solo motor de cálculo, suma la lista con presupuesto, las unidades de Ecuador con IVA y promos, siluetas de carga con la forma de cada pantalla, contraste mínimo WCAG, el logo nuevo y la landing renovada.
+
+## Requisitos técnicos de la v2
+
+| Requisito | Dónde se cumple |
+| --- | --- |
+| React Hook Form | `ManualCompareForm` y `PriceAlertForm` con `useForm` y `zodResolver` |
+| Zod | `src/schemas`; toda respuesta de la IA pasa por `aiScanResponseSchema.safeParse()` |
+| API key de Google AI Studio | Gemini en un Worker de Cloudflare; la clave vive solo como secreto del servidor |
+| GitHub / git y Pull Requests | Una rama corta por cambio, PR revisado con `npm run check` y borrado al integrar |
+| Expo Router | Carpeta `app/` (`_layout`, `index`, `app`) |
+| Expo SDK 58 | `expo ~58.1`, `expo-router ~58.0` |
+| Vertical slicing | Cada función completa en su carpeta: `src/features/scanner`, `sesion`, `shell` |
+| useState / useEffect | Estado de pantallas y formularios; efectos para sesión, red y carga del Radar |
+| Releases | Etiquetas `v1.0.0`, `v1.0.1` y `v2.0.0` en GitHub Releases |
+
+Probado: 123 tests unitarios, build y pruebas en navegador con Playwright. Pendiente de probar en un celular real: Expo Go con IA y el APK.
 
 ## ¿Cómo ejecutar el proyecto?
 
@@ -39,7 +58,7 @@ npm ci
 npm run dev
 ```
 
-Después, abrir la dirección que aparece en la terminal.
+Después, abrir la dirección que aparece en la terminal. Para el celular con Expo Go: `npx expo start --clear` y escanear el QR.
 
 ## Repositorio
 
