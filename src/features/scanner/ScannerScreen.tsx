@@ -2,7 +2,8 @@ import type { ProductInput } from '../../schemas/rinde.schemas'
 import { DuelResult } from './DuelResult'
 import { AvisosLectura } from './AvisosLectura'
 import { asignarSlots, paraAjusteManual, revisarLectura } from './duelSlots'
-import { PhotoSlot } from './PhotoSlot'
+import { SelectorFotos, type ModoFotos } from './SelectorFotos'
+import { useState } from 'react'
 import { enfocarFoto } from './focoFoto'
 import { verdictText } from '../../lib/calculateRealCost'
 import { useDuelScan } from './useDuelScan'
@@ -25,9 +26,10 @@ interface Props {
 export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props) {
   const { fotos, estado, elegirFoto, analizar, reiniciar } = useDuelScan()
   const datos = useDatosInicio()
+  const [modo, setModo] = useState<ModoFotos>('juntos')
   const ocupado = estado.fase === 'analizando'
   const hayFoto = fotos.A !== null || fotos.B !== null
-  const motivoDesactivado = hayFoto ? null : 'Toma al menos una foto (puede tener los dos productos)'
+  const motivoDesactivado = hayFoto ? null : modo === 'juntos' ? 'Toma una foto donde se vean los dos productos y sus precios' : 'Toma al menos una foto'
 
   const anuncio =
     estado.fase === 'analizando' ? 'Leyendo etiquetas…'
@@ -51,19 +53,10 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
     <section className="space-y-4">
       <div>
         <h2 className="titular text-3xl">Duelo en pasillo</h2>
-        <p className="mt-1 text-gris">Fotografía los dos productos o sus etiquetas de precio.</p>
+        <p className="mt-1 text-gris">Una foto con los dos productos y sus precios basta: gastas una sola lectura y menos datos.</p>
       </div>
 
-      <div className="relative grid grid-cols-2 gap-3">
-        <PhotoSlot slot="A" file={fotos.A} disabled={ocupado} onChange={(f) => elegirFoto('A', f)} />
-        <PhotoSlot slot="B" file={fotos.B} disabled={ocupado} onChange={(f) => elegirFoto('B', f)} />
-        <span
-          aria-hidden="true"
-          className="precio pointer-events-none absolute top-[calc(50%-1.75rem)] left-1/2 grid size-11 -translate-x-1/2 place-items-center rounded-full bg-tinta text-base text-percha ring-4 ring-niebla"
-        >
-          VS
-        </span>
-      </div>
+      <SelectorFotos modo={modo} onModo={(m) => { if (m === 'juntos') elegirFoto('B', null); setModo(m) }} fotos={fotos} ocupado={ocupado} elegirFoto={elegirFoto} />
 
       <button
         type="button"

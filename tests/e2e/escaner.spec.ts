@@ -23,6 +23,7 @@ test('una foto solo en B sigue siendo B al corregir a mano', async ({ page }) =>
   await simularGemini(page, [producto('Arroz Prueba 2 kg', 2.3, 2000, 'g')])
   const imagen = await fotoFicticia(page)
   await page.goto('/app/')
+  await page.getByRole('button', { name: /Usar dos fotos/ }).click()
   await page.getByLabel('Tomar foto del producto B').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: imagen })
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
 
@@ -36,6 +37,7 @@ test('respuesta parcial: dice qué revisar, ofrece repetir la foto y conserva lo
   await simularGemini(page, [producto('Aceite Prueba 1 L', 3.2, 1000, 'ml'), producto('Aceite Prueba 900 ml', null, 900, 'ml')])
   const imagen = await fotoFicticia(page)
   await page.goto('/app/')
+  await page.getByRole('button', { name: /Usar dos fotos/ }).click()
   await page.getByLabel('Tomar foto del producto A').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: imagen })
   await page.getByLabel('Tomar foto del producto B').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: imagen })
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
@@ -53,10 +55,30 @@ test('respuesta parcial: dice qué revisar, ofrece repetir la foto y conserva lo
 
 test('volver de la cámara sin foto no cambia nada', async ({ page }) => {
   await page.goto('/app/')
+  await page.getByRole('button', { name: /Usar dos fotos/ }).click()
   const comparar = page.getByRole('button', { name: 'Comparar', exact: true })
   await expect(comparar).toBeDisabled()
   await page.getByLabel('Tomar foto del producto A').setInputFiles([])
   await expect(comparar).toBeDisabled()
-  await expect(page.getByText('Toma al menos una foto (puede tener los dos productos)')).toBeVisible()
+  await expect(page.getByText('Toma al menos una foto', { exact: true })).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('una foto con ambos productos compara A y B, y la misma foto no vuelve a gastar lectura', async ({ page }) => {
+  let llamadas = 0
+  await page.route('**/api/gemini/scan', (route) => {
+    llamadas++
+    return route.fulfill({ json: { text: JSON.stringify({ products: [producto('Leche Prueba 1 L', 1.1, 1000, 'ml'), producto('Leche Prueba 2 L', 2.0, 2000, 'ml')] }) } })
+  })
+  const imagen = await fotoFicticia(page)
+  await page.goto('/app/')
+  await page.getByLabel('Tomar foto de los dos productos juntos').setInputFiles({ name: 'ab.png', mimeType: 'image/png', buffer: imagen })
+  await page.getByRole('button', { name: 'Comparar', exact: true }).click()
+  const duelo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Duelo en pasillo' }) })
+  await expect(duelo.getByText(/te ahorras/).first()).toBeVisible()
+  await page.getByRole('button', { name: 'Nuevo duelo' }).click()
+  await page.getByLabel('Tomar foto de los dos productos juntos').setInputFiles({ name: 'ab.png', mimeType: 'image/png', buffer: imagen })
+  await page.getByRole('button', { name: 'Comparar', exact: true }).click()
+  await expect(duelo.getByText(/te ahorras/).first()).toBeVisible()
+  expect(llamadas).toBe(1)
 })
