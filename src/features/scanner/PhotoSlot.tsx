@@ -9,10 +9,13 @@ interface Props {
   file: File | null
   disabled?: boolean
   onChange: (file: File | null) => void
+  /** Modo «una foto con ambos productos»: otra etiqueta, nombre accesible y forma apaisada. */
+  juntos?: boolean
 }
 
 /** Captura con la cámara de Expo en móvil y con el selector de imágenes en web. */
-export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
+export function PhotoSlot({ slot, file, disabled, onChange, juntos = false }: Props) {
+  const nombre = juntos ? 'de los dos productos juntos' : `del producto ${slot}`
   const id = idFoto(slot)
   const tomarFoto = useEntornoExpo()?.tomarFoto
   const [aviso, setAviso] = useState('')
@@ -42,11 +45,11 @@ export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
       <label
         htmlFor={tomarFoto ? undefined : id}
         onClick={tomarFoto && !disabled && !abriendo ? () => void capturar() : undefined}
-        className={`relative flex aspect-[3/4] cursor-pointer lg:aspect-[4/3] lg:hover:shadow-[inset_0_0_0_2px_var(--color-tinta)] flex-col items-center justify-center gap-2 overflow-hidden rounded-[20px] bg-white text-center transition-shadow duration-150 focus-within:ring-3 focus-within:ring-tinta ${file ? 'shadow-[0_8px_24px_rgb(19_35_63/.14)]' : 'shadow-[inset_0_0_0_2px_var(--color-borde)]'} ${disabled ? 'pointer-events-none opacity-60' : ''}`}
+        className={`relative flex ${juntos ? 'aspect-[4/3] lg:aspect-[16/9]' : 'aspect-[3/4] lg:aspect-[4/3]'} cursor-pointer lg:hover:shadow-[inset_0_0_0_2px_var(--color-tinta)] flex-col items-center justify-center gap-2 overflow-hidden rounded-[20px] bg-white text-center transition-shadow duration-150 focus-within:ring-3 focus-within:ring-tinta ${file ? 'shadow-[0_8px_24px_rgb(19_35_63/.14)]' : 'shadow-[inset_0_0_0_2px_var(--color-borde)]'} ${disabled ? 'pointer-events-none opacity-60' : ''}`}
       >
-        <span className="precio absolute top-2.5 left-2.5 z-[1] rounded-md bg-percha px-2 py-1 text-sm">PRODUCTO {slot}</span>
+        <span className="precio absolute top-2.5 left-2.5 z-[1] rounded-md bg-percha px-2 py-1 text-sm">{juntos ? 'A + B EN UNA FOTO' : `PRODUCTO ${slot}`}</span>
         {preview ? (
-          <img src={preview} alt={`Foto del producto ${slot}`} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={preview} alt={`Foto ${nombre}`} className="absolute inset-0 h-full w-full object-cover" />
         ) : (
           <>
             <span aria-hidden="true" className="grid size-14 place-items-center rounded-full bg-niebla text-tinta">
@@ -56,12 +59,12 @@ export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
           </>
         )}
         {tomarFoto ? <button type="button" id={id} className="sr-only" disabled={disabled || abriendo}
-          aria-label={`Tomar foto del producto ${slot}`} onClick={(event) => { event.stopPropagation(); void capturar() }} /> : <input
+          aria-label={`Tomar foto ${nombre}`} onClick={(event) => { event.stopPropagation(); void capturar() }} /> : <input
           id={id}
           type="file"
           accept="image/*"
           capture="environment"
-          aria-label={file ? `Cambiar foto del producto ${slot}` : `Tomar foto del producto ${slot}`}
+          aria-label={file ? `Cambiar foto ${nombre}` : `Tomar foto ${nombre}`}
           className="sr-only"
           disabled={disabled}
           onChange={(e) => onChange(e.target.files?.[0] ?? null)}
@@ -70,7 +73,7 @@ export function PhotoSlot({ slot, file, disabled, onChange }: Props) {
       {aviso && <p role="alert" className="text-sm text-oferta">{aviso}</p>}
       {file && !disabled && (
         <button type="button" onClick={() => { onChange(null); enfocarFoto(slot) }} className="min-h-11 text-sm font-medium text-gris underline underline-offset-4">
-          Quitar foto {slot}
+          {juntos ? 'Quitar foto' : `Quitar foto ${slot}`}
         </button>
       )}
     </div>

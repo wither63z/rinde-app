@@ -14,6 +14,7 @@ async function cargarFotos(page: Page) {
   await page.setContent('<h1>Etiqueta ficticia</h1>')
   const buffer = await page.locator('h1').screenshot()
   await page.goto('/app/')
+  await page.getByRole('button', { name: /Usar dos fotos/ }).click()
   for (const slot of ['A', 'B']) {
     await page.getByLabel(`Tomar foto del producto ${slot}`).setInputFiles({ name: `${slot}.png`, mimeType: 'image/png', buffer })
   }
