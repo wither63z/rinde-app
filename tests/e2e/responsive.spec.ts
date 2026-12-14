@@ -48,6 +48,7 @@ for (const size of sizes) {
     await expectUsableAtBottom(page, page.getByRole('button', { name: 'Enviar reporte' }), nav)
 
     await nav.getByRole('button', { name: 'Cuenta', exact: true }).click()
-    await expectUsableAtBottom(page, page.getByRole('region', { name: 'Estado del servicio' }), nav)
+    await expect(page.getByRole('region', { name: 'Estado del servicio' })).toBeVisible()
+    await expectUsableAtBottom(page, page.getByRole('button', { name: 'Limpiar caché local' }), nav)
   })
 }

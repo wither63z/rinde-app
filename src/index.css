@@ -63,3 +63,33 @@ body {
 @utility boton-rinde {
   @apply min-h-11 w-full rounded-xl bg-tinta px-4 py-2 font-semibold text-white disabled:opacity-50;
 }
+
+/*
+ * Tema oscuro (Cuenta > Apariencia). Contraste medido sobre superficie #18222f:
+ * texto 13,6:1, gris 7,7:1, rinde 7,3:1, oferta 6,6:1, aviso 8,2:1, borde de campo 4,7:1.
+ * «white» pasa a ser la superficie; los botones percha conservan texto #13233f (11:1).
+ */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-white: #18222f;
+  --color-niebla: #0f1722;
+  --color-tinta: #e8edf4;
+  --color-gris: #aab5c3;
+  --color-borde: #2c3a4b;
+  --color-borde-control: #7d8da0;
+  --color-rinde: #4cc47e;
+  --color-oferta: #ff8080;
+  --color-aviso: #e8b04a;
+  --color-rinde-win: #4cc47e;
+  --color-rinde-warn: #ff8080;
+  --color-rinde-ink: #e8edf4;
+}
+[data-theme='dark'] .bg-percha,
+[data-theme='dark'] .bg-percha\/50 {
+  --color-tinta: #13233f;
+}
+
+/* Lectura cómoda: todo el texto escala desde la raíz (rem). */
+[data-texto='grande'] {
+  font-size: 112.5%;
+}

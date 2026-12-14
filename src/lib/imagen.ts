@@ -2,6 +2,8 @@ import type { ScanImage } from '../services/geminiRinde'
 
 /** Lado máximo enviado a Gemini: legible para letras pequeñas y liviano (~100–250 KB). */
 export const MAX_LADO = 1024
+/** Con «ahorro de datos móviles» (Cuenta): fotos más livianas, aún legibles para precio y cantidad. */
+export const LADO_AHORRO = 768
 export const CALIDAD_JPEG = 0.82
 
 /**

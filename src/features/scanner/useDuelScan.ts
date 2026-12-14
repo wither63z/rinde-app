@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useEntornoExpo } from '../../expo/entorno'
-import { comprimirFoto } from '../../lib/imagen'
+import { comprimirFoto, LADO_AHORRO } from '../../lib/imagen'
+import { leerPreferencias } from '../../services/preferenciasLocal'
 import { isGeminiConfigured, scanProducts, type ScanOutcome } from '../../services/geminiRinde'
 import { productInputSchema, type ProductInput } from '../../schemas/rinde.schemas'
 
@@ -65,7 +66,7 @@ export function useDuelScan() {
     setEstado({ fase: 'analizando' })
 
     try {
-      const imagenes = await Promise.all(archivos.map((f) => comprimirFoto(f)))
+      const imagenes = await Promise.all(archivos.map((f) => comprimirFoto(f, leerPreferencias().ahorroDatos ? LADO_AHORRO : undefined)))
       const outcome = await scanProducts(imagenes, ctrl.signal)
       if (ctrl.signal.aborted) return
       setEstado(aEstado(outcome))
