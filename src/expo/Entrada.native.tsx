@@ -3,13 +3,14 @@ import { AuthView } from '@clerk/expo/native-components'
 import { tokenCache } from '@clerk/expo/token-cache'
 import Constants, { ExecutionEnvironment } from 'expo-constants'
 import { useNetworkState } from 'expo-network'
-import * as SplashScreen from 'expo-splash-screen'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import { useMontajeEstable } from './useMontajeEstable'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { configuracionPublica } from '../services/configPublica'
 import ContenidoNativo from './ContenidoNativo'
 import { IngresoCodigo } from './IngresoCodigo'
+import { PortadaRinde, ocultarPortada } from './PortadaRinde'
 import { solicitarNativo, tomarFotoExpo, vibrarNativo } from './serviciosNativos'
 
 const clave = configuracionPublica.clerk
@@ -17,18 +18,6 @@ const anonimo = async () => null
 const sinAccion = async () => {}
 /** En Expo Go no existe <AuthView /> (necesita compilación nativa): se usa el ingreso con código. */
 const enExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient
-
-// La portada (logo de Rinde) se queda hasta que la vista web avisa que ya pintó la app.
-void SplashScreen.preventAutoHideAsync().catch(() => {})
-const ocultarPortada = async () => { await SplashScreen.hideAsync().catch(() => {}) }
-
-/** Respaldo: si la vista web no avisa en 8 s, se quita la portada igual. */
-function usePortadaConRespaldo() {
-  useEffect(() => {
-    const t = setTimeout(() => void ocultarPortada(), 8000)
-    return () => clearTimeout(t)
-  }, [])
-}
 
 /**
  * La vista web (DomWebView) NUNCA se desmonta: el cargador y el ingreso de Clerk van encima.
@@ -51,11 +40,14 @@ function SesionNativa() {
   )
   const cargando = conectado && !isLoaded
   const pideIngreso = conectado && isLoaded && !user && ingreso
+  // Montar la vista web cuando red y sesión ya se conocen: si cambian sus props antes de que iOS
+  // registre la vista, Expo falla con «Unable to find the 'DomWebView' view». La portada cubre la espera.
+  const montar = useMontajeEstable(red.isConnected !== undefined && (!conectado || isLoaded))
 
   return (
     <View style={styles.lleno}>
-      <ContenidoNativo usaClerk online={conectado} usuario={usuario} obtenerToken={obtenerToken}
-        ingresar={ingresar} salir={salir} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />
+      {montar && <ContenidoNativo usaClerk online={conectado} usuario={usuario} obtenerToken={obtenerToken}
+        ingresar={ingresar} salir={salir} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />}
       {cargando && (
         <View style={[StyleSheet.absoluteFill, styles.capa]}>
           <ActivityIndicator accessibilityLabel="Cargando sesión" color="#13233f" />
@@ -74,14 +66,19 @@ function SesionNativa() {
 
 function Contenido() {
   const red = useNetworkState()
-  if (!clave) return <ContenidoNativo usaClerk={false} online={red.isConnected} usuario={null} obtenerToken={anonimo}
+  const montar = useMontajeEstable(red.isConnected !== undefined)
+  if (!clave) return !montar ? null : <ContenidoNativo usaClerk={false} online={red.isConnected} usuario={null} obtenerToken={anonimo}
     ingresar={sinAccion} salir={sinAccion} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />
   return <ClerkProvider publishableKey={clave} tokenCache={tokenCache}><SesionNativa /></ClerkProvider>
 }
 
 export default function Entrada() {
-  usePortadaConRespaldo()
-  return <SafeAreaView style={styles.fondo}><Contenido /></SafeAreaView>
+  return (
+    <View style={styles.lleno}>
+      <SafeAreaView style={styles.fondo}><Contenido /></SafeAreaView>
+      <PortadaRinde />
+    </View>
+  )
 }
 
 const styles = StyleSheet.create({
