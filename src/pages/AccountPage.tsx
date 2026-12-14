@@ -1,63 +1,76 @@
-import { SignIn, SignOutButton, UserButton } from '@clerk/react'
-import LogOut from 'lucide-react/icons/log-out'
+import { SignIn } from '@clerk/react'
+import { useState } from 'react'
 import { EstadoServicio } from '../components/EstadoServicio'
 import { Presentacion } from '../components/PresentacionCuenta'
+import { PerfilCuenta } from '../components/cuenta/PerfilCuenta'
+import { TarjetaApariencia } from '../components/cuenta/TarjetaApariencia'
+import { TarjetaCompras } from '../components/cuenta/TarjetaCompras'
+import { TarjetaDatos } from '../components/cuenta/TarjetaDatos'
 import { aparienciaRinde } from '../features/sesion/apariencia'
 import { useSesion } from '../features/sesion/contexto'
 import { SkeletonIngreso, SkeletonPerfil } from '../features/shell/SkeletonSesion'
-import { useAccount } from './useAccount'
+import { historialCsv, historialJson } from '../lib/exportarHistorial'
+import { descargarTexto } from '../services/descargas'
+import { limpiarCacheLocal } from '../services/preferenciasLocal'
+import { obtenerRepositorio } from '../services/repositorio'
 import { supabase } from '../services/supabaseClient'
+import { useAccount } from './useAccount'
+import { usePreferencias } from './usePreferencias'
 
-/** Cuenta: inicio de sesión con Clerk (marca de Rinde), perfil y estado del servicio. */
-export function AccountPage({ conectado, online, iaLista }: { conectado: boolean; online: boolean; iaLista: boolean }) {
+/** Arriba: perfil o ingreso (Clerk). Muestra lo que corresponde según el estado de la sesión. */
+function BloqueSesion({ inspector }: { inspector: boolean }) {
   const { clerk, cargando, usuario, ingresoNativo, salirNativo } = useSesion()
-  const { isInspector } = useAccount(supabase)
-  const estado = <EstadoServicio online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} />
-
-  let principal
   if (!clerk) {
-    principal = (
+    return (
       <section className="panel-rinde space-y-2">
         <h2 className="titular text-2xl">Modo demo</h2>
         <p className="text-gris">Compara y guarda productos en este dispositivo sin cuenta. El inicio de sesión se activa al configurar Clerk.</p>
       </section>
     )
-  } else if (cargando) {
-    principal = usuario ? <SkeletonPerfil /> : <SkeletonIngreso etiqueta="Cargando tu cuenta…" />
-  } else if (!usuario) {
-    principal = (
-      <div className="space-y-4">
-        <Presentacion />
-        {ingresoNativo ? <button type="button" className="boton-rinde" onClick={() => void ingresoNativo()}>Iniciar sesión</button> :
-          <SignIn routing="hash" withSignUp appearance={aparienciaRinde} />}
-      </div>
-    )
-  } else {
-    principal = (
-      <section className="panel-rinde space-y-4" aria-labelledby="perfil">
-        <div className="flex items-center gap-3">
-          {!salirNativo && <UserButton appearance={{ elements: { avatarBox: 'size-12' } }} />}
-          <div className="min-w-0">
-            <h2 id="perfil" className="titular truncate text-xl">{usuario.nombre ?? 'Tu cuenta'}</h2>
-            <p className="truncate text-sm text-gris">{usuario.email}</p>
-          </div>
-          <span className={`ml-auto shrink-0 rounded-md px-2 py-1 text-xs font-bold ${isInspector ? 'bg-percha text-tinta' : 'bg-niebla text-gris'}`}>
-            {isInspector ? 'Inspector' : 'Usuario'}
-          </span>
-        </div>
-        {salirNativo ? <button type="button" className="control-rinde" onClick={() => void salirNativo()}>Cerrar sesión</button> : <SignOutButton>
-          <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-borde px-4 font-semibold hover:bg-niebla">
-            <LogOut aria-hidden="true" size={18} /> Cerrar sesión
-          </button>
-        </SignOutButton>}
-      </section>
-    )
+  }
+  if (cargando) return usuario ? <SkeletonPerfil /> : <SkeletonIngreso etiqueta="Cargando tu cuenta…" />
+  if (usuario) return <PerfilCuenta usuario={usuario} inspector={inspector} salirNativo={salirNativo} />
+  return (
+    <div className="space-y-4">
+      <Presentacion />
+      {ingresoNativo ? <button type="button" className="boton-rinde" onClick={() => void ingresoNativo()}>Iniciar sesión</button> :
+        <SignIn routing="hash" withSignUp appearance={aparienciaRinde} />}
+    </div>
+  )
+}
+
+/** Cuenta: perfil y estado arriba, preferencias en el medio y datos abajo (todo local salvo la sesión). */
+export function AccountPage({ conectado, online, iaLista }: { conectado: boolean; online: boolean; iaLista: boolean }) {
+  const { clerk } = useSesion()
+  const { isInspector } = useAccount(supabase)
+  const { prefs, cambiar } = usePreferencias()
+  const [mensaje, setMensaje] = useState<string | null>(null)
+
+  async function exportar(formato: 'json' | 'csv') {
+    try {
+      const scans = await obtenerRepositorio().listarEscaneos()
+      const fecha = new Date()
+      const nombre = `rinde-historial-${fecha.toISOString().slice(0, 10)}.${formato}`
+      if (formato === 'csv') descargarTexto(nombre, historialCsv(scans), 'text/csv')
+      else descargarTexto(nombre, historialJson(scans, fecha), 'application/json')
+      setMensaje(`Historial exportado: ${scans.length} comparaciones.`)
+    } catch (e) {
+      setMensaje(e instanceof Error ? `No se pudo exportar: ${e.message}` : 'No se pudo exportar el historial.')
+    }
+  }
+
+  function limpiar() {
+    const n = limpiarCacheLocal()
+    setMensaje(n ? `Caché local limpia (${n} ${n === 1 ? 'dato' : 'datos'}).` : 'No había datos locales que limpiar.')
   }
 
   return (
-    <div className="mx-auto grid max-w-md gap-5 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <div className="min-w-0">{principal}</div>
-      {estado}
+    <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+      <div className="min-w-0"><BloqueSesion inspector={isInspector} /></div>
+      <EstadoServicio online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} />
+      <TarjetaCompras prefs={prefs} onCambio={cambiar} />
+      <TarjetaApariencia prefs={prefs} onCambio={cambiar} />
+      <div className="lg:col-span-2"><TarjetaDatos prefs={prefs} onCambio={cambiar} onExportar={(f) => void exportar(f)} onLimpiar={limpiar} mensaje={mensaje} /></div>
     </div>
   )
 }
