@@ -13,13 +13,13 @@ export interface AjustesProducto {
 export const AJUSTES_INICIALES: AjustesProducto = { unidad: 'g', iva: IVA_INCLUIDO, promo: SIN_PROMO }
 
 /** Ajustes por defecto para un producto que llega en unidad base (lectura o duelo guardado). */
-export function ajustesDesde(unit: Unit | undefined): AjustesProducto {
-  return { ...AJUSTES_INICIALES, unidad: unit && esUnidadLocal(unit) ? unit : 'g' }
+export function ajustesDesde(unit: Unit | undefined, iva: ConfigIva = IVA_INCLUIDO): AjustesProducto {
+  return { ...AJUSTES_INICIALES, iva, unidad: unit && esUnidadLocal(unit) ? unit : 'g' }
 }
 
 /** ¿El usuario cambió algo respecto de los valores por defecto? */
-export function hayAjustes(a: AjustesProducto, unidadOriginal: Unit): boolean {
-  return a.unidad !== unidadOriginal || a.promo.tipo !== 'ninguna' || a.iva.tasa !== IVA_INCLUIDO.tasa || a.iva.incluido !== IVA_INCLUIDO.incluido
+export function hayAjustes(a: AjustesProducto, unidadOriginal: Unit, base: ConfigIva = IVA_INCLUIDO): boolean {
+  return a.unidad !== unidadOriginal || a.promo.tipo !== 'ninguna' || a.iva.tasa !== base.tasa || a.iva.incluido !== base.incluido
 }
 
 /** Cambia el tipo de promoción conservando N y $X si ya estaban escritos. */

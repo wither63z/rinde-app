@@ -4,6 +4,7 @@ import Save from 'lucide-react/icons/save'
 import { useState } from 'react'
 import { CATEGORY_LABEL } from '../../components/categoryLabels'
 import { compararConHistorial } from '../../lib/evaluarDuelo'
+import { ivaPreferido } from '../../services/preferenciasLocal'
 import { aProductoDuelo, ajustesDesde, evaluarConAjustes, hayAjustes, type AjustesProducto } from '../../lib/ajustesProducto'
 import { CATEGORIES, categorySchema, type AiProductExtraction, type Category } from '../../schemas/rinde.schemas'
 import { agregarItem, itemDesdeDuelo } from '../../lib/listaCompra'
@@ -30,14 +31,14 @@ export function AccionesResultado({ a, b, datos }: Props) {
   const [estado, setEstado] = useState<'listo' | 'guardando' | 'guardado'>('listo')
   const [error, setError] = useState<string | null>(null)
   const [enLista, setEnLista] = useState(false)
-  const [ajustes, setAjustes] = useState(() => ({ A: ajustesDesde(a?.unit), B: ajustesDesde(b?.unit) }))
+  const [ajustes, setAjustes] = useState(() => ({ A: ajustesDesde(a?.unit, ivaPreferido()), B: ajustesDesde(b?.unit, ivaPreferido()) }))
   // Se compara contra lo cargado antes de guardar este duelo (no contra sí mismo).
   const [base] = useState(() => ({ scans: datos.scans, alertas: datos.alertas }))
 
   const ev = a && b
     ? evaluarConAjustes({ A: a, B: b }, ajustes, base, { A: a.is_fake_offer_suspect, B: b.is_fake_offer_suspect })
     : null
-  const ajustado = Boolean((a && hayAjustes(ajustes.A, a.unit)) || (b && hayAjustes(ajustes.B, b.unit)))
+  const ajustado = Boolean((a && hayAjustes(ajustes.A, a.unit, ivaPreferido())) || (b && hayAjustes(ajustes.B, b.unit, ivaPreferido())))
   const solo = a && !b ? { lado: 'A' as const, p: a } : !a && b ? { lado: 'B' as const, p: b } : null
   const frente = solo
     ? compararConHistorial(aProductoDuelo(solo.p, ajustes[solo.lado]), ajustes[solo.lado].promo, ajustes[solo.lado].iva, base)

@@ -3,6 +3,7 @@ import Eraser from 'lucide-react/icons/eraser'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { ivaPreferido } from '../services/preferenciasLocal'
 import { ajustesDesde, evaluarConAjustes, type AjustesProducto } from '../lib/ajustesProducto'
 import { UNIDAD_SINGULAR } from '../lib/etiquetas'
 import { costoUnitario, dinero } from '../lib/formato'
@@ -23,7 +24,7 @@ interface Props {
 // Entrada: productos manuales o extraídos. Proceso: validar y evaluar con unidad local, IVA y promo. Salida: veredicto y guardado opcional.
 export function ManualCompareForm({ initialProducts, onSave }: Props) {
   const [category, setCategory] = useState<Category>('otro')
-  const [ajustes, setAjustes] = useState<Par>({ A: ajustesDesde(initialProducts?.[0]?.unit), B: ajustesDesde(initialProducts?.[1]?.unit) })
+  const [ajustes, setAjustes] = useState<Par>({ A: ajustesDesde(initialProducts?.[0]?.unit, ivaPreferido()), B: ajustesDesde(initialProducts?.[1]?.unit, ivaPreferido()) })
   const { register, control, handleSubmit, formState, setError, clearErrors, getValues, reset, setValue } = useForm<ManualCompareInput>({
     resolver: zodResolver(manualCompareSchema),
     defaultValues: {
@@ -54,7 +55,7 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
 
   const limpiar = () => {
     reset({ productA: { unit: 'g' }, productB: { unit: 'g' } })
-    setAjustes({ A: ajustesDesde('g'), B: ajustesDesde('g') })
+    setAjustes({ A: ajustesDesde('g', ivaPreferido()), B: ajustesDesde('g', ivaPreferido()) })
   }
 
   const save = handleSubmit(async () => {

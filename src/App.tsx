@@ -6,6 +6,7 @@ import { BarraInferior, type Destino } from './features/shell/BarraInferior'
 import { CasosOffline } from './features/shell/CasosOffline'
 import { moduloActivo } from './features/shell/featureRegistry'
 import { EstadoApp } from './features/shell/EstadoApp'
+import { useAplicarPreferencias } from './features/shell/useAplicarPreferencias'
 import { isGeminiConfigured } from './services/geminiRinde'
 import { ScannerScreen } from './features/scanner/ScannerScreen'
 
@@ -42,6 +43,7 @@ function useOnline() {
 export default function App() {
   const [tab, setTab] = useState<Tab>('escaner')
   const [draft, setDraft] = useState<readonly Partial<ProductInput>[]>([])
+  useAplicarPreferencias()
   const onlineWeb = useOnline()
   const entorno = useEntornoExpo()
   const online = entorno?.online ?? onlineWeb
