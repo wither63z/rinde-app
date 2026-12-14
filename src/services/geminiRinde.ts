@@ -1,6 +1,8 @@
 import { configuracionPublica } from './configPublica'
 import { tokenSesion } from './tokenSesion'
 import { fetchRinde } from './transporte'
+import { guardarLectura, lecturaEnCache } from './cacheLecturas'
+import { cabenEnPeticion, huellaFotos } from '../lib/hashImagen'
 import { aiScanResponseSchema, type AiScanResponse } from '../schemas/rinde.schemas'
 import { calculateRealCost, type ComparisonError, type ComparisonResult } from '../lib/calculateRealCost'
 
@@ -35,6 +37,11 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
     return { status: 'error', message: 'Envía 1 o 2 imágenes' }
   }
   if (!isGeminiConfigured()) return { status: 'error', message: 'Gemini no está configurado en esta versión. Usa el ajuste manual.' }
+  if (!cabenEnPeticion(images)) return { status: 'error', message: 'Las fotos son demasiado grandes. Toma la foto un poco más cerca o usa el ajuste manual.' }
+  // Misma foto en las últimas 24 h: se reutiliza la lectura sin red ni cupo.
+  const huella = huellaFotos(images)
+  const previa = lecturaEnCache(huella)
+  if (previa) return resultadoDe(previa)
   try {
     const response = await fetchRinde(ENDPOINT_PRODUCCION || '/api/gemini/scan', {
       method: 'POST',
@@ -54,7 +61,9 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
     if (!data || typeof data !== 'object' || !('text' in data) || typeof data.text !== 'string') {
       return { status: 'error', message: 'El servidor no devolvió una lectura válida.' }
     }
-    return parseAiOutput(data.text)
+    const outcome = parseAiOutput(data.text)
+    if (outcome.status === 'ok') guardarLectura(huella, outcome.extraction)
+    return outcome
   } catch {
     return {
       status: 'error',
@@ -82,12 +91,13 @@ export function parseAiOutput(raw: string): ScanOutcome {
     }
   }
 
-  const [a, b] = parsed.data.products
-  return {
-    status: 'ok',
-    extraction: parsed.data,
-    comparison: a && b ? calculateRealCost(a, b) : null,
-  }
+  return resultadoDe(parsed.data)
+}
+
+/** Lectura validada → resultado con la comparación hecha en TypeScript (nunca por la IA). */
+function resultadoDe(extraction: AiScanResponse): ScanOutcome {
+  const [a, b] = extraction.products
+  return { status: 'ok', extraction, comparison: a && b ? calculateRealCost(a, b) : null }
 }
 
 /** Convierte un File (input de cámara/galería) a ScanImage. */

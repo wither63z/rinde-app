@@ -15,6 +15,7 @@ async function preparar(page: Page) {
   await page.setContent('<h1>Etiqueta ficticia</h1>')
   const buffer = await page.locator('h1').screenshot()
   await page.goto('/app/')
+  await page.getByRole('button', { name: /Usar dos fotos/ }).click()
   for (const slot of ['A', 'B']) {
     await page.getByLabel(`Tomar foto del producto ${slot}`).setInputFiles({ name: `${slot}.png`, mimeType: 'image/png', buffer })
   }
@@ -31,6 +32,8 @@ test('orden de teclado A → B → Comparar, veredicto anunciado y foco al reini
     await page.keyboard.press('Tab')
   }
   expect(orden).toEqual(['Cambiar foto del producto A', 'Quitar foto A', 'Cambiar foto del producto B', 'Quitar foto B'])
+  expect(await enfocado(page)).toBe('Volver a una foto con ambos productos')
+  await page.keyboard.press('Tab')
   expect(await enfocado(page)).toBe('Comparar')
 
   await page.keyboard.press('Enter')

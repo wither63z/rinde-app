@@ -70,14 +70,14 @@ function Cuenta() {
   )
 }
 
-/** Escáner: dos fotos con el VS, botón Comparar y los bloques de inicio. */
+/** Escáner: guía, una foto apaisada con ambos productos, cambio de modo, Comparar y bloques de inicio. */
 function Escaner() {
   return (
     <>
       <div className="space-y-2"><Titulo ancho="w-3/5 sm:w-72" /><Barra ancho="w-4/5" /></div>
-      <div className="grid grid-cols-2 gap-3">
-        {[0, 1].map((i) => <span key={i} className="block aspect-[3/4] rounded-[20px] bg-white shadow-[inset_0_0_0_2px_var(--color-borde)] lg:aspect-[4/3]" />)}
-      </div>
+      <div className="grid grid-cols-3 gap-2">{[0, 1, 2].map((i) => <span key={i} className="block h-16 rounded-xl bg-white shadow-[inset_0_0_0_1px_var(--color-borde)]" />)}</div>
+      <span className="block aspect-[4/3] rounded-[20px] bg-white shadow-[inset_0_0_0_2px_var(--color-borde)] lg:aspect-[16/9]" />
+      <span className="block h-11 rounded-xl border border-borde bg-white" />
       <span className="block h-13 rounded-xl bg-borde/70" />
       <div className="grid gap-3 sm:grid-cols-2">
         {[0, 1].map((i) => <Panel key={i} className="space-y-2"><Barra ancho="w-1/2" alto="h-5" /><Barra ancho="w-1/3" alto="h-8" /></Panel>)}

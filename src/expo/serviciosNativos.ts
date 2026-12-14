@@ -8,7 +8,12 @@ export async function solicitarNativo(request: PeticionNativa): Promise<Respuest
   const url = new URL(request.url)
   const supabase = configuracionPublica.supabaseUrl
   const esSupabase = supabase && url.origin === new URL(supabase).origin && url.pathname.startsWith('/rest/v1/')
-  const esGemini = url.href === configuracionPublica.geminiEndpoint && request.metodo === 'POST'
+  // Lectura de fotos y Rindi (POST) y boletín del Radar (GET), todos en el mismo Worker.
+  const gemini = configuracionPublica.geminiEndpoint ? new URL(configuracionPublica.geminiEndpoint) : null
+  const ruta = gemini && url.origin === gemini.origin ? url.pathname : ''
+  const esGemini = (url.href === configuracionPublica.geminiEndpoint && request.metodo === 'POST') ||
+    (ruta === gemini?.pathname.replace(/\/scan\/?$/, '/guia') && request.metodo === 'POST') ||
+    (ruta === gemini?.pathname.replace(/\/scan\/?$/, '/boletin') && request.metodo === 'GET')
   if (url.protocol !== 'https:' || url.username || url.password || (!esSupabase && !esGemini)) {
     throw new Error('Destino de red ajeno a Rinde')
   }
@@ -25,10 +30,11 @@ export async function solicitarNativo(request: PeticionNativa): Promise<Respuest
   }
 }
 
+/** La foto llega a la vista web, que la reduce a ≤ 1024 px (lib/imagen.ts) antes de enviarla a la IA. */
 export async function tomarFotoExpo() {
   const permiso = await ImagePicker.requestCameraPermissionsAsync()
   if (!permiso.granted) throw new Error('Permiso de cámara no concedido')
-  const foto = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7, base64: true })
+  const foto = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.6, base64: true })
   const imagen = foto.assets?.[0]
   return imagen?.base64 ? { base64: imagen.base64, mimeType: imagen.mimeType ?? 'image/jpeg' } : null
 }
