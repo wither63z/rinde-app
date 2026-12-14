@@ -1,4 +1,4 @@
-/** Rindi animado: flota suave, parpadea y, cuando responde, cierra los ojos con cara contenta. Solo props. */
+/** Rindi animado: flota suave, parpadea y, cuando responde, cierra los ojos en dos arcos (contento, sin boca). Solo props. */
 export function AvatarRindi({ feliz = false, tamano = 56 }: { feliz?: boolean; tamano?: number }) {
   const trazo = { stroke: 'currentColor', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const
   return (
@@ -10,8 +10,7 @@ export function AvatarRindi({ feliz = false, tamano = 56 }: { feliz?: boolean; t
         <path d="M5 22v5M43 22v5" {...trazo} />
         {feliz ? (
           <g className="rindi-contento">
-            <path d="M16.5 24.5q2.5-3.5 5 0M26.5 24.5q2.5-3.5 5 0" {...trazo} />
-            <path d="M20 29q4 3 8 0" {...trazo} strokeWidth={2.5} />
+            <path d="M15.5 26q3-4.5 6 0M26.5 26q3-4.5 6 0" {...trazo} strokeWidth={3.4} />
           </g>
         ) : (
           <g className="rindi-parpadeo">
