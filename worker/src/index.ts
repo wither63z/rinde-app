@@ -2,6 +2,7 @@ import { GoogleGenAI } from '@google/genai'
 import { PROMPT, buildResponseJsonSchema } from '../../server/scanContract.ts'
 import { BOLETIN_TTL_S, handleBoletin, type BoletinDeps } from './boletinHandler.ts'
 import { PROMPT_BOLETIN } from './boletinNoticias.ts'
+import { ESQUEMA_GUIA, SISTEMA_GUIA, handleGuia } from './guiaHandler.ts'
 import { handleScan, type ScanDeps } from './scanHandler.ts'
 
 /**
@@ -86,6 +87,17 @@ function boletinDeps(env: Env): BoletinDeps {
   }
 }
 
+/** Rindi: instrucción de sistema cerrada, JSON estricto y como máximo 220 tokens de salida. */
+async function responderGuia(env: Env, mensaje: string, signal: AbortSignal): Promise<string> {
+  const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY })
+  const r = await ai.models.generateContent({
+    model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+    contents: [{ role: 'user', parts: [{ text: mensaje }] }],
+    config: { systemInstruction: SISTEMA_GUIA, responseMimeType: 'application/json', responseJsonSchema: ESQUEMA_GUIA, temperature: 0.2, maxOutputTokens: 220, abortSignal: signal },
+  })
+  return r.text ?? ''
+}
+
 /** GET cacheado con la Cache API: Gemini se llama como mucho una vez cada 12 h por centro de datos. */
 async function boletinCacheado(request: Request, env: Env, allowedOrigins: string[]): Promise<Response> {
   if (request.method !== 'GET') return handleBoletin(request, boletinDeps(env), { allowedOrigins })
@@ -107,7 +119,7 @@ async function boletinCacheado(request: Request, env: Env, allowedOrigins: strin
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url)
-    if (pathname !== '/api/gemini/scan' && pathname !== '/api/gemini/boletin') return new Response('No encontrado', { status: 404 })
+    if (!['/api/gemini/scan', '/api/gemini/boletin', '/api/gemini/guia'].includes(pathname)) return new Response('No encontrado', { status: 404 })
     if (!env.GEMINI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
       return new Response(JSON.stringify({ error: 'Servicio no configurado.' }), {
         status: 503,
@@ -116,6 +128,7 @@ export default {
     }
     const allowedOrigins = env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
     if (pathname === '/api/gemini/boletin') return boletinCacheado(request, env, allowedOrigins)
+    if (pathname === '/api/gemini/guia') return handleGuia(request, { ...createDeps(env), responder: (m, signal) => responderGuia(env, m, signal) }, { allowedOrigins })
     return handleScan(request, createDeps(env), { allowedOrigins })
   },
 }
