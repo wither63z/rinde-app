@@ -21,10 +21,13 @@ export async function handleBoletin(request: Request, deps: BoletinDeps, cfg: Sc
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'GET, OPTIONS' } })
   if (request.method !== 'GET') return json(405, { error: 'Usa GET.' }, { ...cors, Allow: 'GET, OPTIONS' })
   try {
-    const boletin = validarNoticias(await deps.investigar(AbortSignal.timeout(cfg.timeoutMs ?? 40_000)), deps.ahora())
+    const inv = await deps.investigar(AbortSignal.timeout(cfg.timeoutMs ?? 40_000))
+    const boletin = validarNoticias(inv, deps.ahora())
+    if (!boletin) console.warn('boletin: sin noticias válidas', inv.fuentes.length, inv.texto.slice(0, 300))
     if (!boletin) return json(502, { error: 'Boletín no disponible.' }, cors)
     return json(200, boletin, { ...cors, 'Cache-Control': `public, max-age=${BOLETIN_TTL_S}` })
-  } catch {
+  } catch (e) {
+    console.warn('boletin: fallo de Gemini', e instanceof Error ? e.message.slice(0, 200) : 'desconocido')
     return json(502, { error: 'Boletín no disponible.' }, cors)
   }
 }
