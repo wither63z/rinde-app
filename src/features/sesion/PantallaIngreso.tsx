@@ -1,6 +1,6 @@
 import { SignIn } from '@clerk/react'
 import { Presentacion } from '../../components/PresentacionCuenta'
-import { SkeletonTarjeta } from '../shell/Skeleton'
+import { SkeletonIngreso } from '../shell/SkeletonSesion'
 import { aparienciaRinde } from './apariencia'
 
 /** Puerta de entrada a /app/: inicio de sesión o registro con Clerk, con la marca de Rinde. */
@@ -18,7 +18,7 @@ export function PantallaIngreso({ cargando }: { cargando: boolean }) {
         <main className="min-w-0">
           <h1 className="sr-only">Ingresar a Rinde</h1>
           {cargando ? (
-            <div role="status"><span className="sr-only">Cargando inicio de sesión…</span><SkeletonTarjeta /></div>
+            <SkeletonIngreso etiqueta="Cargando inicio de sesión…" />
           ) : (
             <SignIn routing="hash" withSignUp appearance={aparienciaRinde} />
           )}
