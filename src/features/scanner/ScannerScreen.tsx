@@ -2,6 +2,7 @@ import type { ProductInput } from '../../schemas/rinde.schemas'
 import { DuelResult } from './DuelResult'
 import { AvisosLectura } from './AvisosLectura'
 import { asignarSlots, paraAjusteManual, revisarLectura } from './duelSlots'
+import { LectorCodigo } from './LectorCodigo'
 import { SelectorFotos, type ModoFotos } from './SelectorFotos'
 import { useState } from 'react'
 import { enfocarFoto } from './focoFoto'
@@ -74,6 +75,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
         </p>
       )}
 
+      <LectorCodigo scans={datos.scans} />
       <p role="status" className="sr-only">{anuncio}</p>
       {ocupado && <SkeletonResultado />}
       {estado.fase === 'resultado' && <DuelResult outcome={estado.outcome} conFoto={conFoto} />}

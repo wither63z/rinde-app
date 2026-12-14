@@ -38,7 +38,7 @@ export function RindiPage({ onIr }: { onIr: (d: DestinoGuia) => void }) {
         <AvatarRindi feliz={feliz} />
         <div>
           <h2 className="titular text-2xl">Rindi</h2>
-          <p className="text-gris">Te ayuda a moverte por la app y a entender ofertas, IVA y unidades en Ecuador.</p>
+          <p className="text-gris">¡Hola! Soy Rindi, ¿en qué puedo ayudarte hoy?</p>
         </div>
       </header>
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">

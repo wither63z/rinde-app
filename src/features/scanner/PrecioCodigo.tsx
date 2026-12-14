@@ -1,0 +1,53 @@
+import { useState } from 'react'
+import { cambioFrenteAnterior, type PrecioAnterior } from '../../lib/buscarPorCodigo'
+import { costoUnitario, dinero } from '../../lib/formato'
+import { UNIT_LABEL } from '../../lib/veredicto'
+import { UNITS, type Unit } from '../../schemas/rinde.schemas'
+import { guardarCodigo } from '../../services/codigosLocales'
+
+const aNumero = (t: string) => Number(t.replace(',', '.'))
+
+/** Último precio guardado del código y comparación con el precio de percha de hoy. */
+export function PrecioCodigo({ codigo, anterior }: { codigo: string; anterior: PrecioAnterior | null }) {
+  const [nombre, setNombre] = useState(anterior?.nombre ?? '')
+  const [precio, setPrecio] = useState('')
+  const [cantidad, setCantidad] = useState(anterior ? String(anterior.cantidad) : '')
+  const [unidad, setUnidad] = useState<Unit>(anterior?.unidad ?? 'g')
+  const [listo, setListo] = useState<number | null | 'nuevo'>(null)
+
+  function comparar(e: React.FormEvent) {
+    e.preventDefault()
+    const p = aNumero(precio), q = aNumero(cantidad)
+    const guardado = guardarCodigo({ codigo, nombre, ultimoPrecio: p, cantidad: q, unidad })
+    if (!guardado) return
+    setListo(anterior && anterior.unidad === unidad ? cambioFrenteAnterior(anterior, p, q) : 'nuevo')
+  }
+
+  return (
+    <div className="space-y-3">
+      {anterior ? (
+        <div className="rounded-xl bg-niebla p-3">
+          <p className="text-sm text-gris">Último precio guardado · {anterior.fechaTexto}</p>
+          <p className="font-semibold">{anterior.nombre}</p>
+          <p><span className="precio text-2xl">{dinero(anterior.precio)}</span> · {anterior.cantidad} {UNIT_LABEL[anterior.unidad]} · {costoUnitario(anterior.costoUnitario)} por {UNIT_LABEL[anterior.unidad]}</p>
+        </div>
+      ) : <p className="rounded-xl bg-niebla p-3 text-sm">Primera vez que guardas este código. Anota el precio de hoy para compararlo la próxima vez.</p>}
+      <form className="grid grid-cols-2 gap-2" onSubmit={comparar}>
+        {!anterior && <label className="col-span-2 block text-sm font-medium">Producto<input className="control-rinde" required maxLength={120} value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>}
+        <label className="block text-sm font-medium">Precio en percha hoy (USD)<input className="control-rinde" inputMode="decimal" required value={precio} onChange={(e) => setPrecio(e.target.value)} /></label>
+        <label className="block text-sm font-medium">Cantidad<input className="control-rinde" inputMode="decimal" required value={cantidad} onChange={(e) => setCantidad(e.target.value)} /></label>
+        <label className="col-span-2 block text-sm font-medium">Unidad
+          <select className="control-rinde" value={unidad} onChange={(e) => setUnidad(UNITS.find((u) => u === e.target.value) ?? 'g')}>
+            {UNITS.map((u) => <option key={u} value={u}>{UNIT_LABEL[u]}</option>)}
+          </select>
+        </label>
+        <button type="submit" className="col-span-2 min-h-11 rounded-xl bg-percha px-4 font-semibold text-tinta">{anterior ? 'Comparar y guardar' : 'Guardar precio'}</button>
+      </form>
+      <p aria-live="polite" className="font-semibold">
+        {listo === 'nuevo' && 'Guardado. La próxima vez verás si subió o bajó.'}
+        {typeof listo === 'number' && (Math.abs(listo) < 0.5 ? 'Mismo costo por unidad que la última vez.'
+          : <span className={listo > 0 ? 'text-oferta' : 'text-rinde'}>{listo > 0 ? `Subió ${Math.round(listo)} %` : `Bajó ${Math.round(-listo)} %`} por {anterior ? UNIT_LABEL[anterior.unidad] : 'unidad'} frente a la última vez.</span>)}
+      </p>
+    </div>
+  )
+}

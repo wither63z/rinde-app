@@ -1,5 +1,6 @@
 import { configuracionPublica } from './configPublica'
-import type { RepositorioRinde } from '../types/repositorio'
+import type { NewScan, RepositorioRinde } from '../types/repositorio'
+import { actualizarCodigosDesdeDuelo } from './codigosLocales'
 import { supabase } from './supabaseClient'
 import { crearRepositorioMock } from './repositorioMock'
 import { crearRepositorioSupabase } from './repositorioSupabase'
@@ -49,9 +50,23 @@ export function obtenerRepositorio(): RepositorioRinde {
   if (instancia) return instancia
   const demo = forzarMock || !supabase
   const mock = crearRepositorioMock({ demo })
-  instancia =
+  const base =
     demo || !supabase
       ? mock
       : conRespaldo(crearRepositorioSupabase(supabase), mock, (e) => console.warn('[Rinde] usando respaldo offline', e))
+  instancia = conCodigos(base)
   return instancia
+}
+
+/** Cada duelo guardado refresca el último precio de los códigos de barras del mismo producto (rinde:codigos:v1). */
+function conCodigos(repo: RepositorioRinde): RepositorioRinde {
+  const guardar = repo.guardarEscaneo.bind(repo)
+  return Object.assign(Object.create(repo) as RepositorioRinde, {
+    nombre: repo.nombre,
+    async guardarEscaneo(scan: NewScan) {
+      const guardado = await guardar(scan)
+      actualizarCodigosDesdeDuelo(scan)
+      return guardado
+    },
+  })
 }
