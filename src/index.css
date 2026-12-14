@@ -93,3 +93,20 @@ body {
 [data-texto='grande'] {
   font-size: 112.5%;
 }
+
+/* Rindi: flota de arriba abajo y parpadea (prefers-reduced-motion ya apaga las animaciones arriba). */
+@keyframes rindi-flotar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes rindi-parpadear {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes rindi-alegrar {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.rindi-flota { animation: rindi-flotar 3.2s ease-in-out infinite; }
+.rindi-parpadeo { transform-box: fill-box; transform-origin: center; animation: rindi-parpadear 4.5s ease-in-out infinite; }
+.rindi-contento { transform-box: fill-box; transform-origin: center; animation: rindi-alegrar 220ms ease-out; }
