@@ -20,8 +20,10 @@ import type { ProductInput } from './schemas/rinde.schemas'
 const cargarCuenta = () => import('./pages/AccountPage')
 const cargarManual = () => import('./pages/ManualComparisonPage')
 const cargarRadar = () => import('./pages/SavingsRadar')
+const cargarRindi = () => import('./pages/RindiPage')
 const AccountPage = lazy(() => cargarCuenta().then((m) => ({ default: m.AccountPage })))
 const ManualComparisonPage = lazy(() => cargarManual().then((m) => ({ default: m.ManualComparisonPage })))
+const RindiPage = lazy(() => cargarRindi().then((m) => ({ default: m.RindiPage })))
 const SavingsRadar = lazy(() => cargarRadar().then((m) => ({ default: m.SavingsRadar })))
 
 type Tab = Destino
@@ -49,7 +51,7 @@ export default function App() {
   const entorno = useEntornoExpo()
   const online = entorno?.online ?? onlineWeb
   useEffect(() => {
-    void Promise.all([cargarManual(), cargarRadar(), cargarCuenta()])
+    void Promise.all([cargarManual(), cargarRadar(), cargarRindi(), cargarCuenta()])
   }, [])
   const { user, isInspector } = useAccount(supabase)
   const sesion = useSesion()
@@ -84,7 +86,8 @@ export default function App() {
         )}
         {tab === 'manual' && <ManualComparisonPage initialProducts={draft} />}
         {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} onOpenScanner={() => setTab('escaner')} />}
-        {tab === 'cuenta' && <AccountPage conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} />}
+        {tab === 'rindi' && <RindiPage onIr={setTab} />}
+        {tab === 'cuenta' && <AccountPage conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} onAbrirRindi={() => setTab('rindi')} />}
         </Suspense>
       </main>
       <BarraInferior actual={tab} onIr={setTab} insignias={{ radar: insigniaRadar }} />
