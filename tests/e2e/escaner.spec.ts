@@ -82,3 +82,28 @@ test('una foto con ambos productos compara A y B, y la misma foto no vuelve a ga
   await expect(duelo.getByText(/te ahorras/).first()).toBeVisible()
   expect(llamadas).toBe(1)
 })
+
+test('código de barras: primera vez guarda y la segunda compara sin IA', async ({ page }) => {
+  let llamadas = 0
+  const zona = () => page.getByRole('region', { name: 'Código de barras' })
+  await page.route('**/api/gemini/scan', (route) => { llamadas++; return route.abort() })
+  await page.goto('/app/')
+  await page.getByRole('button', { name: 'Leer código de barras' }).click()
+  await zona().getByLabel('Números del código').fill('7861234567890')
+  await zona().getByRole('button', { name: 'Buscar', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Revisa el código' })).toBeVisible()
+  await zona().getByLabel('Números del código').fill('7861234567898')
+  await zona().getByRole('button', { name: 'Buscar', exact: true }).click()
+  await zona().getByLabel('Producto', { exact: true }).fill('Galletas Prueba 400 g')
+  await zona().getByLabel('Precio en percha hoy (USD)').fill('2')
+  await zona().getByLabel('Cantidad').fill('400')
+  await zona().getByRole('button', { name: 'Guardar precio' }).click()
+  await expect(page.getByText('Guardado. La próxima vez')).toBeVisible()
+
+  await zona().getByRole('button', { name: 'Buscar', exact: true }).click()
+  await expect(page.getByText('Último precio guardado · hoy')).toBeVisible()
+  await zona().getByLabel('Precio en percha hoy (USD)').fill('2.20')
+  await zona().getByRole('button', { name: 'Comparar y guardar' }).click()
+  await expect(page.getByText(/Subió 10 %/)).toBeVisible()
+  expect(llamadas).toBe(0)
+})

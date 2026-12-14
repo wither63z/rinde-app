@@ -79,6 +79,7 @@ function Escaner() {
       <span className="block aspect-[4/3] rounded-[20px] bg-white shadow-[inset_0_0_0_2px_var(--color-borde)] lg:aspect-[16/9]" />
       <span className="block h-11 rounded-xl border border-borde bg-white" />
       <span className="block h-13 rounded-xl bg-borde/70" />
+      <span className="block h-11 rounded-xl border border-borde bg-white" />
       <div className="grid gap-3 sm:grid-cols-2">
         {[0, 1].map((i) => <Panel key={i} className="space-y-2"><Barra ancho="w-1/2" alto="h-5" /><Barra ancho="w-1/3" alto="h-8" /></Panel>)}
       </div>
