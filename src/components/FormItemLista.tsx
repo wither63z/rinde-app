@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { ETIQUETA_LOCAL, ETIQUETA_MARCA } from '../lib/listaCompra'
 import { CIUDADES_SUGERIDAS, MARCAS_PAGO, TIPOS_LOCAL, type NuevoItem } from '../schemas/listaCompra.schemas'
 
-const control = 'block h-11 w-full min-w-0 rounded-xl border border-borde bg-white px-2.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15'
+const control = 'block h-11 w-full min-w-0 rounded-xl border border-borde-control bg-white px-2.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15'
 const etiqueta = 'block min-w-0 space-y-1 text-xs font-semibold text-gris'
 
 /** Agregar un ítem a mano con etiquetas opcionales de ciudad, local y pago. */

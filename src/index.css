@@ -10,6 +10,8 @@
   --color-aviso: #8a5a00;
   --color-niebla: #edf1ee;
   --color-borde: #d8dfda;
+  /* Borde de campos de formulario: 3,92:1 sobre blanco y 3,44:1 sobre niebla (WCAG 1.4.11). */
+  --color-borde-control: #76828f;
   --color-gris: #4a5568;
   /* Alias usados por los componentes existentes. */
   --color-rinde-win: #0a7a3d;
@@ -55,7 +57,7 @@ body {
 }
 
 @utility control-rinde {
-  @apply mt-1 block min-h-11 w-full rounded-xl border border-borde bg-white px-3 py-2 text-tinta;
+  @apply mt-1 block min-h-11 w-full rounded-xl border border-borde-control bg-white px-3 py-2 text-tinta;
 }
 
 @utility boton-rinde {
