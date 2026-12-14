@@ -52,7 +52,7 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
         </h3>
         <label className="flex items-center gap-2 text-xs font-semibold text-gris">
           Tope (USD)
-          <input type="number" min="0" step="any" inputMode="decimal" className="h-11 w-24 rounded-xl border border-borde px-2 text-base text-tinta precio"
+          <input type="number" min="0" step="any" inputMode="decimal" className="h-11 w-24 rounded-xl border border-borde-control px-2 text-base text-tinta precio"
             value={lista.presupuesto || ''} onChange={(ev) => onPresupuesto(Number(ev.target.value))} />
         </label>
       </div>
@@ -110,7 +110,7 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
           <label className="block text-xs font-semibold text-gris">
             Pega la lista
             <textarea rows={4} value={texto} onChange={(ev) => setTexto(ev.target.value)} placeholder={'- Arroz 1 kg: $1,20 (Cuenca, mercado)'}
-              className="mt-1 block w-full rounded-xl border border-borde p-2.5 text-base text-tinta" />
+              className="mt-1 block w-full rounded-xl border border-borde-control p-2.5 text-base text-tinta" />
           </label>
           <button type="button" className="boton-rinde min-h-11" disabled={!texto.trim()} onClick={importar}>Reemplazar mi lista</button>
         </div>

@@ -9,7 +9,8 @@ export const aparienciaRinde = {
     colorMutedForeground: '#4a5568',
     colorBackground: '#ffffff',
     colorInput: '#ffffff',
-    colorBorder: '#d8dfda',
+    // Bordes de campos con 3,92:1 sobre blanco (token borde-control).
+    colorBorder: '#76828f',
     colorRing: '#13233f',
     fontFamily: '"Archivo Variable", system-ui, sans-serif',
     borderRadius: '0.75rem',
