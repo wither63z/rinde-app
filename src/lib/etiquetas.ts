@@ -1,4 +1,4 @@
-import type { Category, Unit } from '../schemas/rinde.schemas'
+import type { AlertType, Category, Unit } from '../schemas/rinde.schemas'
 
 /** Textos visibles de los valores internos (los valores en BD no cambian). */
 export const CATEGORIA: Record<Category, string> = {
@@ -18,4 +18,12 @@ export const UNIDAD_OPCION: Record<Unit, string> = {
   ml: 'Mililitros (ml)',
   unidades: 'Unidades',
   usos: 'Usos / lavadas',
+}
+
+/** Tipo de reporte comunitario en lenguaje cotidiano. */
+export const TIPO_ALERTA: Record<AlertType, string> = {
+  oferta_real: 'Oferta real',
+  oferta_falsa: 'Oferta engañosa',
+  reduflacion: 'Trae menos que antes',
+  cobro_irregular: 'Cobro irregular',
 }

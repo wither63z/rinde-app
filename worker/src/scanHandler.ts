@@ -19,7 +19,7 @@ export interface ScanConfig {
   timeoutMs?: number
 }
 
-function corsHeaders(origin: string | null, cfg: ScanConfig): Record<string, string> {
+export function corsHeaders(origin: string | null, cfg: ScanConfig): Record<string, string> {
   if (!origin || !cfg.allowedOrigins.includes(origin)) return {}
   return {
     'Access-Control-Allow-Origin': origin,
@@ -30,7 +30,7 @@ function corsHeaders(origin: string | null, cfg: ScanConfig): Record<string, str
   }
 }
 
-function json(status: number, data: object, extra: Record<string, string> = {}): Response {
+export function json(status: number, data: object, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra },

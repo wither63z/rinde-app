@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
-import { CATEGORIES, UNITS, priceAlertSchema, type PriceAlertInput } from '../schemas/rinde.schemas'
-
+import { ALERT_TYPES, CATEGORIES, UNITS, priceAlertSchema, type PriceAlertInput } from '../schemas/rinde.schemas'
+import { TIPO_ALERTA } from '../lib/etiquetas'
 import { CATEGORY_LABEL } from './categoryLabels'
 
 const input = 'control-rinde'
@@ -31,7 +31,8 @@ export function PriceAlertForm({ onReport, valoresIniciales }: Props) {
 
   return (
     <form className="panel-rinde space-y-3" onSubmit={submit} noValidate>
-      <h3 className="titular text-lg">Reportar una oferta</h3>
+      <h3 className="titular text-lg">Aporta al Radar</h3>
+      <p className="text-sm text-gris">Cuenta una oferta que sí conviene, una engañosa, un producto que trae menos o un cobro distinto al cartel. Un inspector lo revisa antes de publicarlo.</p>
       <label className="block">Producto<input className={input} maxLength={120} {...register('product_name')} /></label>
       <label className="block">Tienda (opcional)<input className={input} maxLength={120} {...register('store_name')} /></label>
       <label className="block">Categoría
@@ -41,8 +42,7 @@ export function PriceAlertForm({ onReport, valoresIniciales }: Props) {
       </label>
       <label className="block">Tipo de reporte
         <select className={input} {...register('alert_type')}>
-          <option value="oferta_falsa">Oferta engañosa</option>
-          <option value="reduflacion">Trae menos que antes</option>
+          {ALERT_TYPES.map((t) => <option key={t} value={t}>{TIPO_ALERTA[t]}</option>)}
         </select>
       </label>
       <label className="block">Descripción<textarea className={input} maxLength={1000} {...register('description')} /></label>
