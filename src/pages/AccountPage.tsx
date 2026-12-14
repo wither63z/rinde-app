@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { EstadoServicio } from '../components/EstadoServicio'
 import { Presentacion } from '../components/PresentacionCuenta'
 import { PerfilCuenta } from '../components/cuenta/PerfilCuenta'
+import { TarjetaAyuda } from '../components/cuenta/TarjetaAyuda'
 import { TarjetaApariencia } from '../components/cuenta/TarjetaApariencia'
 import { TarjetaCompras } from '../components/cuenta/TarjetaCompras'
 import { TarjetaDatos } from '../components/cuenta/TarjetaDatos'
@@ -40,7 +41,7 @@ function BloqueSesion({ inspector }: { inspector: boolean }) {
 }
 
 /** Cuenta: perfil y estado arriba, preferencias en el medio y datos abajo (todo local salvo la sesión). */
-export function AccountPage({ conectado, online, iaLista }: { conectado: boolean; online: boolean; iaLista: boolean }) {
+export function AccountPage({ conectado, online, iaLista, onAbrirRindi }: { conectado: boolean; online: boolean; iaLista: boolean; onAbrirRindi?: () => void }) {
   const { clerk } = useSesion()
   const { isInspector } = useAccount(supabase)
   const { prefs, cambiar } = usePreferencias()
@@ -71,6 +72,7 @@ export function AccountPage({ conectado, online, iaLista }: { conectado: boolean
       <TarjetaCompras prefs={prefs} onCambio={cambiar} />
       <TarjetaApariencia prefs={prefs} onCambio={cambiar} />
       <div className="lg:col-span-2"><TarjetaDatos prefs={prefs} onCambio={cambiar} onExportar={(f) => void exportar(f)} onLimpiar={limpiar} mensaje={mensaje} /></div>
+      {onAbrirRindi && <div className="lg:col-span-2"><TarjetaAyuda onAbrirRindi={onAbrirRindi} /></div>}
     </div>
   )
 }

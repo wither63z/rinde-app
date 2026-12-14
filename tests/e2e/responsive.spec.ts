@@ -33,7 +33,7 @@ async function expectUsableAtBottom(page: Page, lastControl: Locator, navigation
 }
 
 for (const size of sizes) {
-  test(`las cuatro pantallas son utilizables a ${size.width}×${size.height}`, async ({ page }) => {
+  test(`las cinco pantallas son utilizables a ${size.width}×${size.height}`, async ({ page }) => {
     await page.setViewportSize(size)
     await page.goto('/app/')
     const nav = page.getByRole('navigation', { name: 'Secciones de Rinde' })
@@ -47,8 +47,12 @@ for (const size of sizes) {
     await expect(page.getByRole('heading', { name: 'Top de la semana' })).toBeVisible()
     await expectUsableAtBottom(page, page.getByRole('button', { name: 'Enviar reporte' }), nav)
 
+    await nav.getByRole('button', { name: 'Rindi', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Preguntas rápidas' })).toBeVisible()
+    await expectUsableAtBottom(page, page.getByRole('button', { name: 'Preguntar' }), nav)
+
     await nav.getByRole('button', { name: 'Cuenta', exact: true }).click()
     await expect(page.getByRole('region', { name: 'Estado del servicio' })).toBeVisible()
-    await expectUsableAtBottom(page, page.getByRole('button', { name: 'Limpiar caché local' }), nav)
+    await expectUsableAtBottom(page, page.getByRole('button', { name: 'Abrir Rindi' }), nav)
   })
 }
