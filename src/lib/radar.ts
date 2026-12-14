@@ -1,3 +1,4 @@
+import type { AlertType } from '../schemas/rinde.schemas'
 import type { Category } from '../schemas/rinde.schemas'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
@@ -17,7 +18,7 @@ export interface FilaRanking {
 export interface ResumenRadar {
   /** Alertas verificadas de los últimos `dias`, más recientes primero. */
   topSemana: PriceAlert[]
-  conteoSemana: { oferta_falsa: number; reduflacion: number }
+  conteoSemana: Record<AlertType, number>
   /** Categorías con al menos una comparación, de mayor a menor ahorro promedio. */
   ranking: FilaRanking[]
 }
@@ -47,7 +48,7 @@ export function resumenRadar(
     })
     .sort((x, y) => fechaAlerta(y) - fechaAlerta(x))
 
-  const conteoSemana = { oferta_falsa: 0, reduflacion: 0 }
+  const conteoSemana: Record<AlertType, number> = { oferta_real: 0, oferta_falsa: 0, reduflacion: 0, cobro_irregular: 0 }
   for (const a of semana) conteoSemana[a.alert_type] += 1
 
   const grupos = new Map<Category, number[]>()

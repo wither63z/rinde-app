@@ -1,4 +1,5 @@
 import Activity from 'lucide-react/icons/activity'
+import { TIPO_ALERTA } from '../../lib/etiquetas'
 import ChevronRight from 'lucide-react/icons/chevron-right'
 import PiggyBank from 'lucide-react/icons/piggy-bank'
 import { dinero } from '../../lib/formato'
@@ -9,7 +10,6 @@ import { BloqueLista } from './BloqueLista'
 import type { DatosInicio } from './useDatosInicio'
 
 const tarjeta = 'rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)]'
-const TIPO = { oferta_falsa: 'Oferta engañosa', reduflacion: 'Trae menos que antes' } as const
 
 type PropsBloque = { datos: DatosInicio; onAbrirRadar?: () => void }
 
@@ -56,7 +56,7 @@ function PulsoPercha({ datos, onAbrirRadar }: PropsBloque) {
                 <button type="button" onClick={onAbrirRadar} className="flex min-h-11 w-full items-center justify-between gap-2 py-1.5 text-left">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{a.product_name}</span>
-                    <span className={`text-xs font-semibold ${a.alert_type === 'reduflacion' ? 'text-aviso' : 'text-oferta'}`}>{TIPO[a.alert_type]}</span>
+                    <span className={`text-xs font-semibold ${a.alert_type === 'oferta_real' ? 'text-rinde' : a.alert_type === 'reduflacion' ? 'text-aviso' : 'text-oferta'}`}>{TIPO_ALERTA[a.alert_type]}</span>
                   </span>
                   <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-gris" />
                 </button>

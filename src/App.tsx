@@ -7,6 +7,7 @@ import { CasosOffline } from './features/shell/CasosOffline'
 import { moduloActivo } from './features/shell/featureRegistry'
 import { EstadoApp } from './features/shell/EstadoApp'
 import { useAplicarPreferencias } from './features/shell/useAplicarPreferencias'
+import { useNoLeidosRadar } from './features/shell/useNoLeidosRadar'
 import { isGeminiConfigured } from './services/geminiRinde'
 import { ScannerScreen } from './features/scanner/ScannerScreen'
 
@@ -52,6 +53,7 @@ export default function App() {
   }, [])
   const { user, isInspector } = useAccount(supabase)
   const sesion = useSesion()
+  const insigniaRadar = useNoLeidosRadar(tab === 'radar')
 
   function openManual(products: readonly Partial<ProductInput>[]) {
     setDraft(products)
@@ -85,7 +87,7 @@ export default function App() {
         {tab === 'cuenta' && <AccountPage conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} />}
         </Suspense>
       </main>
-      <BarraInferior actual={tab} onIr={setTab} />
+      <BarraInferior actual={tab} onIr={setTab} insignias={{ radar: insigniaRadar }} />
     </div>
   )
 }
