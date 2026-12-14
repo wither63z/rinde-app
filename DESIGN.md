@@ -35,7 +35,7 @@ La app y la landing comparten esta marca. Fuente de verdad de los tokens: `src/i
 4. **Sin ruido técnico.** El usuario ve «Listo» o «Sin conexión», no «Supabase: no».
 
 ## Componentes
-- **Encabezado:** logo (cuadro `percha` con «R» + «Rinde» en `titular`) y un punto de estado con texto corto: verde «Listo», ámbar «Sin conexión», gris «Solo manual» (sin IA). El detalle técnico va en Cuenta.
+- **Encabezado:** logo (cuadro `tinta` con «R» `percha`, regla y check `rinde` + «Rinde» en `titular`) y un punto de estado con texto corto: verde «Listo», ámbar «Sin conexión», gris «Solo manual» (sin IA). El detalle técnico va en Cuenta.
 - **Barra inferior fija:** 4 destinos (Escáner, Manual, Radar, Cuenta) con icono `lucide-react` + etiqueta, `aria-current="page"` en el activo (pastilla `tinta`). Respeta `safe-area-inset-bottom`.
 - **Duelo A · VS · B:** dos visores `rounded-[20px]` con fondo `niebla`, insignia `percha` «A»/«B», icono de cámara en círculo y, con foto, la imagen a sangre y la insignia encima. Entre ambos, un círculo `VS` en `tinta`.
 - **CTA primario:** `tinta`, texto blanco, alto 52 px, ancho completo; estado ocupado con texto («Leyendo etiquetas…»), nunca solo spinner.
