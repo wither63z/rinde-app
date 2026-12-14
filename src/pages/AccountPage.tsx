@@ -4,7 +4,7 @@ import { EstadoServicio } from '../components/EstadoServicio'
 import { Presentacion } from '../components/PresentacionCuenta'
 import { aparienciaRinde } from '../features/sesion/apariencia'
 import { useSesion } from '../features/sesion/contexto'
-import { SkeletonTarjeta } from '../features/shell/Skeleton'
+import { SkeletonIngreso, SkeletonPerfil } from '../features/shell/SkeletonSesion'
 import { useAccount } from './useAccount'
 import { supabase } from '../services/supabaseClient'
 
@@ -23,7 +23,7 @@ export function AccountPage({ conectado, online, iaLista }: { conectado: boolean
       </section>
     )
   } else if (cargando) {
-    principal = <div role="status"><span className="sr-only">Cargando tu cuenta…</span><SkeletonTarjeta /></div>
+    principal = usuario ? <SkeletonPerfil /> : <SkeletonIngreso etiqueta="Cargando tu cuenta…" />
   } else if (!usuario) {
     principal = (
       <div className="space-y-4">
