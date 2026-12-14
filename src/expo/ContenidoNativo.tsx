@@ -21,6 +21,8 @@ interface Props {
   ingresar: () => Promise<void>
   salir: () => Promise<void>
   usaClerk: boolean
+  /** Acción nativa: la app ya pintó y se puede quitar la portada con el logo. */
+  alListo?: () => Promise<void>
 }
 
 export default function ContenidoNativo(props: Props) {
@@ -43,6 +45,12 @@ export default function ContenidoNativo(props: Props) {
       .then(() => { if (activo) setPerfil(userId) }, () => { if (activo) setPerfil(userId) })
     return () => { activo = false }
   }, [userId, perfil, props.online])
+
+  // Avisa una sola vez, cuando la app ya está lista para verse.
+  const { alListo } = props
+  useLayoutEffect(() => {
+    if (listo) void alListo?.()
+  }, [listo, alListo])
 
   if (!listo) return null
   return (
