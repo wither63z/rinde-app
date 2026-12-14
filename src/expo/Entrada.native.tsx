@@ -4,6 +4,7 @@ import { tokenCache } from '@clerk/expo/token-cache'
 import Constants, { ExecutionEnvironment } from 'expo-constants'
 import { useNetworkState } from 'expo-network'
 import { useCallback, useMemo, useState } from 'react'
+import { useMontajeEstable } from './useMontajeEstable'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { configuracionPublica } from '../services/configPublica'
@@ -39,11 +40,14 @@ function SesionNativa() {
   )
   const cargando = conectado && !isLoaded
   const pideIngreso = conectado && isLoaded && !user && ingreso
+  // Montar la vista web cuando red y sesión ya se conocen: si cambian sus props antes de que iOS
+  // registre la vista, Expo falla con «Unable to find the 'DomWebView' view». La portada cubre la espera.
+  const montar = useMontajeEstable(red.isConnected !== undefined && (!conectado || isLoaded))
 
   return (
     <View style={styles.lleno}>
-      <ContenidoNativo usaClerk online={conectado} usuario={usuario} obtenerToken={obtenerToken}
-        ingresar={ingresar} salir={salir} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />
+      {montar && <ContenidoNativo usaClerk online={conectado} usuario={usuario} obtenerToken={obtenerToken}
+        ingresar={ingresar} salir={salir} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />}
       {cargando && (
         <View style={[StyleSheet.absoluteFill, styles.capa]}>
           <ActivityIndicator accessibilityLabel="Cargando sesión" color="#13233f" />
@@ -62,7 +66,8 @@ function SesionNativa() {
 
 function Contenido() {
   const red = useNetworkState()
-  if (!clave) return <ContenidoNativo usaClerk={false} online={red.isConnected} usuario={null} obtenerToken={anonimo}
+  const montar = useMontajeEstable(red.isConnected !== undefined)
+  if (!clave) return !montar ? null : <ContenidoNativo usaClerk={false} online={red.isConnected} usuario={null} obtenerToken={anonimo}
     ingresar={sinAccion} salir={sinAccion} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />
   return <ClerkProvider publishableKey={clave} tokenCache={tokenCache}><SesionNativa /></ClerkProvider>
 }
