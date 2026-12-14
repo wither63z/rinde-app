@@ -6,7 +6,7 @@ import type { DestinoGuia } from '../../schemas/guia.schemas'
 import { RespuestaRindi } from './RespuestaRindi'
 
 /** Preguntas rápidas: buscador por palabras y respuestas al instante, sin red ni cupo de IA. */
-export function AtajosRindi({ onIr }: { onIr: (d: DestinoGuia) => void }) {
+export function AtajosRindi({ onIr, onRespuesta }: { onIr: (d: DestinoGuia) => void; onRespuesta?: () => void }) {
   const [busqueda, setBusqueda] = useState('')
   const [elegida, setElegida] = useState<Ayuda | null>(null)
   const resultados = buscarAyuda(busqueda, AYUDA_RINDE)
@@ -20,7 +20,7 @@ export function AtajosRindi({ onIr }: { onIr: (d: DestinoGuia) => void }) {
       <ul className="flex flex-wrap gap-2">
         {resultados.map((a) => (
           <li key={a.id}>
-            <button type="button" aria-pressed={elegida?.id === a.id} onClick={() => setElegida(a)}
+            <button type="button" aria-pressed={elegida?.id === a.id} onClick={() => { setElegida(a); onRespuesta?.() }}
               className={`min-h-11 rounded-full border px-3 text-left text-sm font-semibold ${elegida?.id === a.id ? 'border-tinta bg-tinta text-white' : 'border-borde-control bg-white'}`}>
               {a.pregunta}
             </button>

@@ -90,7 +90,7 @@ function Escaner() {
 function Rindi() {
   return (
     <>
-      <div className="flex items-start gap-3"><span className="size-12 rounded-2xl bg-percha/50" /><div className="flex-1 space-y-2"><Titulo ancho="w-24" /><Barra ancho="w-4/5" /></div></div>
+      <div className="flex items-start gap-3"><span className="size-14 rounded-[28%] bg-percha/50" /><div className="flex-1 space-y-2"><Titulo ancho="w-24" /><Barra ancho="w-4/5" /></div></div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel className="space-y-3"><Barra ancho="w-1/3" alto="h-5" /><Campo etiqueta="w-1/2" /><div className="flex flex-wrap gap-2">{[0, 1, 2, 3].map((i) => <span key={i} className="h-11 w-40 rounded-full border border-borde" />)}</div></Panel>
         <Panel className="space-y-3"><Barra ancho="w-1/3" alto="h-5" /><span className="block h-24 rounded-xl border border-borde" /><span className="ml-auto block h-11 w-32 rounded-xl bg-percha/50" /></Panel>
