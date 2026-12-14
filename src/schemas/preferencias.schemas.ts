@@ -21,10 +21,12 @@ export const preferenciasSchema = z.object({
   presupuestoSemanal: z.number().finite().nonnegative().max(100000),
   globoRadar: z.boolean(),
   ahorroDatos: z.boolean(),
+  /** Vibración corta al tocar botones. Las preferencias antiguas sin el campo quedan activadas. */
+  vibracion: z.boolean().default(true),
 })
 export type Preferencias = z.infer<typeof preferenciasSchema>
 
 export const PREFERENCIAS_INICIALES: Preferencias = {
   version: 1, apariencia: 'sistema', textoGrande: false, ciudad: '', local: null, iva: 15, ivaIncluido: true,
-  unidadPeso: 'metrico', presupuestoSemanal: 0, globoRadar: true, ahorroDatos: false,
+  unidadPeso: 'metrico', presupuestoSemanal: 0, globoRadar: true, ahorroDatos: false, vibracion: true,
 }

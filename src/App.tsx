@@ -7,6 +7,7 @@ import { CasosOffline } from './features/shell/CasosOffline'
 import { moduloActivo } from './features/shell/featureRegistry'
 import { EstadoApp } from './features/shell/EstadoApp'
 import { useAplicarPreferencias } from './features/shell/useAplicarPreferencias'
+import { useVibracionToques } from './features/shell/useVibracionToques'
 import { useNoLeidosRadar } from './features/shell/useNoLeidosRadar'
 import { isGeminiConfigured } from './services/geminiRinde'
 import { ScannerScreen } from './features/scanner/ScannerScreen'
@@ -47,6 +48,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('escaner')
   const [draft, setDraft] = useState<readonly Partial<ProductInput>[]>([])
   useAplicarPreferencias()
+  useVibracionToques()
   const onlineWeb = useOnline()
   const entorno = useEntornoExpo()
   const online = entorno?.online ?? onlineWeb

@@ -9,6 +9,7 @@ import { SesionContext, type UsuarioRinde } from '../features/sesion/contexto'
 import { supabase } from '../services/supabaseClient'
 import { registrarToken } from '../services/tokenSesion'
 import { registrarTransporte, type SolicitarNativo } from '../services/transporte'
+import { registrarVibrador, type Toque } from '../services/vibracion'
 import { EntornoExpo, type FotoExpo } from './entorno'
 
 interface Props {
@@ -18,6 +19,8 @@ interface Props {
   obtenerToken: () => Promise<string | null>
   solicitar: SolicitarNativo
   tomarFoto: () => Promise<FotoExpo | null>
+  /** Vibración nativa (expo-haptics); la vista web no la tiene. */
+  vibrar?: (toque: Toque) => Promise<void>
   ingresar: () => Promise<void>
   salir: () => Promise<void>
   usaClerk: boolean
@@ -30,6 +33,11 @@ export default function ContenidoNativo(props: Props) {
   const [listo, setListo] = useState(false)
   const [perfil, setPerfil] = useState<string | null>(null)
   const userId = usuario?.id
+  const { vibrar } = props
+  useLayoutEffect(() => {
+    registrarVibrador(vibrar)
+    return () => registrarVibrador()
+  }, [vibrar])
   useLayoutEffect(() => {
     registrarToken(obtenerToken)
     registrarTransporte(solicitar)

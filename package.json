@@ -42,6 +42,7 @@
     "expo": "~58.1.1",
     "expo-auth-session": "^58.0.20",
     "expo-constants": "~58.0.16",
+    "expo-haptics": "~58.0.8",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
     "expo-network": "^58.0.6",

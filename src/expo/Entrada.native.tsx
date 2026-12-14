@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { configuracionPublica } from '../services/configPublica'
 import ContenidoNativo from './ContenidoNativo'
 import { IngresoCodigo } from './IngresoCodigo'
-import { solicitarNativo, tomarFotoExpo } from './serviciosNativos'
+import { solicitarNativo, tomarFotoExpo, vibrarNativo } from './serviciosNativos'
 
 const clave = configuracionPublica.clerk
 const anonimo = async () => null
@@ -55,7 +55,7 @@ function SesionNativa() {
   return (
     <View style={styles.lleno}>
       <ContenidoNativo usaClerk online={conectado} usuario={usuario} obtenerToken={obtenerToken}
-        ingresar={ingresar} salir={salir} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} alListo={ocultarPortada} />
+        ingresar={ingresar} salir={salir} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />
       {cargando && (
         <View style={[StyleSheet.absoluteFill, styles.capa]}>
           <ActivityIndicator accessibilityLabel="Cargando sesión" color="#13233f" />
@@ -75,7 +75,7 @@ function SesionNativa() {
 function Contenido() {
   const red = useNetworkState()
   if (!clave) return <ContenidoNativo usaClerk={false} online={red.isConnected} usuario={null} obtenerToken={anonimo}
-    ingresar={sinAccion} salir={sinAccion} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} alListo={ocultarPortada} />
+    ingresar={sinAccion} salir={sinAccion} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />
   return <ClerkProvider publishableKey={clave} tokenCache={tokenCache}><SesionNativa /></ClerkProvider>
 }
 
