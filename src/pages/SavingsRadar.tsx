@@ -1,3 +1,4 @@
+import { SkeletonHistorial } from '../features/shell/SkeletonSesion'
 import { useEffect, useState } from 'react'
 import { ComparisonCard } from '../components/ComparisonCard'
 import { PriceAlertForm } from '../components/PriceAlertForm'
@@ -93,13 +94,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
           value={query} onChange={(event) => setQuery(event.target.value)} />
       </label>
       {loadErrors.length > 0 && <p role="alert">{loadErrors.join(' ')}</p>}
-      {loading && (
-        <div role="status" className="panel-rinde space-y-3">
-          <p className="text-sm text-gris">Cargando Radar e historial…</p>
-          <div aria-hidden="true" className="h-5 w-2/3 animate-pulse rounded bg-niebla motion-reduce:animate-none" />
-          <div aria-hidden="true" className="h-14 animate-pulse rounded-xl bg-niebla motion-reduce:animate-none" />
-        </div>
-      )}
+      {loading && <SkeletonHistorial />}
       {moduloActivo('radar_historial') && <section className="space-y-2">
         <h3 className="titular text-lg">Historial de comparaciones</h3>
         {history?.length === 0 && (

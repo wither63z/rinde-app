@@ -23,25 +23,6 @@ export function Panel({ children, className = '' }: { children: React.ReactNode;
   return <div className={`rounded-2xl border border-borde bg-white p-4 ${className}`}>{children}</div>
 }
 
-export function SkeletonTarjeta() {
-  return (
-    <div aria-hidden="true" className={`space-y-3 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)] ${pulso}`}>
-      <Barra ancho="w-1/3" alto="h-3" />
-      <Barra ancho="w-4/5" alto="h-5" />
-      <Barra ancho="w-1/2" />
-    </div>
-  )
-}
-
-export function SkeletonLista({ filas = 3, etiqueta }: { filas?: number; etiqueta: string }) {
-  return (
-    <div role="status" className="space-y-3">
-      <span className="sr-only">{etiqueta}</span>
-      {Array.from({ length: filas }, (_, i) => <SkeletonTarjeta key={i} />)}
-    </div>
-  )
-}
-
 /** Resultado del duelo mientras Gemini lee: veredicto, dos productos lado a lado y acciones. */
 export function SkeletonResultado() {
   return (
