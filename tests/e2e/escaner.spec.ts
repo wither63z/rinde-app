@@ -107,3 +107,19 @@ test('código de barras: primera vez guarda y la segunda compara sin IA', async 
   await expect(page.getByText(/Subió 10 %/)).toBeVisible()
   expect(llamadas).toBe(0)
 })
+
+test('con 3x2 el titular y el ganador del Escáner cambian: no quedan dos veredictos', async ({ page }) => {
+  await simularGemini(page, [producto('Galletas Prueba 200 g', 1.2, 200, 'g'), producto('Galletas Prueba 500 g', 2.7, 500, 'g')])
+  const imagen = await fotoFicticia(page)
+  await page.goto('/app/')
+  await page.getByLabel('Tomar foto de los dos productos juntos').setInputFiles({ name: 'f.png', mimeType: 'image/png', buffer: imagen })
+  await page.getByRole('button', { name: 'Comparar', exact: true }).click()
+  const titular = page.locator('p.precio.text-2xl')
+  await expect(titular).toHaveText(/^Compra B/)
+
+  await page.getByRole('button', { name: /Hay promoción/ }).click()
+  await page.getByRole('group', { name: 'Producto A' }).getByLabel('¿Tiene promoción?').selectOption('3x2')
+  await expect(titular).toHaveText(/^Compra A: te ahorras 26%/)
+  await expect(page.getByText('Incluye tu promoción o impuesto.')).toBeVisible()
+  await expect(page.getByText('Producto A · Ganador')).toBeVisible()
+})

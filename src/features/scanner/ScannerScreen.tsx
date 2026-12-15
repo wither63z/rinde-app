@@ -1,5 +1,4 @@
 import type { ProductInput } from '../../schemas/rinde.schemas'
-import { DuelResult } from './DuelResult'
 import { AvisosLectura } from './AvisosLectura'
 import { asignarSlots, paraAjusteManual, revisarLectura } from './duelSlots'
 import { LectorCodigo } from './LectorCodigo'
@@ -78,10 +77,9 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
       <LectorCodigo scans={datos.scans} />
       <p role="status" className="sr-only">{anuncio}</p>
       {ocupado && <SkeletonResultado />}
-      {estado.fase === 'resultado' && <DuelResult outcome={estado.outcome} conFoto={conFoto} />}
       {estado.fase === 'resultado' && (() => {
         const { A, B } = asignarSlots(conFoto, estado.outcome.extraction.products)
-        return <AccionesResultado key={estado.outcome.extraction.products.map((p) => p.product_name).join('|')} a={A ?? null} b={B ?? null} datos={datos} />
+        return <AccionesResultado key={estado.outcome.extraction.products.map((p) => p.product_name).join('|')} a={A ?? null} b={B ?? null} datos={datos} outcome={estado.outcome} conFoto={conFoto} />
       })()}
       <AvisosLectura avisos={avisos} conFoto={conFoto} onRepetir={(slot) => { elegirFoto(slot, null); enfocarFoto(slot) }} />
       {estado.fase === 'fallo' && (
