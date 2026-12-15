@@ -80,9 +80,9 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
 
   return (
     <div className="space-y-3">
-      <DuelResult outcome={outcome} conFoto={conFoto} ajuste={ajustado && ev?.ok ? ev : undefined} />
+      <DuelResult outcome={outcome} conFoto={conFoto} ajuste={ajustado && ev?.ok ? ev : undefined}
+        ajustes={a && b ? <EvaluacionAjustada ajustes={ajustes} onCambio={cambiar} ev={ev} ajustado={ajustado} /> : null} />
       {frente && <FrenteAHistorial frente={frente} />}
-      {a && b && <EvaluacionAjustada ajustes={ajustes} onCambio={cambiar} ev={ev} ajustado={ajustado} />}
       {ev?.ok && (
         <div className="grid grid-cols-[1fr_auto] items-end gap-2">
           <label className="block space-y-1.5 text-sm font-semibold">

@@ -35,7 +35,7 @@ export function RindiPage({ onIr }: { onIr: (d: DestinoGuia) => void }) {
   return (
     <div className="space-y-5">
       <header className="flex items-start gap-3">
-        <AvatarRindi feliz={feliz} />
+        <AvatarRindi feliz={feliz} pensando={ocupado} />
         <div>
           <h2 className="titular text-2xl">Rindi</h2>
           <p className="text-gris">¡Hola! Soy Rindi, ¿en qué puedo ayudarte hoy?</p>

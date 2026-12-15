@@ -56,6 +56,19 @@ body {
   @apply rounded-2xl border border-borde bg-white p-4;
 }
 
+/* Resultado del duelo: borde semántico de 6 px (DESIGN.md · Veredicto). */
+@utility resultado-rinde {
+  @apply rounded-2xl border border-borde border-l-[6px] bg-white p-4;
+}
+
+/* Veredicto: lo más grande de la pantalla, en la familia de precios. */
+@utility veredicto-rinde {
+  @apply text-3xl leading-tight;
+  font-family: 'Archivo Variable', system-ui, sans-serif;
+  font-stretch: 62%;
+  font-weight: 900;
+}
+
 @utility control-rinde {
   @apply mt-1 block min-h-11 w-full rounded-xl border border-borde-control bg-white px-3 py-2 text-tinta;
 }
@@ -109,4 +122,6 @@ body {
 }
 .rindi-flota { animation: rindi-flotar 3.2s ease-in-out infinite; }
 .rindi-parpadeo { transform-box: fill-box; transform-origin: center; animation: rindi-parpadear 4.5s ease-in-out infinite; }
+.rindi-piensa { transform-box: fill-box; transform-origin: center; animation: rindi-pensar 1.4s ease-in-out infinite; }
+@keyframes rindi-pensar { 0%, 100% { transform: translateX(-1.5px); } 50% { transform: translateX(1.5px); } }
 .rindi-contento { transform-box: fill-box; transform-origin: center; animation: rindi-alegrar 220ms ease-out; }

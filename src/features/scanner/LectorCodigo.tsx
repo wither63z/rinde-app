@@ -7,7 +7,8 @@ import { FotoCodigo } from './FotoCodigo'
 import { PrecioCodigo } from './PrecioCodigo'
 
 /** Lectura rápida de código de barras contra lo guardado en este teléfono: sin IA ni cupo. */
-export function LectorCodigo({ scans }: { scans: readonly Scan[] }) {
+/** `esquina`: botón compacto sobre la esquina del visor de foto (el padre debe ser `relative`). */
+export function LectorCodigo({ scans, esquina = false }: { scans: readonly Scan[]; esquina?: boolean }) {
   const [abierto, setAbierto] = useState(false)
   const [texto, setTexto] = useState('')
   const [consulta, setConsulta] = useState<{ codigo: string; anterior: PrecioAnterior | null } | null>(null)
@@ -24,13 +25,15 @@ export function LectorCodigo({ scans }: { scans: readonly Scan[] }) {
   if (!abierto) {
     return (
       <button type="button" onClick={() => setAbierto(true)}
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-borde-control bg-white px-3 text-sm font-semibold">
-        <ScanBarcode aria-hidden="true" size={18} /> Leer código de barras
+        className={esquina
+          ? 'absolute top-2 right-2 z-[2] inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white/95 px-3 text-sm font-semibold text-tinta shadow-[0_0_0_1px_var(--color-borde-control)]'
+          : 'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-borde-control bg-white px-3 text-sm font-semibold'}>
+        <ScanBarcode aria-hidden="true" size={18} /> {esquina ? <span aria-hidden="true">Código</span> : null}{esquina ? <span className="sr-only">Leer código de barras</span> : null}{esquina ? null : 'Leer código de barras'}
       </button>
     )
   }
   return (
-    <section className="panel-rinde space-y-3" aria-labelledby="lector-codigo">
+    <section className={`panel-rinde space-y-3 ${esquina ? "mb-3" : ""}`} aria-labelledby="lector-codigo">
       <div className="flex items-center justify-between gap-2">
         <h3 id="lector-codigo" className="titular flex items-center gap-2 text-lg"><ScanBarcode aria-hidden="true" size={20} /> Código de barras</h3>
         <button type="button" className="min-h-11 px-2 text-sm font-semibold text-gris underline" onClick={() => { setAbierto(false); setConsulta(null) }}>Cerrar</button>
