@@ -34,7 +34,7 @@ export function BarraInferior({ actual, onIr, insignias = {} }: {
                 aria-current={activo ? 'page' : undefined}
                 aria-describedby={insignia ? `insignia-${id}` : undefined}
                 onClick={() => onIr(id)}
-                className="flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs font-semibold lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-2 lg:text-base lg:hover:bg-niebla"
+                className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs lg:min-h-12 ${activo ? 'font-bold text-tinta' : 'font-semibold text-gris'} lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-2 lg:text-base lg:hover:bg-niebla`}
               >
                 <span
                   className={`relative grid h-8 w-12 place-items-center rounded-full lg:w-10 transition-colors duration-150 ${activo ? 'bg-tinta text-white' : 'text-gris'}`}

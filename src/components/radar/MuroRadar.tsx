@@ -1,3 +1,5 @@
+import SearchX from 'lucide-react/icons/search-x'
+import WifiOff from 'lucide-react/icons/wifi-off'
 import { useState } from 'react'
 import { FILTROS_MURO, filtrarMuro, type FiltroMuro, type ItemMuro } from '../../lib/radarNotificaciones'
 import type { Boletin } from '../../schemas/boletin.schemas'
@@ -28,13 +30,25 @@ export function MuroRadar({ alertas, boletin, moderar, ocupado, onVerificar, err
           </button>
         ))}
       </div>
-      {visibles.length === 0 && <p className="panel-rinde text-gris">No hay nada para mostrar con este filtro.</p>}
+      {visibles.length === 0 && (
+        <div className="panel-rinde flex items-start gap-3">
+          <SearchX aria-hidden="true" size={22} className="mt-0.5 shrink-0 text-gris" />
+          <div>
+            <p className="font-semibold">Nada con este filtro todavía.</p>
+            <p className="text-sm text-gris">Prueba con «Todas» o aporta un reporte cuando veas algo en la percha.</p>
+          </div>
+        </div>
+      )}
       <div className="grid gap-3 md:grid-cols-2">
         {visibles.map((i) => i.tipo === 'boletin'
           ? <TarjetaBoletin key={i.nota.id} nota={i.nota} origen={boletin?.origen ?? 'local'} />
           : <TarjetaAlerta key={i.alerta.id} alerta={i.alerta} moderar={moderar} ocupado={ocupado} onVerificar={onVerificar} />)}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#fff4d6] p-3 font-semibold text-aviso">
+          <WifiOff aria-hidden="true" size={18} className="mt-0.5 shrink-0" /> {error}
+        </p>
+      )}
     </section>
   )
 }

@@ -46,6 +46,8 @@ function useOnline() {
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('escaner')
+  // Cada sección abre desde arriba: volver de Cuenta no deja el Escáner a media página.
+  useEffect(() => { window.scrollTo(0, 0) }, [tab])
   const [draft, setDraft] = useState<readonly Partial<ProductInput>[]>([])
   useAplicarPreferencias()
   useVibracionToques()

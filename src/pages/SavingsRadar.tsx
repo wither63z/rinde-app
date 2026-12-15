@@ -1,6 +1,6 @@
 import { SkeletonHistorial } from '../features/shell/SkeletonSesion'
 import { useEffect, useState } from 'react'
-import { ComparisonCard } from '../components/ComparisonCard'
+import { ResultadoComparacion } from '../components/ResultadoComparacion'
 import { PriceAlertForm } from '../components/PriceAlertForm'
 import { MuroRadar } from '../components/radar/MuroRadar'
 import { BuscadorRadar, type FiltroLugar } from '../components/radar/BuscadorRadar'
@@ -116,7 +116,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
         )}
         {history?.map((scan) => {
           const result = calculateRealCost(scan.product_a, scan.product_b)
-          return result.ok ? <ComparisonCard key={scan.id} result={result} /> : null
+          return result.ok ? <ResultadoComparacion key={scan.id} estado={{ tipo: 'listo', comparacion: result }} /> : null
         })}
       </section>}
       {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} moderar={canModerate}

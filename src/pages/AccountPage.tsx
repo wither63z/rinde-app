@@ -67,12 +67,13 @@ export function AccountPage({ conectado, online, iaLista, onAbrirRindi }: { cone
 
   return (
     <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+      {/* Orden por grupos: tu sesión → cómo compras → cómo se ve → ayuda → lo técnico → tus datos. */}
       <div className="min-w-0"><BloqueSesion inspector={isInspector} /></div>
-      <EstadoServicio online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} />
       <TarjetaCompras prefs={prefs} onCambio={cambiar} />
       <TarjetaApariencia prefs={prefs} onCambio={cambiar} />
+      {onAbrirRindi && <TarjetaAyuda onAbrirRindi={onAbrirRindi} />}
+      <EstadoServicio online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} />
       <div className="lg:col-span-2"><TarjetaDatos prefs={prefs} onCambio={cambiar} onExportar={(f) => void exportar(f)} onLimpiar={limpiar} mensaje={mensaje} /></div>
-      {onAbrirRindi && <div className="lg:col-span-2"><TarjetaAyuda onAbrirRindi={onAbrirRindi} /></div>}
     </div>
   )
 }

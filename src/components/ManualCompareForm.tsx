@@ -10,7 +10,7 @@ import { costoUnitario, dinero } from '../lib/formato'
 import { unidadBase } from '../lib/unidadesEcuador'
 import { CATEGORIES, categorySchema, manualCompareSchema, type Category, type ManualCompareInput, type ProductInput } from '../schemas/rinde.schemas'
 import { CampoProductoManual, inputManual } from './CampoProductoManual'
-import { ComparisonCard } from './ComparisonCard'
+import { ResultadoComparacion } from './ResultadoComparacion'
 import { CATEGORY_LABEL } from './categoryLabels'
 
 type Clave = 'productA' | 'productB'
@@ -84,13 +84,13 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
           onAjustes={(n) => cambiarAjustes('B', n)} costo={costo('b')} />
       </div>
       <div aria-live="polite" className="space-y-2">
-        {ev?.ok && <ComparisonCard result={ev.comparacion} />}
+        {ev?.ok && <ResultadoComparacion estado={{ tipo: 'listo', comparacion: ev.comparacion, lados: ev }} />}
         {ev?.ok && ev.proyeccion4Compras > 0 && (
           <p className="panel-rinde text-sm text-tinta">
             En 4 compras ahorras <strong className="precio text-rinde">{dinero(ev.proyeccion4Compras)}</strong> con el producto {ev.ganador}.
           </p>
         )}
-        {ev && !ev.ok && <p className="rounded-xl bg-white p-3 text-aviso">{ev.mensaje}</p>}
+        {ev && !ev.ok && <ResultadoComparacion estado={{ tipo: 'invalido', mensaje: ev.mensaje }} />}
       </div>
       {onSave && (
         <div className="panel-rinde grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
