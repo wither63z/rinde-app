@@ -22,7 +22,7 @@ for (const vista of VISTAS) {
       await route.continue()
     })
     await page.goto('/app/')
-    await page.getByRole('button', { name: 'Manual' }).click()
+    await page.getByRole('button', { name: 'Escribir los precios a mano' }).click()
     const cargando = page.getByRole('status').filter({ hasText: 'Cargando la comparación manual' })
     await expect(cargando).toBeAttached()
     const silueta = await medir(cargando)

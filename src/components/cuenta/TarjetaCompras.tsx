@@ -13,7 +13,7 @@ export function TarjetaCompras({ prefs, onCambio }: { prefs: Preferencias; onCam
   return (
     <section className="panel-rinde space-y-4" aria-labelledby="t-compras">
       <h2 id="t-compras" className="titular flex items-center gap-2 text-lg"><ShoppingBasket aria-hidden="true" size={20} /> Preferencias de compra en Ecuador</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
         <label className="block text-sm font-medium">Ciudad habitual
           <input className="control-rinde" list="ciudades-ec" maxLength={60} value={prefs.ciudad}
             onChange={(e) => onCambio({ ciudad: e.target.value })} />
@@ -26,7 +26,7 @@ export function TarjetaCompras({ prefs, onCambio }: { prefs: Preferencias; onCam
           </select>
         </label>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
         <Segmento nombre="iva" leyenda="Impuesto por defecto" opciones={IVAS} valor={prefs.iva} onCambio={(iva) => onCambio({ iva })} />
         <Segmento nombre="peso" leyenda="Unidad de peso preferida" opciones={PESOS} valor={prefs.unidadPeso} onCambio={(unidadPeso) => onCambio({ unidadPeso })} />
       </div>

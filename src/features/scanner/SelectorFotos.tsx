@@ -5,19 +5,6 @@ import { PhotoSlot } from './PhotoSlot'
 
 export type ModoFotos = 'juntos' | 'separadas'
 
-/** Guía visual del modo principal: los dos productos lado a lado con sus precios a la vista. */
-function GuiaJuntos() {
-  return (
-    <ol className="grid grid-cols-3 gap-2 text-center text-xs font-semibold text-gris">
-      {['Pon A y B juntos', 'Que se lean los dos precios', 'Una sola foto, de frente'].map((t, i) => (
-        <li key={t} className="rounded-xl bg-white p-2 shadow-[inset_0_0_0_1px_var(--color-borde)]">
-          <span className="precio mx-auto mb-1 grid size-6 place-items-center rounded-full bg-tinta text-sm text-percha">{i + 1}</span>{t}
-        </li>
-      ))}
-    </ol>
-  )
-}
-
 /**
  * Principal: una foto con ambos productos (gasta 1 imagen y menos datos).
  * Alternativa: dos fotos separadas cuando están en pasillos distintos.
@@ -30,10 +17,7 @@ export function SelectorFotos({ modo, onModo, fotos, ocupado, elegirFoto }: {
   return (
     <div className="space-y-3">
       {modo === 'juntos' ? (
-        <>
-          <GuiaJuntos />
-          <PhotoSlot slot="A" juntos file={fotos.A} disabled={ocupado} onChange={(f) => elegirFoto('A', f)} />
-        </>
+        <PhotoSlot slot="A" juntos file={fotos.A} disabled={ocupado} onChange={(f) => elegirFoto('A', f)} />
       ) : (
         <div className="relative grid grid-cols-2 gap-3">
           <PhotoSlot slot="A" file={fotos.A} disabled={ocupado} onChange={(f) => elegirFoto('A', f)} />

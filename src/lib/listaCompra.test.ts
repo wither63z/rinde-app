@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ajustesDesde, evaluarConAjustes } from './ajustesProducto'
 import {
-  agregarItem, estadoPresupuesto, exportarTexto, fijarPresupuesto, importarTexto, itemDesdeDuelo, LISTA_VACIA, quitarItem,
+  agregarItem, cambiarPrecio, estadoPresupuesto, exportarTexto, fijarPresupuesto, importarTexto, itemDesdeDuelo, LISTA_VACIA, quitarItem,
 } from './listaCompra'
 
 // Datos 100 % ficticios.
@@ -47,5 +47,25 @@ describe('listaCompra', () => {
 
   it('rechaza texto sin ítems', () => {
     expect(importarTexto('hola', String).ok).toBe(false)
+  })
+})
+
+describe('cambiarPrecio: corregir lo pagado durante la compra', () => {
+  const base = fijarPresupuesto(
+    agregarItem(agregarItem(LISTA_VACIA, { nombre: 'Arroz ficticio 2 kg', precio: 2.4, ahorro: 0 }, 'a'), { nombre: 'Aceite ficticio 1 l', precio: 3, ahorro: 0 }, 'b'),
+    10,
+  )
+  it('editar el precio actualiza gasto y saldo', () => {
+    expect(estadoPresupuesto(base)).toMatchObject({ gasto: 5.4, restante: 4.6, nivel: 'normal' })
+    const editada = cambiarPrecio(base, 'b', 2.75)
+    expect(estadoPresupuesto(editada)).toMatchObject({ gasto: 5.15, restante: 4.85 })
+  })
+  it('volver al precio anterior deja el saldo igual que antes', () => {
+    expect(estadoPresupuesto(cambiarPrecio(cambiarPrecio(base, 'b', 2.75), 'b', 3))).toEqual(estadoPresupuesto(base))
+  })
+  it('pasar el tope cambia el nivel y un valor inválido no toca la lista', () => {
+    expect(estadoPresupuesto(cambiarPrecio(base, 'a', 7.5))).toMatchObject({ nivel: 'excedido', restante: -0.5 })
+    expect(cambiarPrecio(base, 'a', -1)).toBe(base)
+    expect(cambiarPrecio(base, 'a', Number.NaN)).toBe(base)
   })
 })

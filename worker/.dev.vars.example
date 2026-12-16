@@ -1,0 +1,6 @@
+# Copiar a worker/.dev.vars (ignorado por git) para `npx wrangler dev --config worker/wrangler.toml`.
+# Valores de relleno: el boletín RSS no usa Gemini ni Supabase; /scan y /guia sí necesitan claves reales.
+GEMINI_API_KEY=local-sin-clave
+SUPABASE_ANON_KEY=local-sin-clave
+# Vista previa exportada (4181), servidor de Expo (8081) y Vite (5173).
+ALLOWED_ORIGINS=http://localhost:4181,http://127.0.0.1:4181,http://localhost:8081,http://localhost:5173

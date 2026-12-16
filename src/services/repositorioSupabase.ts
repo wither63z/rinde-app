@@ -1,3 +1,4 @@
+import { limiteVerificacion } from '../lib/frescuraPrecio'
 import { tokenSesion } from './tokenSesion'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
@@ -64,6 +65,7 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
         .update({ status: 'verificado' })
         .eq('id', id)
         .eq('status', 'pendiente')
+        .gte('created_at', limiteVerificacion())
         .select()
         .single()
       if (error) throw error

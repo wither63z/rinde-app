@@ -25,9 +25,9 @@ export interface ResumenRadar {
 
 const DIA_MS = 86_400_000
 
-/** Fecha que cuenta para "esta semana": cuándo se verificó, o cuándo se reportó. */
+/** Fecha que cuenta para "esta semana": cuándo se vio el precio (el reporte). Verificar no lo rejuvenece. */
 function fechaAlerta(a: PriceAlert): number {
-  return Date.parse(a.verified_at ?? a.created_at)
+  return Date.parse(a.created_at)
 }
 
 /**

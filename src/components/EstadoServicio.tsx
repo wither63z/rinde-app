@@ -1,3 +1,4 @@
+import Activity from 'lucide-react/icons/activity'
 import Database from 'lucide-react/icons/database'
 import ShieldCheck from 'lucide-react/icons/shield-check'
 import Sparkles from 'lucide-react/icons/sparkles'
@@ -24,7 +25,7 @@ function Fila({ Icono, nombre, valor, tono }: { Icono: LucideIcon; nombre: strin
 export function EstadoServicio({ online, conectado, clerk, iaLista }: { online: boolean; conectado: boolean; clerk: boolean; iaLista: boolean }) {
   return (
     <section className="panel-rinde" aria-labelledby="estado-servicio">
-      <h2 id="estado-servicio" className="titular text-lg">Estado del servicio</h2>
+      <h2 id="estado-servicio" className="titular flex items-center gap-2 text-lg"><Activity aria-hidden="true" size={20} /> Estado del servicio</h2>
       <dl className="mt-2 divide-y divide-borde">
         <Fila Icono={Wifi} nombre="Conexión" valor={online ? 'En línea' : 'Sin conexión'} tono={online ? 'ok' : 'aviso'} />
         <Fila Icono={Database} nombre="Supabase" valor={conectado ? 'Configurado' : 'Modo demo'} tono={conectado ? 'ok' : 'neutro'} />

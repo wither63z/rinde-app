@@ -30,13 +30,18 @@ const scan = (savings: number, category?: Scan['category']): Scan => ({
 })
 
 describe('resumenRadar', () => {
+  it('un reporte viejo verificado hoy no entra al top de la semana', () => {
+    const r = resumenRadar([alerta('rejuvenecida', { created_at: diasAtras(30), verified_at: diasAtras(0.1) })], [], { ahora: AHORA })
+    expect(r.topSemana).toEqual([])
+  })
+
   it('top de la semana: solo verificadas, dentro de 7 días, más recientes primero', () => {
     const r = resumenRadar(
       [
         alerta('vieja', { verified_at: diasAtras(9), created_at: diasAtras(10) }),
         alerta('pendiente', { status: 'pendiente', verified_at: null }),
         alerta('ayer', { alert_type: 'oferta_falsa' }),
-        alerta('hoy', { verified_at: diasAtras(0.1) }),
+        alerta('hoy', { created_at: diasAtras(0.1), verified_at: diasAtras(0.05) }),
       ],
       [],
       { ahora: AHORA },

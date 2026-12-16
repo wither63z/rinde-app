@@ -1,7 +1,8 @@
 import { SkeletonHistorial } from '../features/shell/SkeletonSesion'
 import { useEffect, useState } from 'react'
-import { ComparisonCard } from '../components/ComparisonCard'
+import { ResultadoComparacion } from '../components/ResultadoComparacion'
 import { PriceAlertForm } from '../components/PriceAlertForm'
+import { leerVisitaRadar } from '../services/visitaRadar'
 import { MuroRadar } from '../components/radar/MuroRadar'
 import { BuscadorRadar, type FiltroLugar } from '../components/radar/BuscadorRadar'
 import { coincideLugar } from '../lib/frescuraPrecio'
@@ -30,6 +31,8 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
   const [busy, setBusy] = useState<string | null>(null)
   const [moderationError, setModerationError] = useState('')
   const [boletin, setBoletin] = useState<Boletin | null>(null)
+  // Visita anterior: el shell la actualiza al salir, así que al montar es la de antes de entrar.
+  const [vistoAntes] = useState(leerVisitaRadar)
   useEffect(() => {
     const control = new AbortController()
     void obtenerBoletin(control.signal).then(setBoletin)
@@ -116,10 +119,10 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
         )}
         {history?.map((scan) => {
           const result = calculateRealCost(scan.product_a, scan.product_b)
-          return result.ok ? <ComparisonCard key={scan.id} result={result} /> : null
+          return result.ok ? <ResultadoComparacion key={scan.id} estado={{ tipo: 'listo', comparacion: result }} /> : null
         })}
       </section>}
-      {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} moderar={canModerate}
+      {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
         ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} />}
       {moduloActivo('radar_reportar') && <PriceAlertForm onReport={report} />}
       <p role="status">{status}</p>

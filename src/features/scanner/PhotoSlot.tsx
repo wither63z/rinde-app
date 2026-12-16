@@ -1,6 +1,7 @@
 import Camera from 'lucide-react/icons/camera'
+import Images from 'lucide-react/icons/images'
 import { useEffect, useMemo, useState } from 'react'
-import { useEntornoExpo } from '../../expo/entorno'
+import { useEntornoExpo, type OrigenFoto } from '../../expo/entorno'
 import type { Slot } from './useDuelScan'
 import { enfocarFoto, idFoto } from './focoFoto'
 
@@ -13,6 +14,8 @@ interface Props {
   juntos?: boolean
 }
 
+const GALERIA = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-borde bg-white px-3 text-sm font-semibold text-tinta'
+
 /** Captura con la cámara de Expo en móvil y con el selector de imágenes en web. */
 export function PhotoSlot({ slot, file, disabled, onChange, juntos = false }: Props) {
   const nombre = juntos ? 'de los dos productos juntos' : `del producto ${slot}`
@@ -21,16 +24,16 @@ export function PhotoSlot({ slot, file, disabled, onChange, juntos = false }: Pr
   const [aviso, setAviso] = useState('')
   const [abriendo, setAbriendo] = useState(false)
 
-  async function capturar() {
+  async function capturar(origen: OrigenFoto = 'camara') {
     setAviso('')
     setAbriendo(true)
     try {
-      const imagen = await tomarFoto?.()
+      const imagen = await tomarFoto?.(origen)
       if (!imagen) return
       const bytes = Uint8Array.from(atob(imagen.base64), (char) => char.charCodeAt(0))
       onChange(new File([bytes], 'etiqueta.jpg', { type: imagen.mimeType }))
     } catch {
-      setAviso('No se pudo abrir la cámara. Revisa el permiso de cámara de Rinde.')
+      setAviso(origen === 'galeria' ? 'No se pudo abrir la galería.' : 'No se pudo abrir la cámara. Revisa el permiso de cámara de Rinde.')
     } finally {
       setAbriendo(false)
     }
@@ -70,6 +73,17 @@ export function PhotoSlot({ slot, file, disabled, onChange, juntos = false }: Pr
           onChange={(e) => onChange(e.target.files?.[0] ?? null)}
         />}
       </label>
+      {!disabled && !file && (tomarFoto ? (
+        <button type="button" data-tour="galeria" disabled={abriendo} onClick={() => void capturar('galeria')} className={GALERIA}>
+          <Images aria-hidden="true" size={18} /> Elegir de la galería
+        </button>
+      ) : (
+        <label data-tour="galeria" className={`${GALERIA} cursor-pointer focus-within:ring-3 focus-within:ring-tinta`}>
+          <Images aria-hidden="true" size={18} /> Elegir de la galería
+          <input type="file" accept="image/*" aria-label={`Elegir de la galería la foto ${nombre}`} className="sr-only"
+            onChange={(e) => onChange(e.target.files?.[0] ?? null)} />
+        </label>
+      ))}
       {aviso && <p role="alert" className="text-sm text-oferta">{aviso}</p>}
       {file && !disabled && (
         <button type="button" onClick={() => { onChange(null); enfocarFoto(slot) }} className="min-h-11 text-sm font-medium text-gris underline underline-offset-4">

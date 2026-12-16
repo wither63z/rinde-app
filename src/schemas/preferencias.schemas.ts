@@ -23,10 +23,12 @@ export const preferenciasSchema = z.object({
   ahorroDatos: z.boolean(),
   /** Vibración corta al tocar botones. Las preferencias antiguas sin el campo quedan activadas. */
   vibracion: z.boolean().default(true),
+  /** Rindi como pestaña de la barra (true) o botón flotante (false, por defecto). */
+  rindiEnBarra: z.boolean().default(false),
 })
 export type Preferencias = z.infer<typeof preferenciasSchema>
 
 export const PREFERENCIAS_INICIALES: Preferencias = {
   version: 1, apariencia: 'sistema', textoGrande: false, ciudad: '', local: null, iva: 15, ivaIncluido: true,
-  unidadPeso: 'metrico', presupuestoSemanal: 0, globoRadar: true, ahorroDatos: false, vibracion: true,
+  unidadPeso: 'metrico', presupuestoSemanal: 0, globoRadar: true, ahorroDatos: false, vibracion: true, rindiEnBarra: false,
 }

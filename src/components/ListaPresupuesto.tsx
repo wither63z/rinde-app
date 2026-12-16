@@ -21,6 +21,8 @@ interface Props {
   onPresupuesto: (usd: number) => void
   onAgregar: (item: NuevoItem) => void
   onQuitar: (id: string) => void
+  /** Corrige lo que pagaste por un ítem durante la compra. */
+  onPrecio: (id: string, usd: number) => void
   /** Devuelve true si se copió. */
   onCopiar: () => Promise<boolean>
   /** Devuelve un mensaje de error o null si se importó. */
@@ -28,7 +30,7 @@ interface Props {
 }
 
 /** Lista y presupuesto: barra hacia el tope, ítems y texto para WhatsApp. */
-export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, onCopiar, onImportar }: Props) {
+export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, onPrecio, onCopiar, onImportar }: Props) {
   const [importando, setImportando] = useState(false)
   const [texto, setTexto] = useState('')
   const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null)
@@ -61,7 +63,8 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
         <p className={`text-sm font-semibold ${color.texto}`}>
           <span className="precio">{dinero(e.gasto)}</span>
           {e.nivel !== 'sin_tope' && <> de <span className="precio">{dinero(lista.presupuesto)}</span></>}
-          {e.nivel === 'cerca' && ' · cerca del tope'}
+          {(e.nivel === 'normal' || e.nivel === 'cerca') && <> · te quedan <span className="precio">{dinero(e.restante)}</span></>}
+          {e.nivel === 'cerca' && ' (cerca del tope)'}
           {e.nivel === 'excedido' && <> · te pasas por <span className="precio">{dinero(-e.restante)}</span></>}
         </p>
         {e.nivel !== 'sin_tope' && (
@@ -84,7 +87,11 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
                   {extras && <span className="block truncate text-xs text-gris">{extras}</span>}
                 </span>
                 <span className="flex shrink-0 items-center gap-1">
-                  <span className="precio">{dinero(i.precio)}</span>
+                  <label className="flex items-center gap-1 text-sm font-semibold text-gris">
+                    $<input type="number" min="0" step="any" inputMode="decimal" aria-label={`Precio pagado por ${i.nombre}`}
+                      className="h-11 w-20 rounded-xl border border-borde-control px-2 text-base text-tinta precio"
+                      defaultValue={i.precio} onChange={(ev) => { if (ev.target.value !== '') onPrecio(i.id, Number(ev.target.value)) }} />
+                  </label>
                   <button type="button" aria-label={`Quitar ${i.nombre}`} onClick={() => onQuitar(i.id)} className="grid size-11 place-items-center rounded-xl text-gris hover:bg-niebla">
                     <X aria-hidden="true" size={18} />
                   </button>

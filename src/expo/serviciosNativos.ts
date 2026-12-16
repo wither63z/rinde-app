@@ -32,10 +32,17 @@ export async function solicitarNativo(request: PeticionNativa): Promise<Respuest
 }
 
 /** La foto llega a la vista web, que la reduce a ≤ 1024 px (lib/imagen.ts) antes de enviarla a la IA. */
-export async function tomarFotoExpo() {
-  const permiso = await ImagePicker.requestCameraPermissionsAsync()
-  if (!permiso.granted) throw new Error('Permiso de cámara no concedido')
-  const foto = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.6, base64: true })
+export async function tomarFotoExpo(origen: 'camara' | 'galeria' = 'camara') {
+  const opciones = { mediaTypes: ['images'], quality: 0.6, base64: true } satisfies ImagePicker.ImagePickerOptions
+  let foto: ImagePicker.ImagePickerResult
+  if (origen === 'galeria') {
+    // El selector de fotos del sistema no necesita permiso en Android.
+    foto = await ImagePicker.launchImageLibraryAsync(opciones)
+  } else {
+    const permiso = await ImagePicker.requestCameraPermissionsAsync()
+    if (!permiso.granted) throw new Error('Permiso de cámara no concedido')
+    foto = await ImagePicker.launchCameraAsync(opciones)
+  }
   const imagen = foto.assets?.[0]
   return imagen?.base64 ? { base64: imagen.base64, mimeType: imagen.mimeType ?? 'image/jpeg' } : null
 }
