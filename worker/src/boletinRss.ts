@@ -1,0 +1,83 @@
+import { boletinSchema, type Boletin, type NotaBoletin } from '../../src/schemas/boletin.schemas.ts'
+
+/** Feeds probados el 15/12/2026 (HTTP 200). Solo se usan titular, entradilla del medio, fecha y enlace. */
+export const FEEDS_RSS = [
+  { nombre: 'eluniverso.com', url: 'https://www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml' },
+  { nombre: 'elcomercio.com', url: 'https://www.elcomercio.com/feed/' },
+  { nombre: 'bce.fin.ec', url: 'https://www.bce.fin.ec/feed/' },
+  { nombre: 'ecuadorencifras.gob.ec', url: 'https://www.ecuadorencifras.gob.ec/feed/' },
+] as const
+
+export interface ItemRss { medio: string; titulo: string; enlace: string; fecha: Date; entradilla: string }
+
+const MAX_EDAD_DIAS = 7
+const PALABRAS = /\b(precios?|iva|canasta|inflaci[oó]n|combustibles?|gasolina|di[eé]sel|arancel(es)?|consumidor(es)?|supermercados?|tarifas?|subsidios?|ipc|alimentos?)\b/i
+
+const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+function texto(crudo: string): string {
+  return crudo
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
+    .replace(/&([a-z]+);/gi, (m, e: string) => ENTIDADES[e.toLowerCase()] ?? m)
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+const campo = (item: string, tag: string) => texto(item.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'i'))?.[1] ?? '')
+
+/** Entrada: XML de un feed · Proceso: extrae cada <item> sin dependencias · Salida: ítems con fecha válida y enlace https. */
+export function leerFeed(xml: string, medio: string): ItemRss[] {
+  return [...xml.matchAll(/<item[\s>][\s\S]*?<\/item>/gi)].flatMap(([item]) => {
+    const enlace = campo(item, 'link')
+    const fecha = new Date(campo(item, 'pubDate'))
+    const titulo = campo(item, 'title')
+    if (!enlace.startsWith('https://') || Number.isNaN(fecha.getTime()) || titulo.length < 3) return []
+    return [{ medio, titulo, enlace, fecha, entradilla: campo(item, 'description') }]
+  })
+}
+
+const clave = (t: string) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').split(' ').slice(0, 6).join(' ')
+const tema = (t: string): NotaBoletin['tema'] => (/precio|inflaci|canasta|ipc|iva|arancel|combustible|gasolina|di[eé]sel/i.test(t) ? 'precios' : /ahorr|descuento|subsidio/i.test(t) ? 'ahorro' : 'consumo')
+const recortar = (t: string, max: number) => (t.length <= max ? t : `${t.slice(0, max - 1).trimEnd()}…`)
+
+/**
+ * Entrada: ítems de todos los feeds y la hora actual
+ * Proceso: solo temas de compra (palabras clave), de los últimos 7 días, sin titulares repetidos, más nuevas primero, de medios distintos
+ * Salida: boletín con hasta 5 titulares enlazados (origen rss), o null si no queda ninguno
+ */
+export function elegirNoticias(items: readonly ItemRss[], ahora: Date): Boletin | null {
+  const limite = ahora.getTime() - MAX_EDAD_DIAS * 86_400_000
+  const vistos = new Set<string>()
+  const porMedio = new Map<string, number>()
+  const notas = [...items]
+    .filter((i) => PALABRAS.test(i.titulo) && i.fecha.getTime() >= limite && i.fecha.getTime() <= ahora.getTime() + 3_600_000)
+    .sort((a, b) => b.fecha.getTime() - a.fecha.getTime())
+    .filter((i) => {
+      const k = clave(i.titulo)
+      const n = porMedio.get(i.medio) ?? 0
+      if (vistos.has(k) || n >= 2) return false
+      vistos.add(k)
+      porMedio.set(i.medio, n + 1)
+      return true
+    })
+    .slice(0, 5)
+    .map((i, n) => ({
+      id: `r${n + 1}`,
+      titulo: recortar(i.titulo, 100),
+      resumen: recortar(i.entradilla.length >= 10 ? i.entradilla : `Nota de ${i.medio}. Ábrela para leerla completa.`, 300),
+      tema: tema(i.titulo),
+      fecha: i.fecha.toISOString().slice(0, 10),
+      fuente: { nombre: i.medio, url: i.enlace },
+    }))
+  const r = boletinSchema.safeParse({ generado: ahora.toISOString(), origen: 'rss', notas })
+  return r.success ? r.data : null
+}
+
+/** Descarga los feeds en paralelo; un feed caído no tumba a los demás. */
+export async function leerFeeds(fetcher: typeof fetch, signal: AbortSignal): Promise<ItemRss[]> {
+  const res = await Promise.allSettled(FEEDS_RSS.map(async (f) => {
+    const r = await fetcher(f.url, { signal, headers: { 'User-Agent': 'RindeBoletin/1.0 (+https://github.com/wither63z/rinde-app)' } })
+    return r.ok ? leerFeed(await r.text(), f.nombre) : []
+  }))
+  return res.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
+}
