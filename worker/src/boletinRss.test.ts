@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { elegirNoticias, leerFeed, leerFeeds } from './boletinRss.ts'
+import { handleBoletin } from './boletinHandler.ts'
+
+const AHORA = new Date('2026-12-15T12:00:00Z')
+const item = (t: string, d: string, link = 'https://medio.ec/n', desc = 'Entradilla del medio sobre el tema.') =>
+  `<item><title><![CDATA[${t}]]></title><link>${link}</link><pubDate>${d}</pubDate><description><![CDATA[<p>${desc}</p>]]></description></item>`
+const xml = (...items: string[]) => `<?xml version="1.0"?><rss><channel>${items.join('')}</channel></rss>`
+
+describe('boletín por RSS', () => {
+  it('lee ítems con CDATA, entidades y HTML, y descarta enlaces no https o sin fecha', () => {
+    const r = leerFeed(xml(item('Sube el precio del arroz &amp; azúcar', 'Mon, 14 Dec 2026 10:00:00 GMT'), item('Sin fecha', 'nada'), item('Inseguro', 'Mon, 14 Dec 2026 10:00:00 GMT', 'http://x.ec')), 'medio.ec')
+    expect(r).toHaveLength(1)
+    expect(r[0]?.titulo).toBe('Sube el precio del arroz & azúcar')
+    expect(r[0]?.entradilla).toBe('Entradilla del medio sobre el tema.')
+  })
+
+  it('solo temas de compra de los últimos 7 días, sin repetidos y con máximo 2 por medio', () => {
+    const items = [
+      ...leerFeed(xml(item('IVA: qué cambia en la canasta', 'Mon, 14 Dec 2026 10:00:00 GMT', 'https://a.ec/1'), item('IVA: qué cambia en la canasta básica hoy', 'Mon, 14 Dec 2026 09:00:00 GMT', 'https://a.ec/2'),
+        item('Precio de la gasolina en diciembre', 'Sun, 13 Dec 2026 10:00:00 GMT', 'https://a.ec/3'), item('Inflación de noviembre', 'Sat, 12 Dec 2026 10:00:00 GMT', 'https://a.ec/4'),
+        item('Partido de fútbol', 'Mon, 14 Dec 2026 11:00:00 GMT', 'https://a.ec/5'), item('Precios de hace un mes', 'Sat, 14 Nov 2026 10:00:00 GMT', 'https://a.ec/6')), 'a.ec'),
+      ...leerFeed(xml(item('Subsidio al diésel', 'Fri, 11 Dec 2026 10:00:00 GMT', 'https://b.ec/1')), 'b.ec'),
+    ]
+    const b = elegirNoticias(items, AHORA)
+    expect(b?.origen).toBe('rss')
+    expect(b?.notas.map((n) => n.fuente?.url)).toEqual(['https://a.ec/1', 'https://a.ec/3', 'https://b.ec/1'])
+    expect(b?.notas[0]).toMatchObject({ tema: 'precios', fecha: '2026-12-14', fuente: { nombre: 'a.ec' } })
+  })
+
+  it('sin noticias de compra devuelve null', () => {
+    expect(elegirNoticias(leerFeed(xml(item('Fútbol', 'Mon, 14 Dec 2026 10:00:00 GMT')), 'a.ec'), AHORA)).toBeNull()
+  })
+
+  it('un feed caído no tumba a los demás', async () => {
+    let n = 0
+    const fetcher = (async () => (++n === 1 ? new Response('', { status: 500 }) : new Response(xml(item('Precio del pan', 'Mon, 14 Dec 2026 10:00:00 GMT'))))) as unknown as typeof fetch
+    expect((await leerFeeds(fetcher, AbortSignal.timeout(1000))).length).toBe(3)
+  })
+
+  it('el handler usa RSS antes que Gemini y no lo llama si hay titulares', async () => {
+    let gemini = 0
+    const r = await handleBoletin(new Request('https://w/api/gemini/boletin'), {
+      ahora: () => AHORA,
+      titulares: async () => leerFeed(xml(item('Precio del pan sube', 'Mon, 14 Dec 2026 10:00:00 GMT')), 'a.ec'),
+      investigar: async () => { gemini++; return { texto: '', fuentes: [] } },
+    }, { allowedOrigins: [] })
+    expect(r.status).toBe(200)
+    expect(((await r.json()) as { origen: string }).origen).toBe('rss')
+    expect(gemini).toBe(0)
+  })
+})

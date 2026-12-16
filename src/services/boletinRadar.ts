@@ -22,7 +22,7 @@ export async function obtenerBoletin(signal?: AbortSignal): Promise<Boletin> {
     const r = await fetchRinde(url, { method: 'GET', signal })
     if (!r.ok) return BOLETIN_LOCAL
     const datos = boletinSchema.safeParse(await r.json())
-    return datos.success && datos.data.origen === 'ia' ? datos.data : BOLETIN_LOCAL
+    return datos.success && datos.data.origen !== 'local' ? datos.data : BOLETIN_LOCAL
   } catch {
     return BOLETIN_LOCAL
   }

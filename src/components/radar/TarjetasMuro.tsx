@@ -1,9 +1,10 @@
 import Clock from 'lucide-react/icons/clock'
 import ExternalLink from 'lucide-react/icons/external-link'
+import Newspaper from 'lucide-react/icons/newspaper'
 import Sparkles from 'lucide-react/icons/sparkles'
 import { TIPO_ALERTA } from '../../lib/etiquetas'
 import { AVISO_VENCIDO, frescura } from '../../lib/frescuraPrecio'
-import type { NotaBoletin } from '../../schemas/boletin.schemas'
+import type { Boletin, NotaBoletin } from '../../schemas/boletin.schemas'
 import type { PriceAlert } from '../../types/repositorio'
 
 const TONO = { oferta_real: 'text-rinde', oferta_falsa: 'text-oferta', cobro_irregular: 'text-oferta', reduflacion: 'text-aviso' } as const
@@ -35,14 +36,14 @@ export function TarjetaAlerta({ alerta, moderar, ocupado, onVerificar }: {
   )
 }
 
-/** Nota del boletín: noticia real resumida por la IA (con medio, fecha y enlace) o consejo local sin conexión. */
-export function TarjetaBoletin({ nota, origen }: { nota: NotaBoletin; origen: 'ia' | 'local' }) {
+/** Nota del boletín: titular RSS del medio o noticia resumida por la IA (ambos con medio, fecha y enlace), o consejo local sin conexión. */
+export function TarjetaBoletin({ nota, origen }: { nota: NotaBoletin; origen: Boletin['origen'] }) {
   return (
     <article className="panel-rinde border-l-[6px] border-l-percha">
       <p className="flex items-center gap-2 text-xs font-bold">
-        {origen === 'ia'
-          ? <span className="inline-flex items-center gap-1 rounded-md bg-tinta px-1.5 py-0.5 text-white"><Sparkles aria-hidden="true" size={12} /> Resumen IA</span>
-          : <span className="rounded-md bg-niebla px-1.5 py-0.5 text-gris">Consejo</span>}
+        {origen === 'rss' && <span className="inline-flex items-center gap-1 rounded-md bg-tinta px-1.5 py-0.5 text-white"><Newspaper aria-hidden="true" size={12} /> Noticia con fuente</span>}
+        {origen === 'ia' && <span className="inline-flex items-center gap-1 rounded-md bg-tinta px-1.5 py-0.5 text-white"><Sparkles aria-hidden="true" size={12} /> Resumen IA</span>}
+        {origen === 'local' && <span className="rounded-md bg-niebla px-1.5 py-0.5 text-gris">Consejo</span>}
         <span className="text-gris">{TEMA[nota.tema]}</span>
       </p>
       <h4 className="mt-1 font-semibold">{nota.titulo}</h4>

@@ -2,6 +2,7 @@ import { GoogleGenAI } from '@google/genai'
 import { PROMPT, buildResponseJsonSchema } from '../../server/scanContract.ts'
 import { BOLETIN_TTL_S, handleBoletin, type BoletinDeps } from './boletinHandler.ts'
 import { PROMPT_BOLETIN } from './boletinNoticias.ts'
+import { leerFeeds } from './boletinRss.ts'
 import { ESQUEMA_GUIA, SISTEMA_GUIA, handleGuia } from './guiaHandler.ts'
 import { handleScan, type ScanDeps } from './scanHandler.ts'
 
@@ -69,10 +70,11 @@ export function createDeps(env: Env): ScanDeps {
   }
 }
 
-/** Boletín: noticias reales con Google Search; se guardan las fuentes que Gemini consultó de verdad. */
+/** Boletín: titulares RSS de medios de Ecuador; si no hay, noticias con Google Search (fuentes verificadas). */
 function boletinDeps(env: Env): BoletinDeps {
   return {
     ahora: () => new Date(),
+    titulares: (signal) => leerFeeds(fetch, signal),
     async investigar(signal) {
       const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY })
       const r = await ai.models.generateContent({
@@ -98,7 +100,7 @@ async function responderGuia(env: Env, mensaje: string, signal: AbortSignal): Pr
   return r.text ?? ''
 }
 
-/** GET cacheado con la Cache API: Gemini se llama como mucho una vez cada 12 h por centro de datos. */
+/** GET cacheado con la Cache API: el boletín se regenera como mucho una vez cada 6 h por centro de datos. */
 async function boletinCacheado(request: Request, env: Env, allowedOrigins: string[]): Promise<Response> {
   if (request.method !== 'GET') return handleBoletin(request, boletinDeps(env), { allowedOrigins })
   const cache = (caches as unknown as { default: Cache }).default
