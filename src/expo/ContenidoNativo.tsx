@@ -10,7 +10,7 @@ import { supabase } from '../services/supabaseClient'
 import { registrarToken } from '../services/tokenSesion'
 import { registrarTransporte, type SolicitarNativo } from '../services/transporte'
 import { registrarVibrador, type Toque } from '../services/vibracion'
-import { EntornoExpo, type FotoExpo } from './entorno'
+import { EntornoExpo, type FotoExpo, type OrigenFoto } from './entorno'
 
 interface Props {
   dom?: DOMProps
@@ -18,7 +18,7 @@ interface Props {
   usuario: UsuarioRinde | null
   obtenerToken: () => Promise<string | null>
   solicitar: SolicitarNativo
-  tomarFoto: () => Promise<FotoExpo | null>
+  tomarFoto: (origen?: OrigenFoto) => Promise<FotoExpo | null>
   /** Vibración nativa (expo-haptics); la vista web no la tiene. */
   vibrar?: (toque: Toque) => Promise<void>
   ingresar: () => Promise<void>

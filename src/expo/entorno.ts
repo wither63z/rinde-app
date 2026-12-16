@@ -5,9 +5,12 @@ export interface FotoExpo {
   mimeType: string
 }
 
+export type OrigenFoto = 'camara' | 'galeria'
+
 export const EntornoExpo = createContext<{
   online?: boolean
-  tomarFoto?: () => Promise<FotoExpo | null>
+  /** Cámara por defecto; «galeria» abre el selector de fotos del teléfono. */
+  tomarFoto?: (origen?: OrigenFoto) => Promise<FotoExpo | null>
 } | null>(null)
 
 export const useEntornoExpo = () => useContext(EntornoExpo)

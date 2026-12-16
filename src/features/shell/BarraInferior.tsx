@@ -24,7 +24,7 @@ function Boton({ item: [id, etiqueta, Icono], actual, onIr, insignia }: { item: 
   const activo = actual === id
   return (
     <li className="flex-1">
-      <button type="button" aria-current={activo ? 'page' : undefined} aria-describedby={insignia ? `insignia-${id}` : undefined}
+      <button type="button" data-tour={id} aria-current={activo ? 'page' : undefined} aria-describedby={insignia ? `insignia-${id}` : undefined}
         onClick={() => onIr(id)}
         className={`flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-2 lg:text-base lg:hover:bg-niebla ${activo ? 'font-bold text-tinta' : 'font-semibold text-gris'}`}>
         <span className={`relative grid h-8 w-12 place-items-center rounded-full transition-colors duration-150 lg:w-10 ${activo ? 'bg-tinta text-white' : 'text-gris'}`}>
@@ -54,7 +54,7 @@ export function BarraInferior({ actual, onIr, insignias = {}, conRindi = false }
         <ul className="flex lg:order-2 lg:flex-col lg:gap-1">
           {izquierda.map((it) => <Boton key={it[0]} item={it} actual={actual} onIr={onIr} insignia={insignias[it[0]]} />)}
         </ul>
-        <button type="button" aria-current={escanerActivo ? 'page' : undefined} onClick={() => onIr('escaner')}
+        <button type="button" data-tour="escaner" aria-current={escanerActivo ? 'page' : undefined} onClick={() => onIr('escaner')}
           className="mx-2 flex -translate-y-3 flex-col items-center gap-1 text-xs font-bold text-tinta lg:order-1 lg:mx-0 lg:translate-y-0 lg:flex-row lg:gap-3 lg:rounded-xl lg:bg-percha lg:px-2 lg:py-2 lg:text-base">
           <span className="grid size-16 place-items-center rounded-full bg-percha shadow-[0_6px_16px_-6px_rgb(19_35_63/.5)] ring-4 ring-white lg:size-10 lg:shadow-none lg:ring-0">
             <ScanLine aria-hidden="true" size={28} strokeWidth={2.25} />

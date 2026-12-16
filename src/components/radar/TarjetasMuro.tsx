@@ -9,7 +9,7 @@ import Users from 'lucide-react/icons/users'
 import ExternalLink from 'lucide-react/icons/external-link'
 import { TIPO_ALERTA } from '../../lib/etiquetas'
 import { AVISO_VENCIDO, frescura } from '../../lib/frescuraPrecio'
-import type { NotaBoletin } from '../../schemas/boletin.schemas'
+import type { Boletin, NotaBoletin } from '../../schemas/boletin.schemas'
 import type { PriceAlert } from '../../types/repositorio'
 
 /** Cada tipo de alerta: color + icono + texto (nunca solo color). */
@@ -55,11 +55,11 @@ export function TarjetaAlerta({ alerta, moderar, ocupado, onVerificar }: {
 }
 
 /** Nota del boletín: noticia real resumida por la IA (con medio, fecha y enlace) o consejo local sin conexión. */
-export function TarjetaBoletin({ nota, origen }: { nota: NotaBoletin; origen: 'ia' | 'local' }) {
+export function TarjetaBoletin({ nota, origen }: { nota: NotaBoletin; origen: Boletin['origen'] }) {
   return (
     <article className="panel-rinde border-l-[6px] border-l-percha">
       <p className="flex items-center gap-2 text-xs font-bold">
-        {origen === 'ia'
+        {origen !== 'local'
           ? <span className="inline-flex items-center gap-1 rounded-md bg-tinta px-1.5 py-0.5 text-white"><Newspaper aria-hidden="true" size={12} /> Noticia con fuente</span>
           : <span className="rounded-md bg-niebla px-1.5 py-0.5 text-gris">Consejo</span>}
         <span className="text-gris">{TEMA[nota.tema]}</span>

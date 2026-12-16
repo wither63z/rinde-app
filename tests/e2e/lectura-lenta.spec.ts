@@ -38,3 +38,15 @@ test('volver de Cuenta deja el Escáner arriba, con la foto a la vista', async (
   await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 2_000 })
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeInViewport()
 })
+
+test('la foto se puede tomar con la cámara o elegir de la galería', async ({ page }) => {
+  await page.goto('/app/')
+  await expect(page.getByLabel('Tomar foto de los dos productos juntos')).toHaveAttribute('capture', 'environment')
+  const galeria = page.getByLabel('Elegir de la galería la foto de los dos productos juntos')
+  await expect(galeria).not.toHaveAttribute('capture')
+  await page.setContent('<h1>Etiqueta ficticia</h1>')
+  const buffer = await page.locator('h1').screenshot()
+  await page.goto('/app/')
+  await galeria.setInputFiles({ name: 'g.png', mimeType: 'image/png', buffer })
+  await expect(page.getByRole('img', { name: 'Foto de los dos productos juntos' })).toBeVisible()
+})
