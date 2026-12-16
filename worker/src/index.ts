@@ -106,6 +106,7 @@ async function boletinCacheado(request: Request, env: Env, allowedOrigins: strin
   const cache = (caches as unknown as { default: Cache }).default
   const clave = new Request(new URL('/api/gemini/boletin', request.url).toString())
   const guardado = await cache.match(clave)
+  console.log(JSON.stringify({ evento: 'boletin_cache', acierto: Boolean(guardado) }))
   const base = guardado ?? (await handleBoletin(new Request(clave), boletinDeps(env), { allowedOrigins }))
   if (!guardado && base.status === 200) await cache.put(clave, base.clone())
   const origen = request.headers.get('origin')

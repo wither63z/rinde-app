@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { elegirNoticias, leerFeed, leerFeeds } from './boletinRss.ts'
 import { handleBoletin } from './boletinHandler.ts'
 
@@ -36,6 +36,19 @@ describe('boletín por RSS', () => {
     let n = 0
     const fetcher = (async () => (++n === 1 ? new Response('', { status: 500 }) : new Response(xml(item('Precio del pan', 'Mon, 14 Dec 2026 10:00:00 GMT'))))) as unknown as typeof fetch
     expect((await leerFeeds(fetcher, AbortSignal.timeout(1000))).length).toBe(3)
+  })
+
+  it('registra por feed dominio, estado, tiempo e ítems, sin el cuerpo', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    let n = 0
+    const fetcher = (async () => (++n === 1 ? new Response('secreto', { status: 403 }) : new Response(xml(item('Precio del pan', 'Mon, 14 Dec 2026 10:00:00 GMT'))))) as unknown as typeof fetch
+    await leerFeeds(fetcher, AbortSignal.timeout(1000))
+    const lineas = log.mock.calls.map((c) => JSON.parse(String(c[0])) as Record<string, unknown>)
+    log.mockRestore()
+    expect(lineas).toHaveLength(4)
+    expect(lineas[0]).toMatchObject({ evento: 'boletin_feed', dominio: 'eluniverso.com', estado: 403, items: 0 })
+    expect(Object.keys(lineas[1] ?? {}).sort()).toEqual(['dominio', 'estado', 'evento', 'items', 'ms'])
+    expect(JSON.stringify(lineas)).not.toContain('secreto')
   })
 
   it('el handler usa RSS antes que Gemini y no lo llama si hay titulares', async () => {
