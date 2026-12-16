@@ -8,6 +8,7 @@ import type { LucideIcon } from 'lucide-react'
 export type Destino = 'escaner' | 'manual' | 'radar' | 'rindi' | 'cuenta'
 type Item = readonly [Destino, string, LucideIcon]
 
+const ESCANER: Item = ['escaner', 'Escáner', ScanLine]
 const RADAR: Item = ['radar', 'Radar', Radar]
 const RINDI: Item = ['rindi', 'Rindi', BotMessageSquare]
 const CUENTA: Item = ['cuenta', 'Cuenta', UserRound]
@@ -43,25 +44,33 @@ function Boton({ item: [id, etiqueta, Icono], actual, onIr, insignia }: { item: 
   )
 }
 
-/** Barra inferior con el Escáner al centro, destacado y al alcance del pulgar. En escritorio es un menú lateral. */
+/**
+ * Teléfono: barra inferior con el Escáner al centro (relleno amarillo solo cuando estás en él).
+ * PC: menú lateral normal, con el Escáner primero y el mismo estado activo que las demás secciones.
+ */
 export function BarraInferior({ actual, onIr, insignias = {}, conRindi = false }: Props) {
   const escanerActivo = actual === 'escaner' || actual === 'manual'
   const izquierda = conRindi ? [RADAR, RINDI] : [RADAR]
   return (
     <nav aria-label="Secciones de Rinde"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-borde bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:inset-y-0 lg:right-auto lg:w-56 lg:border-t-0 lg:border-r lg:pt-24">
-      <div className="mx-auto grid max-w-md grid-cols-[1fr_auto_1fr] items-end lg:flex lg:flex-col lg:items-stretch lg:gap-1 lg:px-3">
-        <ul className="flex lg:order-2 lg:flex-col lg:gap-1">
+      <ul className="hidden lg:flex lg:flex-col lg:gap-1 lg:px-3">
+        {[ESCANER, ...izquierda, CUENTA].map((it) => (
+          <Boton key={it[0]} item={it} actual={escanerActivo ? 'escaner' : actual} onIr={onIr} insignia={insignias[it[0]]} />
+        ))}
+      </ul>
+      <div className="mx-auto grid max-w-md grid-cols-[1fr_auto_1fr] items-end lg:hidden">
+        <ul className="flex">
           {izquierda.map((it) => <Boton key={it[0]} item={it} actual={actual} onIr={onIr} insignia={insignias[it[0]]} />)}
         </ul>
         <button type="button" data-tour="escaner" aria-current={escanerActivo ? 'page' : undefined} onClick={() => onIr('escaner')}
-          className="mx-2 flex -translate-y-3 flex-col items-center gap-1 text-xs font-bold text-tinta lg:order-1 lg:mx-0 lg:translate-y-0 lg:flex-row lg:gap-3 lg:rounded-xl lg:bg-percha lg:px-2 lg:py-2 lg:text-base">
-          <span className="grid size-16 place-items-center rounded-full bg-percha shadow-[0_6px_16px_-6px_rgb(19_35_63/.5)] ring-4 ring-white lg:size-10 lg:shadow-none lg:ring-0">
+          className={`mx-2 flex -translate-y-3 flex-col items-center gap-1 text-xs ${escanerActivo ? 'font-bold text-tinta' : 'font-semibold text-gris'}`}>
+          <span className={`grid size-16 place-items-center rounded-full shadow-[0_6px_16px_-6px_rgb(19_35_63/.5)] ring-4 ring-white ${escanerActivo ? 'bg-percha text-tinta' : 'border-2 border-percha bg-white text-tinta'}`}>
             <ScanLine aria-hidden="true" size={28} strokeWidth={2.25} />
           </span>
           Escáner
         </button>
-        <ul className="flex lg:order-3 lg:flex-col lg:gap-1">
+        <ul className="flex">
           <Boton item={CUENTA} actual={actual} onIr={onIr} insignia={insignias.cuenta} />
         </ul>
       </div>

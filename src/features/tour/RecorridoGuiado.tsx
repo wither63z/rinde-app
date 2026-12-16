@@ -20,7 +20,8 @@ export function RecorridoGuiado({ paso, onPaso, onSalir, onIr }: {
     onIr(actual.pantalla)
     let el: Element | null = null
     const t = setTimeout(() => {
-      el = document.querySelector(`[data-tour="${actual.objetivo}"]`)
+      // Puede haber dos (barra del teléfono y menú de PC): se resalta el visible.
+      el = [...document.querySelectorAll(`[data-tour="${actual.objetivo}"]`)].find((e) => (e as HTMLElement).offsetParent !== null) ?? null
       el?.classList.add(CLASE)
       const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
       el?.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
