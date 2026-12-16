@@ -81,7 +81,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
         {ocupado ? 'Leyendo etiquetas…' : 'Comparar'}
       </button>
       {onAjusteManual && estado.fase !== 'resultado' && (
-        <button type="button" onClick={() => onAjusteManual([])}
+        <button type="button" data-tour="manual" onClick={() => onAjusteManual([])}
           className="mx-auto flex min-h-11 items-center gap-2 px-3 font-semibold text-tinta underline underline-offset-4">
           <PencilLine aria-hidden="true" size={18} /> Escribir los precios a mano
         </button>

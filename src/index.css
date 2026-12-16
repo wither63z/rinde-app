@@ -125,3 +125,6 @@ body {
 .rindi-piensa { transform-box: fill-box; transform-origin: center; animation: rindi-pensar 1.4s ease-in-out infinite; }
 @keyframes rindi-pensar { 0%, 100% { transform: translateX(-1.5px); } 50% { transform: translateX(1.5px); } }
 .rindi-contento { transform-box: fill-box; transform-origin: center; animation: rindi-alegrar 220ms ease-out; }
+
+/* Recorrido guiado: resalta el elemento del paso actual. */
+.tour-foco { outline: 4px solid var(--color-percha); outline-offset: 4px; box-shadow: 0 0 0 9999px rgb(19 35 63 / .35); border-radius: 12px; position: relative; z-index: 30; }
