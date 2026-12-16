@@ -9,5 +9,6 @@ compatibility_flags = ["nodejs_compat"]
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 # URL pública del proyecto Supabase (no es secreta).
 SUPABASE_URL = "https://dvbvkdicafqzemskheoi.supabase.co"
-# Web publicada + WebView del APK (Capacitor Android usa https://localhost) + dev local.
-ALLOWED_ORIGINS = "https://rinde.rinde-ec.workers.dev,https://localhost,http://localhost:5173"
+# Solo producción: web publicada + WebView del APK (https://localhost). Los orígenes de desarrollo
+# van en worker/.dev.vars (ignorado por git; ver .dev.vars.example), que wrangler dev usa en lugar de [vars].
+ALLOWED_ORIGINS = "https://rinde.rinde-ec.workers.dev,https://localhost"
