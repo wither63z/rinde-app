@@ -1,4 +1,5 @@
-import { CircleCheckBig, TriangleAlert } from 'lucide-react'
+import CircleCheckBig from 'lucide-react/icons/circle-check-big'
+import TriangleAlert from 'lucide-react/icons/triangle-alert'
 import { useState } from 'react'
 import { costoUnitario, dinero } from '../../src/lib/formato'
 import { CASOS_DEMO, type CasoDemo, type LadoDemo } from './casosDemo'
