@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { handleBoletin, type BoletinDeps } from './boletinHandler'
+import { cacheBoletin, handleBoletin, type BoletinDeps } from './boletinHandler'
 import { validarNoticias, type Investigacion } from './boletinNoticias'
 
 const ORIGEN = 'https://rinde.pages.dev'
@@ -44,5 +44,12 @@ describe('handleBoletin', () => {
     expect((await handleBoletin(req('GET', 'https://otro.example'), d, CFG)).status).toBe(403)
     expect((await handleBoletin(req('POST'), d, CFG)).status).toBe(405)
     expect(d.investigar).not.toHaveBeenCalled()
+  })
+})
+
+describe('caché del boletín', () => {
+  it('solo un 200 es cacheable; los errores son no-store', () => {
+    expect(cacheBoletin(200)).toBe('public, max-age=21600')
+    for (const s of [403, 405, 502]) expect(cacheBoletin(s)).toBe('no-store')
   })
 })
