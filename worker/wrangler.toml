@@ -11,3 +11,7 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 SUPABASE_URL = "https://dvbvkdicafqzemskheoi.supabase.co"
 # Web publicada + WebView del APK (Capacitor Android usa https://localhost) + dev local.
 ALLOWED_ORIGINS = "https://rinde.rinde-ec.workers.dev,https://localhost,http://localhost:5173"
+
+# Workers Logs (diagnóstico del boletín). Los registros no incluyen cuerpos, claves ni datos de usuarios.
+[observability]
+enabled = true
