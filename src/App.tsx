@@ -13,6 +13,8 @@ import { isGeminiConfigured } from './services/geminiRinde'
 import { ScannerScreen } from './features/scanner/ScannerScreen'
 
 import { useAccount } from './pages/useAccount'
+import { usePreferencias } from './pages/usePreferencias'
+import { RindiFlotante } from './features/shell/RindiFlotante'
 import { useSesion } from './features/sesion/contexto'
 import { PantallaIngreso } from './features/sesion/PantallaIngreso'
 import type { ProductInput } from './schemas/rinde.schemas'
@@ -60,6 +62,7 @@ export default function App() {
   const { user, isInspector } = useAccount(supabase)
   const sesion = useSesion()
   const insigniaRadar = useNoLeidosRadar(tab === 'radar')
+  const { prefs } = usePreferencias()
 
   function openManual(products: readonly Partial<ProductInput>[]) {
     setDraft(products)
@@ -88,13 +91,19 @@ export default function App() {
             {moduloActivo('casos_sin_internet') && <CasosOffline onProbar={openManual} />}
           </div>
         )}
-        {tab === 'manual' && <ManualComparisonPage initialProducts={draft} />}
+        {tab === 'manual' && (
+          <div className="space-y-4">
+            <button type="button" onClick={() => setTab('escaner')} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Volver al Escáner</button>
+            <ManualComparisonPage initialProducts={draft} />
+          </div>
+        )}
         {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} onOpenScanner={() => setTab('escaner')} />}
         {tab === 'rindi' && <RindiPage onIr={setTab} />}
         {tab === 'cuenta' && <AccountPage conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} onAbrirRindi={() => setTab('rindi')} />}
         </Suspense>
       </main>
-      <BarraInferior actual={tab} onIr={setTab} insignias={{ radar: insigniaRadar }} />
+      {!prefs.rindiEnBarra && tab !== 'rindi' && <RindiFlotante onAbrir={() => setTab('rindi')} />}
+      <BarraInferior actual={tab} onIr={setTab} insignias={{ radar: insigniaRadar }} conRindi={prefs.rindiEnBarra} />
     </div>
   )
 }
