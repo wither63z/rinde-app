@@ -1,3 +1,4 @@
+import { limiteVerificacion } from '../lib/frescuraPrecio'
 import { demoAlerts } from '../data/demoAlerts'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
 import { matchesSearch } from '../lib/normalizeText'
@@ -76,6 +77,7 @@ export function crearRepositorioMock({ persistir = true, demo = false } = {}): R
     async verificarAlerta(id: string) {
       const alerta = estado.alerts.find((a) => a.id === id)
       if (!alerta) throw new Error('Alerta no encontrada')
+      if (alerta.status === 'pendiente' && alerta.created_at < limiteVerificacion()) throw new Error('Reporte vencido: no se puede verificar')
       if (alerta.status === 'pendiente') {
         alerta.status = 'verificado'
         alerta.verified_at = new Date().toISOString()

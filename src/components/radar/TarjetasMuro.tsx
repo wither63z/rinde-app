@@ -30,7 +30,8 @@ const TEMA = { precios: 'Precios', ahorro: 'Ahorro', consumo: 'Consumo responsab
 export function TarjetaAlerta({ alerta, moderar, ocupado, onVerificar }: {
   alerta: PriceAlert; moderar: boolean; ocupado: string | null; onVerificar: (id: string) => void
 }) {
-  const f = frescura(alerta.verified_at ?? alerta.created_at)
+  // La antigüedad cuenta desde que se vio el precio; verificarlo hoy no lo vuelve reciente.
+  const f = frescura(alerta.created_at)
   const { Icono, clase } = TIPO[alerta.alert_type]
   return (
     <article className={`panel-rinde ${f.vencido ? 'bg-niebla' : ''}`}>
@@ -45,7 +46,8 @@ export function TarjetaAlerta({ alerta, moderar, ocupado, onVerificar }: {
         <span className="inline-flex items-center gap-1"><Clock aria-hidden="true" size={14} /> {f.texto}</span>
       </p>
       {f.vencido && <p className="mt-1 text-sm font-semibold text-aviso">{AVISO_VENCIDO}</p>}
-      {moderar && alerta.status === 'pendiente' && (
+      {moderar && alerta.status === 'pendiente' && f.vencido && <p className="mt-2 text-sm text-gris">Vencido: ya no se puede verificar.</p>}
+      {moderar && alerta.status === 'pendiente' && !f.vencido && (
         <button type="button" className="mt-2 min-h-11 font-semibold underline" disabled={ocupado !== null} onClick={() => onVerificar(alerta.id)}>
           {ocupado === alerta.id ? 'Verificando…' : 'Verificar reporte'}
         </button>

@@ -26,6 +26,14 @@ describe('repositorio mock', () => {
     expect(verificada.status).toBe('verificado')
     expect(verificada.verified_at).not.toBeNull()
   })
+
+  it('no verifica un reporte vencido (más de 15 días): no recibe un sello nuevo', async () => {
+    const repo = crearRepositorioMock({ persistir: false })
+    const creada = await repo.reportarAlerta(alerta)
+    creada.created_at = new Date(Date.now() - 20 * 86_400_000).toISOString()
+    await expect(repo.verificarAlerta(creada.id)).rejects.toThrow('vencido')
+    expect(await repo.listarAlertas({ status: 'verificado' })).toHaveLength(0)
+  })
 })
 
 describe('conRespaldo', () => {
