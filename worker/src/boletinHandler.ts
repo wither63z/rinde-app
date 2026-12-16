@@ -5,6 +5,11 @@ import { corsHeaders, json, type ScanConfig } from './scanHandler.ts'
 /** El boletín rota como máximo cada 6 h por centro de datos (Cache API). */
 export const BOLETIN_TTL_S = 6 * 60 * 60
 
+/** Solo un 200 se guarda en caché: un 502 no debe quedarse 6 h en el navegador tapando las noticias. */
+export function cacheBoletin(status: number): string {
+  return status === 200 ? `public, max-age=${BOLETIN_TTL_S}` : 'no-store'
+}
+
 export interface BoletinDeps {
   /** Llama a Gemini con Google Search y devuelve texto + fuentes consultadas. */
   investigar(signal: AbortSignal): Promise<Investigacion>
@@ -25,19 +30,22 @@ export async function handleBoletin(request: Request, deps: BoletinDeps, cfg: Sc
   if (request.method !== 'GET') return json(405, { error: 'Usa GET.' }, { ...cors, Allow: 'GET, OPTIONS' })
   const ok = (b: object) => json(200, b, { ...cors, 'Cache-Control': `public, max-age=${BOLETIN_TTL_S}` })
   try {
-    const rss = deps.titulares ? elegirNoticias(await deps.titulares(AbortSignal.timeout(15_000)), deps.ahora()) : null
+    const items = deps.titulares ? await deps.titulares(AbortSignal.timeout(15_000)) : []
+    const rss = items.length ? elegirNoticias(items, deps.ahora()) : null
+    console.log(JSON.stringify({ evento: 'boletin_rss', items: items.length, notas: rss?.notas.length ?? 0 }))
     if (rss) return ok(rss)
   } catch (e) {
-    console.warn('boletin: fallo de RSS', e instanceof Error ? e.message.slice(0, 200) : 'desconocido')
+    console.warn(JSON.stringify({ evento: 'boletin_rss', error: e instanceof Error ? e.name : 'desconocido' }))
   }
   try {
     const inv = await deps.investigar(AbortSignal.timeout(cfg.timeoutMs ?? 40_000))
     const boletin = validarNoticias(inv, deps.ahora())
-    if (!boletin) console.warn('boletin: sin noticias válidas', inv.fuentes.length, inv.texto.slice(0, 300))
+    console.log(JSON.stringify({ evento: 'boletin_gemini', estado: boletin ? 'ok' : 'sin_notas_validas', fuentes: inv.fuentes.length, notas: boletin?.notas.length ?? 0 }))
     if (!boletin) return json(502, { error: 'Boletín no disponible.' }, cors)
     return ok(boletin)
   } catch (e) {
-    console.warn('boletin: fallo de Gemini', e instanceof Error ? e.message.slice(0, 200) : 'desconocido')
+    const estado = typeof e === 'object' && e !== null && 'status' in e ? String((e as { status: unknown }).status) : e instanceof Error ? e.name : 'desconocido'
+    console.warn(JSON.stringify({ evento: 'boletin_gemini', estado }))
     return json(502, { error: 'Boletín no disponible.' }, cors)
   }
 }

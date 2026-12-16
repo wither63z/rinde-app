@@ -12,3 +12,7 @@ SUPABASE_URL = "https://dvbvkdicafqzemskheoi.supabase.co"
 # Solo producción: web publicada + WebView del APK (https://localhost). Los orígenes de desarrollo
 # van en worker/.dev.vars (ignorado por git; ver .dev.vars.example), que wrangler dev usa en lugar de [vars].
 ALLOWED_ORIGINS = "https://rinde.rinde-ec.workers.dev,https://localhost"
+
+# Workers Logs (diagnóstico del boletín). Los registros no incluyen cuerpos, claves ni datos de usuarios.
+[observability]
+enabled = true

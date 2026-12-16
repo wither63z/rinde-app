@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai'
 import { PROMPT, buildResponseJsonSchema } from '../../server/scanContract.ts'
-import { BOLETIN_TTL_S, handleBoletin, type BoletinDeps } from './boletinHandler.ts'
+import { cacheBoletin, handleBoletin, type BoletinDeps } from './boletinHandler.ts'
 import { PROMPT_BOLETIN } from './boletinNoticias.ts'
 import { leerFeeds } from './boletinRss.ts'
 import { ESQUEMA_GUIA, SISTEMA_GUIA, handleGuia } from './guiaHandler.ts'
@@ -106,6 +106,7 @@ async function boletinCacheado(request: Request, env: Env, allowedOrigins: strin
   const cache = (caches as unknown as { default: Cache }).default
   const clave = new Request(new URL('/api/gemini/boletin', request.url).toString())
   const guardado = await cache.match(clave)
+  console.log(JSON.stringify({ evento: 'boletin_cache', acierto: Boolean(guardado) }))
   const base = guardado ?? (await handleBoletin(new Request(clave), boletinDeps(env), { allowedOrigins }))
   if (!guardado && base.status === 200) await cache.put(clave, base.clone())
   const origen = request.headers.get('origin')
@@ -114,7 +115,7 @@ async function boletinCacheado(request: Request, env: Env, allowedOrigins: strin
     r.headers.set('Access-Control-Allow-Origin', origen)
     r.headers.set('Vary', 'Origin')
   } else if (origen) return new Response(JSON.stringify({ error: 'Origen no permitido.' }), { status: 403 })
-  r.headers.set('Cache-Control', `public, max-age=${BOLETIN_TTL_S}`)
+  r.headers.set('Cache-Control', cacheBoletin(r.status))
   return r
 }
 
