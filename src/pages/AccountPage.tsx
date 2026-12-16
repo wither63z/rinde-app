@@ -71,11 +71,11 @@ export function AccountPage({ conectado, online, iaLista, onAbrirRindi }: { cone
       <div className="contents lg:flex lg:flex-col lg:gap-5">
         <div className="order-1 min-w-0"><BloqueSesion inspector={isInspector} /></div>
         <div className="order-3 min-w-0"><TarjetaApariencia prefs={prefs} onCambio={cambiar} /></div>
-        <div className="order-5 min-w-0"><EstadoServicio online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} /></div>
+        {onAbrirRindi && <div className="order-4 min-w-0"><TarjetaAyuda onAbrirRindi={onAbrirRindi} /></div>}
       </div>
       <div className="contents lg:flex lg:flex-col lg:gap-5">
         <div className="order-2 min-w-0"><TarjetaCompras prefs={prefs} onCambio={cambiar} /></div>
-        {onAbrirRindi && <div className="order-4 min-w-0"><TarjetaAyuda onAbrirRindi={onAbrirRindi} /></div>}
+        <div className="order-5 min-w-0"><EstadoServicio online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} /></div>
       </div>
       <div className="order-6 lg:col-span-2"><TarjetaDatos prefs={prefs} onCambio={cambiar} onExportar={(f) => void exportar(f)} onLimpiar={limpiar} mensaje={mensaje} /></div>
     </div>
