@@ -1,7 +1,7 @@
 import SearchX from 'lucide-react/icons/search-x'
 import WifiOff from 'lucide-react/icons/wifi-off'
 import { useState } from 'react'
-import { FILTROS_MURO, filtrarMuro, type FiltroMuro, type ItemMuro } from '../../lib/radarNotificaciones'
+import { FILTROS_MURO, esAlertaNueva, filtrarMuro, type FiltroMuro, type ItemMuro } from '../../lib/radarNotificaciones'
 import type { Boletin } from '../../schemas/boletin.schemas'
 import type { PriceAlert } from '../../types/repositorio'
 import { TarjetaAlerta, TarjetaBoletin } from './TarjetasMuro'
@@ -9,8 +9,8 @@ import { TarjetaAlerta, TarjetaBoletin } from './TarjetasMuro'
 const NOMBRE: Record<FiltroMuro, string> = { todas: 'Todas', ofertas: 'Ofertas', engaños: 'Engaños', trae_menos: 'Trae menos', boletin_ia: 'Boletín' }
 
 /** Muro del Radar: boletín arriba y reportes comunitarios, con filtro por tipo. Solo props. */
-export function MuroRadar({ alertas, boletin, moderar, ocupado, onVerificar, error }: {
-  alertas: readonly PriceAlert[]; boletin: Boletin | null; moderar: boolean; ocupado: string | null
+export function MuroRadar({ alertas, boletin, vistoAntes = null, moderar, ocupado, onVerificar, error }: {
+  alertas: readonly PriceAlert[]; boletin: Boletin | null; vistoAntes?: string | null; moderar: boolean; ocupado: string | null
   onVerificar: (id: string) => void; error: string
 }) {
   const [filtro, setFiltro] = useState<FiltroMuro>('todas')
@@ -42,7 +42,7 @@ export function MuroRadar({ alertas, boletin, moderar, ocupado, onVerificar, err
       <div className="grid gap-3 md:grid-cols-2">
         {visibles.map((i) => i.tipo === 'boletin'
           ? <TarjetaBoletin key={i.nota.id} nota={i.nota} origen={boletin?.origen ?? 'local'} />
-          : <TarjetaAlerta key={i.alerta.id} alerta={i.alerta} moderar={moderar} ocupado={ocupado} onVerificar={onVerificar} />)}
+          : <TarjetaAlerta key={i.alerta.id} alerta={i.alerta} nueva={esAlertaNueva(i.alerta, vistoAntes)} moderar={moderar} ocupado={ocupado} onVerificar={onVerificar} />)}
       </div>
       {error && (
         <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#fff4d6] p-3 font-semibold text-aviso">

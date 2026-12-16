@@ -36,7 +36,14 @@ export function useNoLeidosRadar(enRadar: boolean): string | null {
     }
   }, [])
 
-  useEffect(() => { if (enRadar) marcarRadarLeido() }, [enRadar])
+  // Leído = lo publicado hasta la hora de entrar; se guarda al salir del Radar o al cerrar la página.
+  useEffect(() => {
+    if (!enRadar) return
+    const entrada = new Date()
+    const guardar = () => marcarRadarLeido(entrada)
+    window.addEventListener('pagehide', guardar)
+    return () => { window.removeEventListener('pagehide', guardar); guardar() }
+  }, [enRadar])
 
   return globo && !enRadar ? insigniaNovedades(fechas, visita) : null
 }

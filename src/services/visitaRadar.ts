@@ -8,7 +8,7 @@ export function leerVisitaRadar(): string | null {
   return v && !Number.isNaN(Date.parse(v)) ? v : null
 }
 
-/** Marca todo como leído (al entrar al Radar). */
+/** Marca como leído lo publicado hasta `ahora` (el shell pasa la hora de entrada al salir del Radar). */
 export function marcarRadarLeido(ahora: Date = new Date()): void {
   if (typeof localStorage === 'undefined') return
   localStorage.setItem(CLAVE_VISITA_RADAR, ahora.toISOString())

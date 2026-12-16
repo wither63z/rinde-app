@@ -27,15 +27,15 @@ const TEMA = { precios: 'Precios', ahorro: 'Ahorro', consumo: 'Consumo responsab
  * Reporte comunitario, legible al recorrer la lista: qué producto, qué se encontró, dónde y cuándo.
  * El origen («Reporte de la comunidad») lo distingue del boletín con fuentes.
  */
-export function TarjetaAlerta({ alerta, moderar, ocupado, onVerificar }: {
-  alerta: PriceAlert; moderar: boolean; ocupado: string | null; onVerificar: (id: string) => void
+export function TarjetaAlerta({ alerta, nueva = false, moderar, ocupado, onVerificar }: {
+  alerta: PriceAlert; nueva?: boolean; moderar: boolean; ocupado: string | null; onVerificar: (id: string) => void
 }) {
   // La antigüedad cuenta desde que se vio el precio; verificarlo hoy no lo vuelve reciente.
   const f = frescura(alerta.created_at)
   const { Icono, clase } = TIPO[alerta.alert_type]
   return (
     <article className={`panel-rinde ${f.vencido ? 'bg-niebla' : ''}`}>
-      <p className="flex items-center gap-1.5 text-xs font-semibold text-gris"><Users aria-hidden="true" size={14} /> Reporte de la comunidad{alerta.status === 'pendiente' ? ' · sin verificar' : ''}</p>
+      <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-gris">{nueva && <span className="rounded-md bg-tinta px-1.5 py-0.5 text-white">Nuevo</span>}<Users aria-hidden="true" size={14} /> Reporte de la comunidad{alerta.status === 'pendiente' ? ' · sin verificar' : ''}</p>
       <h4 className="mt-1 text-lg font-semibold">{alerta.product_name}</h4>
       <p className={`mt-1 inline-flex items-center gap-1.5 rounded-lg border border-current px-2 py-1 text-sm font-bold ${f.vencido ? 'text-gris' : clase}`}>
         <Icono aria-hidden="true" size={16} /> {TIPO_ALERTA[alerta.alert_type]}

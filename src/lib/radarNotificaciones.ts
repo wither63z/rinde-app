@@ -41,3 +41,12 @@ export function filtrarMuro(items: readonly ItemMuro[], filtro: FiltroMuro): Ite
   const tipos = TIPOS_POR_FILTRO[filtro]
   return items.filter((i) => i.tipo === 'alerta' && tipos.includes(i.alerta.alert_type))
 }
+
+/**
+ * Entrada: alerta y la visita al Radar anterior a esta (null si nunca entró)
+ * Proceso: misma regla que el contador (verificada y publicada después de esa visita)
+ * Salida: si se marca como «Nuevo» en el muro
+ */
+export function esAlertaNueva(alerta: Pick<PriceAlert, 'status' | 'created_at' | 'verified_at'>, vistoAntes: string | null): boolean {
+  return alerta.status === 'verificado' && contarNuevas([alerta.verified_at ?? alerta.created_at], vistoAntes) === 1
+}
