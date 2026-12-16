@@ -6,6 +6,9 @@ const pendiente = (id: string, product_name: string, dias: number) => ({
   id, product_name, category: 'despensa', alert_type: 'oferta_falsa', status: 'pendiente',
   description: 'El paquete grande cuesta más por gramo.', created_at: new Date(Date.now() - dias * DIA).toISOString(), verified_at: null,
 })
+// Un boletín de IA posterior a la visita tampoco debe sumar al globo.
+const IA = { generado: new Date(Date.now() + 60_000).toISOString(), origen: 'ia', notas: [{ id: 'i1', titulo: 'Resumen ficticio de IA', resumen: 'Resumen.',
+  tema: 'precios', fecha: '2026-12-15', fuente: { nombre: 'medio.ec', url: 'https://medio.ec/ia' } }] }
 const RSS = { generado: new Date().toISOString(), origen: 'rss', notas: [{ id: 'r1', titulo: 'Titular ficticio de precios', resumen: 'Resumen ficticio.',
   tema: 'precios', fecha: '2026-12-15', fuente: { nombre: 'medio.ec', url: 'https://medio.ec/nota' } }] }
 
@@ -15,7 +18,8 @@ const escaner = (p: Page) => nav(p).getByRole('button', { name: 'Escáner', exac
 const insignia = (p: Page) => radar(p).locator('span.bg-oferta')
 
 test('recorrido de una alerta: pendiente, verificada, una sola vez, contador y persistencia', async ({ page }) => {
-  await page.route('**/api/gemini/boletin', (r) => r.fulfill({ json: RSS }))
+  let boletin: object = IA
+  await page.route('**/api/gemini/boletin', (r) => r.fulfill({ json: boletin }))
   await page.addInitScript(([a, b]) => {
     if (localStorage.getItem('rinde:mock:v1')) return
     localStorage.setItem('rinde:mock:v1', JSON.stringify({ scans: [], alerts: [a, b] }))
@@ -23,9 +27,11 @@ test('recorrido de una alerta: pendiente, verificada, una sola vez, contador y p
   }, [pendiente('p1', 'Galletas Prueba', 3), pendiente('p2', 'Leche Prueba', 2)])
   await page.goto('/app/')
 
-  // Pendientes, RSS y ejemplos anteriores a la visita no cuentan: el contador parte de cero.
-  await expect(page.getByText('Titular ficticio de precios')).toHaveCount(0)
+  // Pendientes, boletín de IA y ejemplos anteriores a la visita no cuentan: el contador parte de cero.
   await expect(insignia(page)).toHaveCount(0)
+  boletin = RSS
+  await page.reload()
+  await expect(insignia(page)).toHaveCount(0) // RSS tampoco
 
   await radar(page).click()
   const muro = page.getByRole('region', { name: /Muro/ })
@@ -38,7 +44,11 @@ test('recorrido de una alerta: pendiente, verificada, una sola vez, contador y p
   }
   await page.getByRole('checkbox', { name: 'Simular vista de inspector' }).uncheck()
 
-  // Fuera del Radar, las dos verificadas cuentan una vez cada una.
+  // Al salir del Radar el globo queda limpio; al volver a la app se refresca y cuenta las dos verificadas.
+  await escaner(page).click()
+  await expect(insignia(page)).toHaveCount(0)
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(insignia(page)).toHaveText('2')
   await page.reload()
   await expect(insignia(page)).toHaveText('2')
   await radar(page).click()

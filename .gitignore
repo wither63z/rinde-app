@@ -53,3 +53,5 @@ src/expo/archivo.generated.css
 /android/
 /ios/
 dist-android
+# Variables locales de wrangler dev (ver worker/.dev.vars.example)
+.dev.vars
