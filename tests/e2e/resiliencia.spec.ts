@@ -56,7 +56,7 @@ test('una respuesta tardía no reaparece tras salir de la pantalla', async ({ pa
   await expect(page.getByRole('button', { name: 'Leyendo etiquetas…' })).toBeVisible()
 
   const nav = page.getByRole('navigation', { name: 'Secciones de Rinde' })
-  await nav.getByRole('button', { name: 'Manual', exact: true }).click()
+  await page.getByRole('button', { name: 'Escribir los precios a mano' }).click()
   await expect(page.getByRole('heading', { name: 'Comparar productos' })).toBeVisible()
   await nav.getByRole('button', { name: 'Escáner', exact: true }).click()
   await page.waitForTimeout(2000)

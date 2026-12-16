@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ListaPresupuesto } from '../../components/ListaPresupuesto'
-import { agregarItem, exportarTexto, fijarPresupuesto, importarTexto, quitarItem } from '../../lib/listaCompra'
+import { agregarItem, cambiarPrecio, exportarTexto, fijarPresupuesto, importarTexto, quitarItem } from '../../lib/listaCompra'
 import type { ListaCompra } from '../../schemas/listaCompra.schemas'
 import { actualizarLista, EVENTO_LISTA, guardarLista, leerLista, nuevoIdItem } from '../../services/listaLocal'
 
@@ -26,6 +26,7 @@ export function BloqueLista() {
       onPresupuesto={(usd) => cambiar((l) => fijarPresupuesto(l, usd))}
       onAgregar={(item) => cambiar((l) => agregarItem(l, item, nuevoIdItem()))}
       onQuitar={(id) => cambiar((l) => quitarItem(l, id))}
+      onPrecio={(id, usd) => cambiar((l) => cambiarPrecio(l, id, usd))}
       onCopiar={async () => {
         try {
           await navigator.clipboard.writeText(exportarTexto(lista))

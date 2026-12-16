@@ -33,26 +33,26 @@ async function expectUsableAtBottom(page: Page, lastControl: Locator, navigation
 }
 
 for (const size of sizes) {
-  test(`las cinco pantallas son utilizables a ${size.width}×${size.height}`, async ({ page }) => {
+  test(`las pantallas son utilizables a ${size.width}×${size.height}`, async ({ page }) => {
     await page.setViewportSize(size)
     await page.goto('/app/')
     const nav = page.getByRole('navigation', { name: 'Secciones de Rinde' })
     await expect(page.getByRole('heading', { name: 'Duelo en pasillo' })).toBeVisible()
     await expectUsableAtBottom(page, page.getByRole('button', { name: /Probar ejemplo: Detergente/ }), nav)
 
-    await nav.getByRole('button', { name: 'Manual', exact: true }).click()
+    await page.getByRole('button', { name: 'Escribir los precios a mano' }).click()
     await expectUsableAtBottom(page, page.getByRole('button', { name: 'Guardar comparación' }), nav)
 
     await nav.getByRole('button', { name: 'Radar', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Top de la semana' })).toBeVisible()
     await expectUsableAtBottom(page, page.getByRole('button', { name: 'Enviar reporte' }), nav)
 
-    await nav.getByRole('button', { name: 'Rindi', exact: true }).click()
+    await page.getByRole('button', { name: 'Abrir Rindi, tu ayudante' }).click()
     await expect(page.getByRole('heading', { name: 'Preguntas rápidas' })).toBeVisible()
     await expectUsableAtBottom(page, page.getByRole('button', { name: 'Preguntar' }), nav)
 
     await nav.getByRole('button', { name: 'Cuenta', exact: true }).click()
     await expect(page.getByRole('region', { name: 'Estado del servicio' })).toBeVisible()
-    await expectUsableAtBottom(page, page.getByRole('button', { name: 'Abrir Rindi' }), nav)
+    await expectUsableAtBottom(page, page.getByRole('button', { name: 'Abrir Rindi', exact: true }), nav)
   })
 }

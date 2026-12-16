@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { SkeletonPantalla } from './features/shell/SkeletonPantallas'
 import { useEntornoExpo } from './expo/entorno'
 import { supabase } from './services/supabaseClient'
@@ -13,6 +13,9 @@ import { isGeminiConfigured } from './services/geminiRinde'
 import { ScannerScreen } from './features/scanner/ScannerScreen'
 
 import { useAccount } from './pages/useAccount'
+import { usePreferencias } from './pages/usePreferencias'
+import { RindiFlotante } from './features/shell/RindiFlotante'
+import { RecorridoGuiado } from './features/tour/RecorridoGuiado'
 import { useSesion } from './features/sesion/contexto'
 import { PantallaIngreso } from './features/sesion/PantallaIngreso'
 import type { ProductInput } from './schemas/rinde.schemas'
@@ -46,6 +49,8 @@ function useOnline() {
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('escaner')
+  // Cada sección abre desde arriba: volver de Cuenta no deja el Escáner a media página.
+  useEffect(() => { window.scrollTo(0, 0) }, [tab])
   const [draft, setDraft] = useState<readonly Partial<ProductInput>[]>([])
   useAplicarPreferencias()
   useVibracionToques()
@@ -58,6 +63,9 @@ export default function App() {
   const { user, isInspector } = useAccount(supabase)
   const sesion = useSesion()
   const insigniaRadar = useNoLeidosRadar(tab === 'radar')
+  const { prefs } = usePreferencias()
+  const [recorrido, setRecorrido] = useState<number | null>(null)
+  const salirRecorrido = useCallback(() => setRecorrido(null), [])
 
   function openManual(products: readonly Partial<ProductInput>[]) {
     setDraft(products)
@@ -86,13 +94,20 @@ export default function App() {
             {moduloActivo('casos_sin_internet') && <CasosOffline onProbar={openManual} />}
           </div>
         )}
-        {tab === 'manual' && <ManualComparisonPage initialProducts={draft} />}
+        {tab === 'manual' && (
+          <div className="space-y-4">
+            <button type="button" onClick={() => setTab('escaner')} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Volver al Escáner</button>
+            <ManualComparisonPage initialProducts={draft} />
+          </div>
+        )}
         {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} onOpenScanner={() => setTab('escaner')} />}
-        {tab === 'rindi' && <RindiPage onIr={setTab} />}
+        {tab === 'rindi' && <RindiPage onIr={setTab} onRecorrido={() => setRecorrido(0)} />}
         {tab === 'cuenta' && <AccountPage conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} onAbrirRindi={() => setTab('rindi')} />}
         </Suspense>
       </main>
-      <BarraInferior actual={tab} onIr={setTab} insignias={{ radar: insigniaRadar }} />
+      {!prefs.rindiEnBarra && tab !== 'rindi' && <RindiFlotante onAbrir={() => setTab('rindi')} />}
+      {recorrido !== null && <RecorridoGuiado paso={recorrido} onPaso={setRecorrido} onSalir={salirRecorrido} onIr={setTab} />}
+      <BarraInferior actual={tab} onIr={setTab} insignias={{ radar: insigniaRadar }} conRindi={prefs.rindiEnBarra} />
     </div>
   )
 }

@@ -37,14 +37,23 @@ La app y la landing comparten esta marca. Fuente de verdad de los tokens: `src/i
 
 ## Componentes
 - **Encabezado:** logo (cuadro `tinta` con «R» `percha`, regla y check `rinde` + «Rinde» en `titular`) y un punto de estado con texto corto: verde «Listo», ámbar «Sin conexión», gris «Solo manual» (sin IA). El detalle técnico va en Cuenta.
-- **Barra inferior fija:** 4 destinos (Escáner, Manual, Radar, Cuenta) con icono `lucide-react` + etiqueta, `aria-current="page"` en el activo (pastilla `tinta`). Respeta `safe-area-inset-bottom`.
+- **Barra inferior fija:** 5 destinos (Escáner, Manual, Radar, Rindi, Cuenta) con icono `lucide-react` + etiqueta, `aria-current="page"` en el activo (pastilla `tinta`). Respeta `safe-area-inset-bottom`.
 - **Duelo A · VS · B:** dos visores `rounded-[20px]` con fondo `niebla`, insignia `percha` «A»/«B», icono de cámara en círculo y, con foto, la imagen a sangre y la insignia encima. Entre ambos, un círculo `VS` en `tinta`.
 - **CTA primario:** `tinta`, texto blanco, alto 52 px, ancho completo; estado ocupado con texto («Leyendo etiquetas…»), nunca solo spinner.
-- **Veredicto:** tarjeta con borde izquierdo de 6 px del color semántico y el texto del veredicto en `precio`.
+- **Veredicto (`ResultadoComparacion`, igual en Escáner, Manual y Radar):** `resultado-rinde` con borde izquierdo de 6 px. Orden fijo: «Conviene A» en `veredicto-rinde` con icono → ahorro en una frase → tabla con los dos costos comparables (ganador primero, números a la derecha, tabulares) → condición del ahorro («vale si llevas 3 unidades») con icono de información. Empate: icono `=` y «Da igual cuál lleves». Sin veredicto (falta un producto, unidades distintas): fondo `#fff4d6`, icono de alerta y qué hacer.
 - **Avisos:** fondo `#fff4d6`, texto `aviso`, acción secundaria a la derecha.
 - **Casos offline:** carrusel horizontal con `scroll-snap`, tarjetas de 80 % de ancho con el veredicto y «Probar».
 
 - **Iconografía:** cero emojis y cero símbolos Unicode como iconos (⚠, ⇄, →) en la interfaz. Iconos funcionales solo con `lucide-react` (ya instalado; trazo 2–2,25, `aria-hidden` si hay texto al lado). Ilustraciones solo con los componentes SVG de `src/components/illustrations/` (`CompareDuelIllustration`, `SmartSavingsIllustration`, `FakeOfferAlertIllustration`), que aceptan `size` y `className` y usan los tokens de marca. Lo comprueba `scripts/verificar-emojis.mjs` dentro de `npm run verificar`.
+
+## Dirección visual v2 (dic. 2026)
+Una etiqueta de percha que habla claro. Se conserva la identidad: tinta, amarillo percha, verde ahorro y Archivo.
+- **Paleta:** sin colores nuevos. Verde `rinde` solo en el ganador y su cifra; el perdedor va en `tinta`, nunca en rojo. Amarillo `percha` solo para las letras A/B y la marca.
+- **Tipografía:** tres niveles por pantalla como máximo: veredicto (`veredicto-rinde`, 30 px), cifra (`precio`, 24 px), cuerpo (16 px). Los números van tabulares y alineados a la derecha, con su referencia debajo («por 100 g»).
+- **Unidad comparable:** g y ml se muestran por 100 (`costoComparable`); unidades y usos, por unidad. Es solo formato: el ganador y el % salen de `calculateRealCost`.
+- **Espaciado:** 16 px dentro de tarjetas, 24 px entre bloques, filas de tabla de 12 px arriba y abajo. Una tarjeta por idea, no tarjetas dentro de tarjetas.
+- **Estados:** listo (verde + check), empate (tinta + `=`), por revisar (ámbar + alerta), error de red (ámbar + qué hacer y salida a Manual). Siempre icono + texto.
+- **Ilustraciones:** solo en estados vacíos y en la landing, nunca junto a un número que hay que leer. Productos de demostración ficticios (nada de marcas reales ni fotos de tiendas).
 
 ## No hacer
 Degradados morados, sombras grandes en todo, emojis como iconos, píldoras técnicas, texto gris claro sobre blanco, animaciones que no respeten `prefers-reduced-motion`.

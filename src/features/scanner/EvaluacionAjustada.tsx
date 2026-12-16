@@ -22,7 +22,7 @@ export function EvaluacionAjustada({ ajustes, onCambio, ev, ajustado }: Props) {
     <div className="panel-rinde">
       <button type="button" aria-expanded={abierto} aria-controls="ajustes-escaner" onClick={() => setAbierto((v) => !v)}
         className="flex min-h-11 w-full items-center justify-between gap-2 text-left font-semibold">
-        <span className="flex items-center gap-2"><SlidersHorizontal aria-hidden="true" size={18} /> Ajustar impuesto o promo</span>
+        <span className="flex items-center gap-2"><SlidersHorizontal aria-hidden="true" size={18} /> ¿Hay promoción (2x1, 3x2) o falta el IVA?</span>
         <ChevronDown aria-hidden="true" size={18} className={`transition-transform ${abierto ? 'rotate-180' : ''}`} />
       </button>
       {abierto && (
@@ -37,9 +37,8 @@ export function EvaluacionAjustada({ ajustes, onCambio, ev, ajustado }: Props) {
       )}
       <div aria-live="polite" className="space-y-1 empty:hidden [&:not(:empty)]:mt-3">
         {ajustado && ev?.ok && (
-          <p className="precio rounded-xl border-l-[6px] border-rinde bg-niebla p-3 text-lg text-rinde">
-            Con tus ajustes: {verdictText(ev.comparacion)}
-          </p>
+          // El veredicto visible está arriba (DuelResult); aquí solo se anuncia el cambio.
+          <p className="sr-only">Con tus ajustes: {verdictText(ev.comparacion)}</p>
         )}
         {ev?.ok && ev.proyeccion4Compras > 0 && (
           <p className="text-sm text-tinta">

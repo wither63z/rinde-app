@@ -3,10 +3,17 @@ import { AvatarRindi } from '../components/rindi/AvatarRindi'
 import { AtajosRindi } from '../components/rindi/AtajosRindi'
 import { ConsultaRindi } from '../components/rindi/ConsultaRindi'
 import type { DestinoGuia, RespuestaGuia } from '../schemas/guia.schemas'
+import { InvitacionRecorrido } from '../components/rindi/InvitacionRecorrido'
+import { SaludoRindi } from '../components/rindi/SaludoRindi'
+import { vibrar } from '../services/vibracion'
 import { preguntarRindi } from '../services/guiaRindi'
 
+/** Un toque leve cada dos letras mientras Rindi escribe (respeta «Vibración al tocar»). */
+let letras = 0
+const vibrarLetra = (letra: string) => { if (letra.trim() && ++letras % 2 === 0) vibrar('leve') }
+
 /** Rindi: asistente de Rinde. Preguntas rápidas locales y consulta corta protegida en el Worker. */
-export function RindiPage({ onIr }: { onIr: (d: DestinoGuia) => void }) {
+export function RindiPage({ onIr, onRecorrido }: { onIr: (d: DestinoGuia) => void; onRecorrido?: () => void }) {
   const [ocupado, setOcupado] = useState(false)
   const [respuesta, setRespuesta] = useState<RespuestaGuia | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -34,13 +41,14 @@ export function RindiPage({ onIr }: { onIr: (d: DestinoGuia) => void }) {
 
   return (
     <div className="space-y-5">
-      <header className="flex items-start gap-3">
-        <AvatarRindi feliz={feliz} />
+      <header data-tour="rindi" className="flex items-start gap-3">
+        <AvatarRindi feliz={feliz} pensando={ocupado} />
         <div>
           <h2 className="titular text-2xl">Rindi</h2>
-          <p className="text-gris">¡Hola! Soy Rindi, ¿en qué puedo ayudarte hoy?</p>
+          <SaludoRindi alEscribir={vibrarLetra} />
         </div>
       </header>
+      {onRecorrido && <InvitacionRecorrido onEmpezar={onRecorrido} />}
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
         <AtajosRindi onIr={onIr} onRespuesta={alegrar} />
         <ConsultaRindi onPreguntar={(t) => void preguntar(t)} onIr={onIr} ocupado={ocupado} respuesta={respuesta} error={error} />

@@ -28,6 +28,11 @@ export function frescura(fechaIso: string, ahora: Date = new Date()): Frescura {
   return { texto, dias, vencido: dias > DIAS_VENCIMIENTO }
 }
 
+/** Fecha límite (ISO) para verificar: un reporte más viejo ya no recibe el sello de verificado. */
+export function limiteVerificacion(ahora: Date = new Date()): string {
+  return new Date(ahora.getTime() - (DIAS_VENCIMIENTO + 1) * DIA_MS).toISOString()
+}
+
 /** Contador de novedades frente a rinde:radar_visto_en:v1: "1"…"9", "+9" o null. */
 export function insigniaNovedades(fechas: readonly string[], vistoEn: string | null): string | null {
   return textoInsignia(contarNuevas(fechas, vistoEn))

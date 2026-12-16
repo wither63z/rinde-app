@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PriceAlert } from '../types/repositorio'
-import { contarNuevas, filtrarMuro, textoInsignia, type ItemMuro } from './radarNotificaciones'
+import { contarNuevas, esAlertaNueva, fechasParaContador, filtrarMuro, refrescarConteo, textoInsignia, type ItemMuro } from './radarNotificaciones'
 
 const alerta = (id: string, alert_type: PriceAlert['alert_type']): ItemMuro => ({
   tipo: 'alerta',
@@ -38,4 +38,34 @@ describe('filtrarMuro', () => {
   it('engaños = oferta engañosa y cobro irregular', () => expect(ids('engaños')).toEqual(['b', 'd']))
   it('trae_menos = reduflación', () => expect(ids('trae_menos')).toEqual(['c']))
   it('boletin_ia = solo notas', () => expect(ids('boletin_ia')).toEqual(['n1']))
+})
+
+describe('esAlertaNueva', () => {
+  const visita = '2026-12-10T00:00:00.000Z'
+  const a = (status: PriceAlert['status'], created_at: string, verified_at: string | null) => ({ status, created_at, verified_at })
+  it('verificada después de la visita: nueva, aunque el reporte sea anterior', () =>
+    expect(esAlertaNueva(a('verificado', '2026-12-01T00:00:00.000Z', '2026-12-11T00:00:00.000Z'), visita)).toBe(true))
+  it('verificada antes de la visita: leída', () =>
+    expect(esAlertaNueva(a('verificado', '2026-12-01T00:00:00.000Z', '2026-12-09T00:00:00.000Z'), visita)).toBe(false))
+  it('pendiente nunca es nueva; sin visita previa toda verificada lo es', () => {
+    expect(esAlertaNueva(a('pendiente', '2026-12-11T00:00:00.000Z', null), visita)).toBe(false)
+    expect(esAlertaNueva(a('verificado', '2026-12-01T00:00:00.000Z', null), null)).toBe(true)
+  })
+})
+
+describe('contador del Radar', () => {
+  const v = (id: string, status: PriceAlert['status'], verified_at: string | null) => ({ id, status, created_at: '2026-12-01T00:00:00.000Z', verified_at })
+  it('solo cuenta alertas verificadas, con su fecha de publicación', () =>
+    expect(fechasParaContador([v('a', 'verificado', '2026-12-11T00:00:00.000Z'), v('b', 'pendiente', null), v('c', 'verificado', null)]))
+      .toEqual(['2026-12-11T00:00:00.000Z', '2026-12-01T00:00:00.000Z']))
+  it('al refrescar aplica las fechas nuevas', async () => {
+    let fechas: string[] = ['viejo']
+    await refrescarConteo(async () => [v('a', 'verificado', '2026-12-11T00:00:00.000Z')] as PriceAlert[], (f) => { fechas = f })
+    expect(fechas).toEqual(['2026-12-11T00:00:00.000Z'])
+  })
+  it('si la consulta falla conserva el último estado', async () => {
+    let fechas: string[] = ['2026-12-11T00:00:00.000Z']
+    await expect(refrescarConteo(() => Promise.reject(new Error('sin red')), (f) => { fechas = f })).resolves.toBeUndefined()
+    expect(fechas).toEqual(['2026-12-11T00:00:00.000Z'])
+  })
 })

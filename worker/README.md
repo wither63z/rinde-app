@@ -15,7 +15,7 @@ App (web / APK) ──POST /api/gemini/scan + JWT de Supabase──▶ Worker �
 | Sesión de Supabase obligatoria (401 si no) | `worker/src/scanHandler.ts` |
 | Cupo por usuario: 30 lecturas/hora, durable | `supabase/migrations/0003_gemini_quota.sql` |
 | 1–2 fotos, ≤ ~1,5 MB c/u, JPEG/PNG/WebP verificado por firma | `server/scanContract.ts` |
-| CORS solo para orígenes permitidos | `ALLOWED_ORIGINS` en `wrangler.toml` |
+| CORS solo para orígenes permitidos | `ALLOWED_ORIGINS`: producción en `wrangler.toml`; desarrollo en `.dev.vars` (ver `.dev.vars.example`) |
 | Errores del proveedor sin detalles internos | `providerStatusToHttp()` |
 
 El contrato JSON de Gemini no cambia: el Worker devuelve `{ text }` y el cliente valida con `aiScanResponseSchema` y calcula con `calculateRealCost()`.

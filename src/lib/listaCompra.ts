@@ -22,6 +22,11 @@ export function agregarItem(lista: ListaCompra, item: NuevoItem, id: string): Li
 export function quitarItem(lista: ListaCompra, id: string): ListaCompra {
   return { ...lista, items: lista.items.filter((i) => i.id !== id) }
 }
+/** Entrada: lista, id y lo que de verdad pagaste · Proceso: valida (finito, ≥ 0) y redondea · Salida: lista con el precio corregido. */
+export function cambiarPrecio(lista: ListaCompra, id: string, precio: number): ListaCompra {
+  if (!Number.isFinite(precio) || precio < 0) return lista
+  return { ...lista, items: lista.items.map((i) => (i.id === id ? { ...i, precio: redondear(precio) } : i)) }
+}
 export function fijarPresupuesto(lista: ListaCompra, presupuesto: number): ListaCompra {
   return { ...lista, presupuesto: Number.isFinite(presupuesto) && presupuesto > 0 ? redondear(presupuesto) : 0 }
 }

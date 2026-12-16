@@ -12,6 +12,8 @@ import { actualizarLista, nuevoIdItem } from '../../services/listaLocal'
 import { obtenerRepositorio } from '../../services/repositorio'
 import { AvisoReduflacion } from './AvisoReduflacion'
 import { EvaluacionAjustada } from './EvaluacionAjustada'
+import { DuelResult } from './DuelResult'
+import type { DuelState } from './useDuelScan'
 import { FrenteAHistorial } from './FrenteAHistorial'
 import type { DatosInicio } from './useDatosInicio'
 
@@ -19,6 +21,8 @@ interface Props {
   a: AiProductExtraction | null
   b: AiProductExtraction | null
   datos: DatosInicio
+  outcome: Extract<DuelState, { fase: 'resultado' }>['outcome']
+  conFoto: { A: boolean; B: boolean }
 }
 
 /**
@@ -26,7 +30,7 @@ interface Props {
  * Proceso: ajustes de unidad, IVA y promo → evaluarDuelo (aritmética en src/lib)
  * Salida: veredicto ajustado, guardado del duelo y aviso de reduflación
  */
-export function AccionesResultado({ a, b, datos }: Props) {
+export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
   const [category, setCategory] = useState<Category>('otro')
   const [estado, setEstado] = useState<'listo' | 'guardando' | 'guardado'>('listo')
   const [error, setError] = useState<string | null>(null)
@@ -76,8 +80,9 @@ export function AccionesResultado({ a, b, datos }: Props) {
 
   return (
     <div className="space-y-3">
+      <DuelResult outcome={outcome} conFoto={conFoto} ajuste={ajustado && ev?.ok ? ev : undefined}
+        ajustes={a && b ? <EvaluacionAjustada ajustes={ajustes} onCambio={cambiar} ev={ev} ajustado={ajustado} /> : null} />
       {frente && <FrenteAHistorial frente={frente} />}
-      {a && b && <EvaluacionAjustada ajustes={ajustes} onCambio={cambiar} ev={ev} ajustado={ajustado} />}
       {ev?.ok && (
         <div className="grid grid-cols-[1fr_auto] items-end gap-2">
           <label className="block space-y-1.5 text-sm font-semibold">
