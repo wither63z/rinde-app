@@ -31,7 +31,7 @@ describe('handleBoletin', () => {
   it('200 cacheable con noticias verificadas', async () => {
     const r = await handleBoletin(req(), deps(), CFG)
     expect(r.status).toBe(200)
-    expect(r.headers.get('Cache-Control')).toContain('max-age=43200')
+    expect(r.headers.get('Cache-Control')).toContain('max-age=21600')
     expect(await r.json()).toMatchObject({ origen: 'ia', notas: [{ fecha: '2026-03-10' }] })
   })
   it('502 si no queda ninguna noticia verificable o Gemini falla', async () => {

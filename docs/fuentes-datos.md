@@ -1,6 +1,6 @@
 # Fuentes gratuitas de productos, precios y noticias
 
-Revisado el 15/12/2026 con consultas reales (curl) donde se indica. Nada de esto está integrado todavía.
+Revisado el 15/12/2026 con consultas reales (curl) donde se indica. Las noticias por RSS ya están en el Worker (worker/src/boletinRss.ts), probadas en local y sin desplegar; lo demás no está integrado.
 
 ## Productos y precios
 
