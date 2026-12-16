@@ -76,8 +76,17 @@ export function elegirNoticias(items: readonly ItemRss[], ahora: Date): Boletin 
 /** Descarga los feeds en paralelo; un feed caído no tumba a los demás. */
 export async function leerFeeds(fetcher: typeof fetch, signal: AbortSignal): Promise<ItemRss[]> {
   const res = await Promise.allSettled(FEEDS_RSS.map(async (f) => {
-    const r = await fetcher(f.url, { signal, headers: { 'User-Agent': 'RindeBoletin/1.0 (+https://github.com/wither63z/rinde-app)' } })
-    return r.ok ? leerFeed(await r.text(), f.nombre) : []
+    const t0 = Date.now()
+    try {
+      const r = await fetcher(f.url, { signal, headers: { 'User-Agent': 'RindeBoletin/1.0 (+https://github.com/wither63z/rinde-app)' } })
+      const items = r.ok ? leerFeed(await r.text(), f.nombre) : []
+      // Diagnóstico acotado: dominio, estado, tiempo y cantidad; nunca el cuerpo.
+      console.log(JSON.stringify({ evento: 'boletin_feed', dominio: f.nombre, estado: r.status, ms: Date.now() - t0, items: items.length }))
+      return items
+    } catch (e) {
+      console.log(JSON.stringify({ evento: 'boletin_feed', dominio: f.nombre, estado: e instanceof Error ? e.name : 'error', ms: Date.now() - t0, items: 0 }))
+      throw e
+    }
   }))
   return res.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
 }
