@@ -5,6 +5,11 @@ import { corsHeaders, json, type ScanConfig } from './scanHandler.ts'
 /** El boletín rota como máximo cada 6 h por centro de datos (Cache API). */
 export const BOLETIN_TTL_S = 6 * 60 * 60
 
+/** Solo un 200 se guarda en caché: un 502 no debe quedarse 6 h en el navegador tapando las noticias. */
+export function cacheBoletin(status: number): string {
+  return status === 200 ? `public, max-age=${BOLETIN_TTL_S}` : 'no-store'
+}
+
 export interface BoletinDeps {
   /** Llama a Gemini con Google Search y devuelve texto + fuentes consultadas. */
   investigar(signal: AbortSignal): Promise<Investigacion>
