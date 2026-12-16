@@ -7,6 +7,7 @@ import ReceiptText from 'lucide-react/icons/receipt-text'
 import TriangleAlert from 'lucide-react/icons/triangle-alert'
 import Users from 'lucide-react/icons/users'
 import ExternalLink from 'lucide-react/icons/external-link'
+import Sparkles from 'lucide-react/icons/sparkles'
 import { TIPO_ALERTA } from '../../lib/etiquetas'
 import { AVISO_VENCIDO, frescura } from '../../lib/frescuraPrecio'
 import type { Boletin, NotaBoletin } from '../../schemas/boletin.schemas'
@@ -56,14 +57,14 @@ export function TarjetaAlerta({ alerta, nueva = false, moderar, ocupado, onVerif
   )
 }
 
-/** Nota del boletín: noticia real resumida por la IA (con medio, fecha y enlace) o consejo local sin conexión. */
+/** Nota del boletín: titular RSS del medio o noticia resumida por la IA (ambos con medio, fecha y enlace), o consejo local sin conexión. */
 export function TarjetaBoletin({ nota, origen }: { nota: NotaBoletin; origen: Boletin['origen'] }) {
   return (
     <article className="panel-rinde border-l-[6px] border-l-percha">
       <p className="flex items-center gap-2 text-xs font-bold">
-        {origen !== 'local'
-          ? <span className="inline-flex items-center gap-1 rounded-md bg-tinta px-1.5 py-0.5 text-white"><Newspaper aria-hidden="true" size={12} /> Noticia con fuente</span>
-          : <span className="rounded-md bg-niebla px-1.5 py-0.5 text-gris">Consejo</span>}
+        {origen === 'rss' && <span className="inline-flex items-center gap-1 rounded-md bg-tinta px-1.5 py-0.5 text-white"><Newspaper aria-hidden="true" size={12} /> Noticia con fuente</span>}
+        {origen === 'ia' && <span className="inline-flex items-center gap-1 rounded-md bg-tinta px-1.5 py-0.5 text-white"><Sparkles aria-hidden="true" size={12} /> Resumen IA</span>}
+        {origen === 'local' && <span className="rounded-md bg-niebla px-1.5 py-0.5 text-gris">Consejo</span>}
         <span className="text-gris">{TEMA[nota.tema]}</span>
       </p>
       <h4 className="mt-1 font-semibold">{nota.titulo}</h4>
