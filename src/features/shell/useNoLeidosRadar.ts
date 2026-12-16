@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { insigniaNovedades } from '../../lib/frescuraPrecio'
-import { obtenerBoletin } from '../../services/boletinRadar'
+import { refrescarConteo } from '../../lib/radarNotificaciones'
 import { EVENTO_PREFERENCIAS, leerPreferencias } from '../../services/preferenciasLocal'
 import { obtenerRepositorio } from '../../services/repositorio'
 import { EVENTO_VISITA_RADAR, leerVisitaRadar, marcarRadarLeido } from '../../services/visitaRadar'
 
 /**
- * Entrada: si el Radar está abierto · Proceso: fechas de alertas verificadas + boletín de la IA frente a la última visita
+ * Entrada: si el Radar está abierto · Proceso: solo alertas comunitarias verificadas frente a la última visita
+ * (las noticias IA/RSS y los consejos no cuentan). Se refresca al abrir, al entrar al Radar y al volver a la app;
+ * si la consulta falla se conserva el último estado
  * Salida: texto de la insignia ("1"…"9", "+9") o null (sin novedades o globo desactivado en Cuenta)
  */
 export function useNoLeidosRadar(enRadar: boolean): string | null {
@@ -14,16 +16,17 @@ export function useNoLeidosRadar(enRadar: boolean): string | null {
   const [visita, setVisita] = useState(leerVisitaRadar)
   const [globo, setGlobo] = useState(() => leerPreferencias().globoRadar)
 
-  useEffect(() => {
-    let activo = true
-    void Promise.allSettled([obtenerRepositorio().listarAlertas({ status: 'verificado' }), obtenerBoletin()]).then(([a, b]) => {
-      if (!activo) return
-      const deAlertas = a.status === 'fulfilled' ? a.value.map((x) => x.verified_at ?? x.created_at) : []
-      const deBoletin = b.status === 'fulfilled' && b.value.origen === 'ia' ? [b.value.generado] : []
-      setFechas([...deAlertas, ...deBoletin])
-    })
-    return () => { activo = false }
+  const refrescar = useCallback(() => {
+    void refrescarConteo(() => obtenerRepositorio().listarAlertas({ status: 'verificado' }), setFechas)
   }, [])
+
+  useEffect(() => { if (enRadar) refrescar() }, [enRadar, refrescar])
+  useEffect(() => {
+    refrescar()
+    const alVolver = () => { if (document.visibilityState === 'visible') refrescar() }
+    document.addEventListener('visibilitychange', alVolver)
+    return () => document.removeEventListener('visibilitychange', alVolver)
+  }, [refrescar])
 
   useEffect(() => {
     const alVisitar = () => setVisita(leerVisitaRadar())

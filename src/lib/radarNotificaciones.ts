@@ -50,3 +50,16 @@ export function filtrarMuro(items: readonly ItemMuro[], filtro: FiltroMuro): Ite
 export function esAlertaNueva(alerta: Pick<PriceAlert, 'status' | 'created_at' | 'verified_at'>, vistoAntes: string | null): boolean {
   return alerta.status === 'verificado' && contarNuevas([alerta.verified_at ?? alerta.created_at], vistoAntes) === 1
 }
+
+/** Entrada: alertas · Salida: fechas de publicación de las verificadas (lo único que cuenta el globo del Radar). */
+export function fechasParaContador(alertas: readonly Pick<PriceAlert, 'status' | 'created_at' | 'verified_at'>[]): string[] {
+  return alertas.filter((a) => a.status === 'verificado').map((a) => a.verified_at ?? a.created_at)
+}
+
+/**
+ * Entrada: consulta de alertas y cómo aplicar las fechas · Proceso: aplica solo si la consulta responde
+ * Salida: promesa que nunca rechaza (si falla, quien llama conserva el último conteo)
+ */
+export async function refrescarConteo(consulta: () => Promise<readonly PriceAlert[]>, aplicar: (fechas: string[]) => void): Promise<void> {
+  try { aplicar(fechasParaContador(await consulta())) } catch { /* sin red: se queda el último estado */ }
+}
