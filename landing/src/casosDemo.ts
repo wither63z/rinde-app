@@ -1,5 +1,5 @@
 import { offlineComparisons } from '../../src/data/offlineComparisons'
-import { calculateRealCost, verdictText } from '../../src/lib/calculateRealCost'
+import { calculateRealCost } from '../../src/lib/calculateRealCost'
 import { detectarReduflacion } from '../../src/lib/reduflacion'
 import type { Scan } from '../../src/types/repositorio'
 
@@ -19,7 +19,9 @@ export interface CasoDemo {
   boton: string
   unidad: string
   lados: [LadoDemo, LadoDemo]
-  veredicto: string
+  /** Veredicto destacado y su motivo en una frase. */
+  titular: string
+  motivo: string
   tono: 'rinde' | 'oferta'
 }
 
@@ -31,7 +33,9 @@ function casoFormato(): CasoDemo | null {
   if (!r.ok) return null
   const ganaA = r.winner === 'A'
   return {
-    id: 'formato', boton: 'Formato ahorro', unidad: 'lavada', tono: 'rinde', veredicto: verdictText(r),
+    id: 'formato', boton: 'Formato ahorro', unidad: 'lavada', tono: 'rinde',
+    titular: `Conviene ${r.winner === 'B' ? 'B' : 'A'}`,
+    motivo: `Con ${ganaA ? 'A' : 'B'} pagas ${Math.round(r.savingsPercent)} % menos por lavada, aunque el «formato ahorro» parezca la mejor compra.`,
     lados: [
       { letra: 'A', nombre: 'Detergente 1 kg', precio: c.productA.price, detalle: '20 lavadas', porUnidad: r.a.unitCost, gana: ganaA, sello: ganaA ? 'Rinde más' : 'Sale más caro' },
       { letra: 'B', nombre: 'Formato ahorro 2 kg', precio: c.productB.price, detalle: '35 lavadas', porUnidad: r.b.unitCost, gana: !ganaA, sello: ganaA ? 'Sale más caro' : 'Rinde más' },
@@ -54,7 +58,8 @@ function casoMenos(): CasoDemo | null {
   const masCaro = Math.round(((r.b.unitCost - r.a.unitCost) / r.a.unitCost) * 100)
   return {
     id: 'menos', boton: 'Trae menos que antes', unidad: 'cada 100 g', tono: 'oferta',
-    veredicto: `Trae menos que antes: ${Math.round(red.porcentajePerdido)} % menos galletas por el mismo precio. Pagas ${masCaro} % más por gramo.`,
+    titular: 'Trae menos que antes',
+    motivo: `Mismo precio, ${Math.round(red.porcentajePerdido)} % menos galletas: pagas ${masCaro} % más por gramo.`,
     lados: [
       { letra: 'Tu compra anterior', nombre: 'Galletas Demo', precio: ANTES.price, detalle: `${ANTES.quantity} g`, porUnidad: r.a.unitCost * 100, gana: true, sello: 'Antes' },
       { letra: 'Hoy en la percha', nombre: 'Galletas Demo', precio: AHORA.price, detalle: `${AHORA.quantity} g`, porUnidad: r.b.unitCost * 100, gana: false, sello: 'Trae menos' },

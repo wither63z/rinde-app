@@ -1,3 +1,4 @@
+import { CircleCheckBig, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { costoUnitario, dinero } from '../../src/lib/formato'
 import { CASOS_DEMO, type CasoDemo, type LadoDemo } from './casosDemo'
@@ -36,9 +37,13 @@ export function PhoneDuel() {
             <Etiqueta lado={caso.lados[0]} unidad={caso.unidad} segunda={false} />
             <Etiqueta lado={caso.lados[1]} unidad={caso.unidad} segunda />
           </div>
-          <p aria-live="polite" className={`duel-late mt-5 rounded-lg px-3 py-2.5 text-center text-sm font-bold text-white ${caso.tono === 'rinde' ? 'bg-rinde' : 'bg-oferta'}`}>
-            {caso.veredicto}
-          </p>
+          <div aria-live="polite" className={`duel-late mt-5 rounded-xl border-l-[6px] bg-white p-3 shadow-sm ${caso.tono === 'rinde' ? 'border-rinde' : 'border-oferta'}`}>
+            <p className={`veredicto flex items-center gap-2 text-2xl ${caso.tono === 'rinde' ? 'text-rinde' : 'text-oferta'}`}>
+              {caso.tono === 'rinde' ? <CircleCheckBig aria-hidden="true" className="size-6 shrink-0" /> : <TriangleAlert aria-hidden="true" className="size-6 shrink-0" />}
+              {caso.titular}
+            </p>
+            <p className="mt-1 text-sm leading-snug text-tinta">{caso.motivo}</p>
+          </div>
         </div>
       </div>
       <figcaption className="mt-4 space-y-2">
