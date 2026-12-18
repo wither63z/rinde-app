@@ -9,6 +9,9 @@ export default defineConfig({
     ...devices['Pixel 7'],
     baseURL: url,
     channel: useSystemChrome ? 'chrome' : undefined,
+    // La bienvenida ya vista (su prueba la borra) y sin service worker: page.route debe ver cada petición.
+    storageState: 'tests/e2e/estado-inicial.json',
+    serviceWorkers: 'block',
   },
   webServer: {
     command: 'npm run expo:export -- --pruebas && npx expo serve dist-expo --port 4175',
