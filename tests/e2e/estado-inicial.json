@@ -1,0 +1,6 @@
+{
+  "cookies": [],
+  "origins": [
+    { "origin": "http://127.0.0.1:4175", "localStorage": [{ "name": "rinde:onboarding:v1", "value": "{\"visto\":true}" }] }
+  ]
+}

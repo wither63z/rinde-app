@@ -4,6 +4,7 @@ import { actualizarCodigosDesdeDuelo } from './codigosLocales'
 import { supabase } from './supabaseClient'
 import { crearRepositorioMock } from './repositorioMock'
 import { crearRepositorioSupabase } from './repositorioSupabase'
+import { encolar, estaSincronizando, SinRedError } from './colaSincronizacion'
 
 /**
  * Factory: elige mock o Supabase según VITE_USE_MOCK (por defecto mock si no hay claves).
@@ -24,7 +25,7 @@ export function esErrorDeRed(error: unknown): boolean {
 export function conRespaldo(
   real: RepositorioRinde,
   respaldo: RepositorioRinde,
-  alFallar?: (error: unknown) => void,
+  alFallar?: (error: unknown, metodo: keyof RepositorioRinde, args: unknown[]) => void,
 ): RepositorioRinde {
   const envuelto = { nombre: real.nombre } as RepositorioRinde
   for (const clave of Object.keys(real) as (keyof RepositorioRinde)[]) {
@@ -36,12 +37,20 @@ export function conRespaldo(
         return await metodo(...args)
       } catch (error) {
         if (!esErrorDeRed(error)) throw error
-        alFallar?.(error)
+        alFallar?.(error, clave, args)
         return metodoRespaldo(...args)
       }
     }
   }
   return envuelto
+}
+
+/** Sin red: al sincronizar se corta (sin respaldo); si no, el duelo o reporte queda en rinde:cola:v1. */
+function encolarSinRed(error: unknown, metodo: keyof RepositorioRinde, args: unknown[]) {
+  if (estaSincronizando()) throw new SinRedError()
+  if (metodo === 'guardarEscaneo') encolar('escaneo', args[0])
+  if (metodo === 'reportarAlerta') encolar('alerta', args[0])
+  console.warn('[Rinde] usando respaldo offline', error)
 }
 
 let instancia: RepositorioRinde | null = null
@@ -53,7 +62,7 @@ export function obtenerRepositorio(): RepositorioRinde {
   const base =
     demo || !supabase
       ? mock
-      : conRespaldo(crearRepositorioSupabase(supabase), mock, (e) => console.warn('[Rinde] usando respaldo offline', e))
+      : conRespaldo(crearRepositorioSupabase(supabase), mock, encolarSinRed)
   instancia = conCodigos(base)
   return instancia
 }
