@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "deploy:web": "npm run build && node scripts/copiar-apk.mjs && wrangler deploy -c wrangler.web.toml",
     "apk:preparar": "node scripts/preparar-expo.mjs && expo prebuild --platform android --no-install",
+    "apk:compilar": "node scripts/compilar-apk.mjs",
     "apk:vivo": "npm run expo:android",
     "expo:dev": "expo start",
     "expo:export": "node scripts/exportar-web.mjs",
