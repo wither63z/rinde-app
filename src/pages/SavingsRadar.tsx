@@ -15,12 +15,15 @@ import { matchesSearch } from '../lib/normalizeText'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
 import { obtenerBoletin } from '../services/boletinRadar'
 import { obtenerRepositorio } from '../services/repositorio'
+import { useSesion } from '../features/sesion/contexto'
+import { InvitacionSesion } from '../features/sesion/InvitacionSesion'
 import type { Boletin } from '../schemas/boletin.schemas'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
-export function SavingsRadar({ isInspector = false, onOpenScanner }: {
-  isInspector?: boolean; onOpenScanner: () => void
+export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }: {
+  isInspector?: boolean; onOpenScanner: () => void; onIngresar?: () => void
 }) {
+  const sesion = useSesion()
   const [demoInspector, setDemoInspector] = useState(false)
   const [filtro, setFiltro] = useState<FiltroLugar>({ producto: '', ciudad: '', local: null })
   const query = filtro.producto
@@ -124,7 +127,8 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
       </section>}
       {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
         ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} />}
-      {moduloActivo('radar_reportar') && <PriceAlertForm onReport={report} />}
+      {moduloActivo('radar_reportar') && (sesion.clerk && !sesion.usuario
+        ? <InvitacionSesion motivo="radar" onIngresar={onIngresar} /> : <PriceAlertForm onReport={report} />)}
       <p role="status">{status}</p>
     </div>
   )

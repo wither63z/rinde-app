@@ -9,6 +9,7 @@ import { TarjetaCompras } from '../components/cuenta/TarjetaCompras'
 import { TarjetaDatos } from '../components/cuenta/TarjetaDatos'
 import { aparienciaRinde } from '../features/sesion/apariencia'
 import { useSesion } from '../features/sesion/contexto'
+import { InvitacionSesion } from '../features/sesion/InvitacionSesion'
 import { SkeletonIngreso, SkeletonPerfil } from '../features/shell/SkeletonSesion'
 import { historialCsv, historialJson } from '../lib/exportarHistorial'
 import { descargarTexto } from '../services/descargas'
@@ -34,6 +35,7 @@ function BloqueSesion({ inspector }: { inspector: boolean }) {
   return (
     <div className="space-y-4">
       <Presentacion />
+      <InvitacionSesion motivo="cuenta" />
       {ingresoNativo ? <button type="button" className="boton-rinde" onClick={() => void ingresoNativo()}>Iniciar sesión</button> :
         <SignIn routing="hash" withSignUp appearance={aparienciaRinde} />}
     </div>
