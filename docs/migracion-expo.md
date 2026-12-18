@@ -15,7 +15,7 @@ El esquema de Supabase, las migraciones y el Worker se conservan. El cliente nat
 
 - `npm ci` y `npm run dev` abren el sitio con Expo. `npm run build` exporta a `dist/`.
 - `npm run test:e2e` exporta una copia con datos simulados y prueba esa compilación en Chrome.
-- `npm run apk:preparar` genera el proyecto Android. Allí se ejecuta `./gradlew assembleRelease` (o `.\gradlew.bat assembleRelease` en Windows).
+- `npm run apk:preparar` genera el proyecto Android y `npm run apk:compilar` compila la APK release (solo arm64, librerías comprimidas, ~21 MB: Cloudflare limita cada archivo a 25 MiB). No sirve para celulares de 32 bits ni emuladores x86.
 - `npm run expo:android` genera e instala una compilación local de desarrollo. Para revisar recursos empaquetados sin Gradle, usa `npm run expo:bundle:android`.
 
 En Windows, si Ninja falla por rutas de más de 260 caracteres, instala CMake 3.31.6 en el SDK de Android, habilita las rutas largas y ejecuta `.\gradlew.bat assembleRelease -Pandroid.cmakeVersion=3.31.6` desde `android/`. [Guía de Expo para Windows](https://docs.expo.dev/troubleshooting/windows-long-paths/)
