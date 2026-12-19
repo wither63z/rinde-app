@@ -3,6 +3,7 @@ import PencilLine from 'lucide-react/icons/pencil-line'
 import TriangleAlert from 'lucide-react/icons/triangle-alert'
 import { useEffect, useState } from 'react'
 import type { DuelState } from './useDuelScan'
+import { AvisoSinRed, useSinRed } from './AvisoSinRed'
 
 /** A partir de aquí se ofrece seguir a mano: con señal débil la lectura puede tardar. */
 export const ESPERA_LARGA_MS = 8000
@@ -15,6 +16,7 @@ export function EstadoLectura({ estado, ocupado, puedeReintentar, onReintentar, 
   estado: DuelState; ocupado: boolean; puedeReintentar: boolean
   onReintentar: () => void; onManual?: () => void; onSignIn?: () => void
 }) {
+  const sinRed = useSinRed()
   const [tarda, setTarda] = useState(false)
   useEffect(() => {
     if (!ocupado) return
@@ -37,6 +39,7 @@ export function EstadoLectura({ estado, ocupado, puedeReintentar, onReintentar, 
       </div>
     )
   }
+  if (estado.fase === 'captura' && sinRed && puedeReintentar) return <AvisoSinRed onManual={onManual} />
   if (estado.fase !== 'fallo') return null
   return (
     <div className="space-y-2">
