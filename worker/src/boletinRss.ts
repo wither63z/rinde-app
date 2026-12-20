@@ -36,31 +36,39 @@ export function leerFeed(xml: string, medio: string): ItemRss[] {
   })
 }
 
-const clave = (t: string) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').split(' ').slice(0, 6).join(' ')
+const VACIAS = new Set(['de', 'la', 'el', 'en', 'por', 'con', 'para', 'los', 'las', 'del', 'que', 'un', 'una', 'y', 'a', 'se', 'al'])
+/** Palabras significativas de un titular, sin tildes ni conectores. */
+export const palabras = (t: string) => new Set(t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((p) => p.length > 2 && !VACIAS.has(p)))
+/** Dos titulares hablan de lo mismo si comparten al menos la mitad de sus palabras significativas. */
+export function mismoTema(a: Set<string>, b: Set<string>): boolean {
+  const comunes = [...a].filter((p) => b.has(p)).length
+  return comunes > 0 && comunes / Math.min(a.size, b.size) >= 0.5
+}
+export const MAX_NOTAS = 8
 const tema = (t: string): NotaBoletin['tema'] => (/precio|inflaci|canasta|ipc|iva|arancel|combustible|gasolina|di[eé]sel/i.test(t) ? 'precios' : /ahorr|descuento|subsidio/i.test(t) ? 'ahorro' : 'consumo')
 const recortar = (t: string, max: number) => (t.length <= max ? t : `${t.slice(0, max - 1).trimEnd()}…`)
 
 /**
  * Entrada: ítems de todos los feeds y la hora actual
- * Proceso: solo temas de compra (palabras clave), de los últimos 7 días, sin titulares repetidos, más nuevas primero, de medios distintos
- * Salida: boletín con hasta 5 titulares enlazados (origen rss), o null si no queda ninguno
+ * Proceso: solo temas de compra (palabras clave), de los últimos 7 días, sin titulares del mismo tema, más nuevas primero, de medios distintos
+ * Salida: boletín con hasta 8 titulares enlazados (origen rss), o null si no queda ninguno
  */
 export function elegirNoticias(items: readonly ItemRss[], ahora: Date): Boletin | null {
   const limite = ahora.getTime() - MAX_EDAD_DIAS * 86_400_000
-  const vistos = new Set<string>()
+  const vistos: Set<string>[] = []
   const porMedio = new Map<string, number>()
   const notas = [...items]
     .filter((i) => PALABRAS.test(i.titulo) && i.fecha.getTime() >= limite && i.fecha.getTime() <= ahora.getTime() + 3_600_000)
     .sort((a, b) => b.fecha.getTime() - a.fecha.getTime())
     .filter((i) => {
-      const k = clave(i.titulo)
+      const k = palabras(i.titulo)
       const n = porMedio.get(i.medio) ?? 0
-      if (vistos.has(k) || n >= 2) return false
-      vistos.add(k)
+      if (vistos.some((v) => mismoTema(v, k)) || n >= 3) return false
+      vistos.push(k)
       porMedio.set(i.medio, n + 1)
       return true
     })
-    .slice(0, 5)
+    .slice(0, MAX_NOTAS)
     .map((i, n) => ({
       id: `r${n + 1}`,
       titulo: recortar(i.titulo, 100),
