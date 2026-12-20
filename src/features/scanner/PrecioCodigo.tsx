@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import LoaderCircle from 'lucide-react/icons/loader-circle'
+import { useEffect, useState } from 'react'
 import { cambioFrenteAnterior, type PrecioAnterior } from '../../lib/buscarPorCodigo'
 import { costoUnitario, dinero } from '../../lib/formato'
 import { UNIT_LABEL } from '../../lib/veredicto'
 import { UNITS, type Unit } from '../../schemas/rinde.schemas'
 import { guardarCodigo } from '../../services/codigosLocales'
+import { useFichaOff } from './useFichaOff'
 
 const aNumero = (t: string) => Number(t.replace(',', '.'))
 
@@ -14,6 +16,14 @@ export function PrecioCodigo({ codigo, anterior }: { codigo: string; anterior: P
   const [cantidad, setCantidad] = useState(anterior ? String(anterior.cantidad) : '')
   const [unidad, setUnidad] = useState<Unit>(anterior?.unidad ?? 'g')
   const [listo, setListo] = useState<number | null | 'nuevo'>(null)
+  const ficha = useFichaOff(codigo, anterior !== null)
+  // Código nuevo: prellena con Open Food Facts solo lo que la persona aún no escribió.
+  useEffect(() => {
+    if (ficha.fase !== 'lista') return
+    setNombre((n) => n || ficha.ficha.nombre)
+    setCantidad((c) => c || String(ficha.ficha.cantidad))
+    setUnidad(ficha.ficha.unidad)
+  }, [ficha])
 
   function comparar(e: React.FormEvent) {
     e.preventDefault()
@@ -32,6 +42,10 @@ export function PrecioCodigo({ codigo, anterior }: { codigo: string; anterior: P
           <p><span className="precio text-2xl">{dinero(anterior.precio)}</span> · {anterior.cantidad} {UNIT_LABEL[anterior.unidad]} · {costoUnitario(anterior.costoUnitario)} por {UNIT_LABEL[anterior.unidad]}</p>
         </div>
       ) : <p className="rounded-xl bg-niebla p-3 text-sm">Primera vez que guardas este código. Anota el precio de hoy para compararlo la próxima vez.</p>}
+      <p role="status" className="text-sm text-gris">
+        {ficha.fase === 'buscando' && <span className="inline-flex items-center gap-1"><LoaderCircle aria-hidden="true" size={14} className="motion-safe:animate-spin" /> Buscando producto…</span>}
+        {ficha.fase === 'lista' && <span className="font-semibold text-tinta">Datos de Open Food Facts · falta el precio de percha</span>}
+      </p>
       <form className="grid grid-cols-2 gap-2" onSubmit={comparar}>
         {!anterior && <label className="col-span-2 block text-sm font-medium">Producto<input className="control-rinde" required maxLength={120} value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>}
         <label className="block text-sm font-medium">Precio en percha hoy (USD)<input className="control-rinde" inputMode="decimal" required value={precio} onChange={(e) => setPrecio(e.target.value)} /></label>
