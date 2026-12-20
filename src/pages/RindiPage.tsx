@@ -13,7 +13,7 @@ let letras = 0
 const vibrarLetra = (letra: string) => { if (letra.trim() && ++letras % 2 === 0) vibrar('leve') }
 
 /** Rindi: asistente de Rinde. Preguntas rápidas locales y consulta corta protegida en el Worker. */
-export function RindiPage({ onIr, onRecorrido }: { onIr: (d: DestinoGuia) => void; onRecorrido?: () => void }) {
+export function RindiPage({ onIr, onRecorrido, preguntaInicial = '' }: { onIr: (d: DestinoGuia) => void; onRecorrido?: () => void; preguntaInicial?: string }) {
   const [ocupado, setOcupado] = useState(false)
   const [respuesta, setRespuesta] = useState<RespuestaGuia | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -51,7 +51,7 @@ export function RindiPage({ onIr, onRecorrido }: { onIr: (d: DestinoGuia) => voi
       {onRecorrido && <InvitacionRecorrido onEmpezar={onRecorrido} />}
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
         <AtajosRindi onIr={onIr} onRespuesta={alegrar} />
-        <ConsultaRindi onPreguntar={(t) => void preguntar(t)} onIr={onIr} ocupado={ocupado} respuesta={respuesta} error={error} />
+        <ConsultaRindi key={preguntaInicial} inicial={preguntaInicial} onPreguntar={(t) => void preguntar(t)} onIr={onIr} ocupado={ocupado} respuesta={respuesta} error={error} />
       </div>
     </div>
   )

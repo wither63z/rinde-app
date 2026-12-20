@@ -1,6 +1,6 @@
 import Search from 'lucide-react/icons/search'
 import { useState } from 'react'
-import { AYUDA_RINDE, type Ayuda } from '../../data/ayudaRinde'
+import { AYUDA_RINDE, CATEGORIAS_AYUDA, type Ayuda } from '../../data/ayudaRinde'
 import { buscarAyuda } from '../../lib/buscarAyuda'
 import type { DestinoGuia } from '../../schemas/guia.schemas'
 import { RespuestaRindi } from './RespuestaRindi'
@@ -10,25 +10,43 @@ export function AtajosRindi({ onIr, onRespuesta }: { onIr: (d: DestinoGuia) => v
   const [busqueda, setBusqueda] = useState('')
   const [elegida, setElegida] = useState<Ayuda | null>(null)
   const resultados = buscarAyuda(busqueda, AYUDA_RINDE)
+  const elegir = (a: Ayuda) => { setElegida(a); onRespuesta?.() }
   return (
-    <section className="panel-rinde space-y-3" aria-labelledby="atajos-rindi">
+    <section className="panel-rinde min-w-0 space-y-3" aria-labelledby="atajos-rindi">
       <h3 id="atajos-rindi" className="titular text-lg">Preguntas rápidas</h3>
       <label className="block text-sm font-medium">
         <span className="flex items-center gap-1"><Search aria-hidden="true" size={16} /> Buscar por palabra (IVA, libras, 2x1…)</span>
         <input type="search" className="control-rinde" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
       </label>
-      <ul className="flex flex-wrap gap-2">
-        {resultados.map((a) => (
-          <li key={a.id}>
-            <button type="button" aria-pressed={elegida?.id === a.id} onClick={() => { setElegida(a); onRespuesta?.() }}
-              className={`min-h-11 rounded-full border px-3 text-left text-sm font-semibold ${elegida?.id === a.id ? 'border-tinta bg-tinta text-white' : 'border-borde-control bg-white'}`}>
-              {a.pregunta}
-            </button>
-          </li>
+      {busqueda.trim()
+        ? <FilaPreguntas ayudas={resultados} elegida={elegida} onElegir={elegir} />
+        : CATEGORIAS_AYUDA.map((c) => (
+          <div key={c}>
+            <h4 className="text-sm font-bold text-gris">{c}</h4>
+            <FilaPreguntas ayudas={resultados.filter((a) => a.categoria === c)} elegida={elegida} onElegir={elegir} />
+          </div>
         ))}
-      </ul>
       {resultados.length === 0 && <p className="text-sm text-gris">No hay una pregunta rápida con esas palabras. Prueba la consulta corta de abajo.</p>}
       {elegida && <RespuestaRindi texto={elegida.respuesta} destino={elegida.destino} origen="local" onIr={onIr} />}
     </section>
+  )
+}
+
+/**
+ * Fila de preguntas: en celular se desliza de lado (así «Pregúntale a Rindi» queda a la vista antes);
+ * desde md se reparten en varias líneas.
+ */
+function FilaPreguntas({ ayudas, elegida, onElegir }: { ayudas: readonly Ayuda[]; elegida: Ayuda | null; onElegir: (a: Ayuda) => void }) {
+  return (
+    <ul className="-mx-1 mt-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 md:flex-wrap md:overflow-visible">
+      {ayudas.map((a) => (
+        <li key={a.id} className="shrink-0 snap-start md:shrink">
+          <button type="button" aria-pressed={elegida?.id === a.id} onClick={() => onElegir(a)}
+            className={`min-h-11 whitespace-nowrap rounded-full border px-3 text-left text-sm font-semibold focus-visible:outline-2 md:whitespace-normal ${elegida?.id === a.id ? 'border-tinta bg-tinta text-white' : 'border-borde-control bg-white'}`}>
+            {a.pregunta}
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }

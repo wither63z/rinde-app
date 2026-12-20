@@ -4,11 +4,11 @@ import { MAX_CONSULTA, type DestinoGuia, type RespuestaGuia } from '../../schema
 import { RespuestaRindi } from './RespuestaRindi'
 
 /** Consulta corta (≤ 180) sobre Rinde o compras. La llamada la hace la página. Solo props. */
-export function ConsultaRindi({ onPreguntar, onIr, ocupado, respuesta, error }: {
+export function ConsultaRindi({ onPreguntar, onIr, ocupado, respuesta, error, inicial = '' }: {
   onPreguntar: (texto: string) => void; onIr: (d: DestinoGuia) => void; ocupado: boolean
-  respuesta: RespuestaGuia | null; error: string | null
+  respuesta: RespuestaGuia | null; error: string | null; inicial?: string
 }) {
-  const [texto, setTexto] = useState('')
+  const [texto, setTexto] = useState(inicial)
   const restantes = MAX_CONSULTA - texto.length
   return (
     <section className="panel-rinde space-y-3" aria-labelledby="consulta-rindi">

@@ -1,0 +1,31 @@
+import type { Ayuda } from './ayudaRinde'
+
+/** Dudas que aparecen al usar Rinde por primera vez (invitado, red, reportes, lista y datos de Open Food Facts). */
+export const AYUDA_MAS: readonly Ayuda[] = [
+  { id: 'nombre-opcional', categoria: 'Comparar', destino: 'manual', palabras: ['nombre', 'opcional', 'producto a', 'vacio'], pregunta: '¿Tengo que escribir el nombre del producto?',
+    respuesta: 'No. En Manual basta con precio y cantidad. Si dejas el nombre vacío, Rinde los llama «Producto A» y «Producto B».' },
+  { id: 'codigo-off', categoria: 'Comparar', destino: 'escaner', palabras: ['codigo', 'barras', 'open food facts', 'nombre', 'cantidad'], pregunta: '¿De dónde salen el nombre y la cantidad al leer un código?',
+    respuesta: 'De Open Food Facts, una base abierta de productos. Solo trae nombre y contenido; el precio de percha siempre lo escribes tú.' },
+  { id: 'entender-calculo', categoria: 'Comparar', destino: 'escaner', palabras: ['calculo', 'por que gana', 'resultado', 'entender', 'precio por unidad'], pregunta: '¿Cómo decide Rinde cuál conviene?',
+    respuesta: 'Divide el precio final (con promo e IVA) para la cantidad en la misma unidad. Gana el que cuesta menos por gramo, mililitro o unidad.' },
+  { id: 'compartir', categoria: 'Comparar', destino: 'escaner', palabras: ['compartir', 'tarjeta', 'imagen', 'whatsapp', 'enviar'], pregunta: '¿Cómo comparto un resultado?',
+    respuesta: 'Toca «Compartir tarjeta» debajo del resultado. Se crea una imagen con el veredicto; si tu teléfono no puede compartirla, se descarga.' },
+  { id: 'iva-mas', categoria: 'Precios y promos', destino: 'manual', palabras: ['mas iva', 'sin iva', 'factura', 'impuesto aparte'], pregunta: '¿Qué hago si el cartel dice «más IVA»?',
+    respuesta: 'Marca que el precio no es el final. Rinde le suma el IVA antes de comparar, así ves lo que de verdad pagarás en caja.' },
+  { id: 'comprado', categoria: 'Lista', destino: 'escaner', palabras: ['comprado', 'marcar', 'pague', 'caja', 'falta'], pregunta: '¿Cómo marco lo que ya compré?',
+    respuesta: 'Toca la casilla junto al producto. Puedes escribir lo que pagaste; Rinde te dice cuánto falta por comprar y si en caja llevas más de lo previsto.' },
+  { id: 'deshacer', categoria: 'Lista', destino: null, palabras: ['deshacer', 'borre', 'sin querer', 'recuperar', 'limpiar'], pregunta: '¿Borré algo sin querer, lo recupero?',
+    respuesta: 'Sí, si es enseguida: al quitar un producto o limpiar, aparece «Deshacer» durante 5 segundos.' },
+  { id: 'en-revision', categoria: 'Radar', destino: 'radar', palabras: ['revision', 'pendiente', 'publicado', 'mis reportes', 'aprobado'], pregunta: '¿Por qué mi reporte dice «En revisión»?',
+    respuesta: 'Un inspector revisa cada reporte antes de publicarlo para evitar datos falsos. En «Mis reportes» ves cuándo cambia de estado.' },
+  { id: 'confirmado', categoria: 'Radar', destino: 'radar', palabras: ['confirmado', 'personas', 'repetido', 'duplicado', 'igual'], pregunta: '¿Qué significa «Confirmado por N personas»?',
+    respuesta: 'Que varias personas reportaron lo mismo en el mismo local en los últimos 3 días. Se muestra una sola tarjeta para no repetir.' },
+  { id: 'ya-no', categoria: 'Radar', destino: 'radar', palabras: ['ya no es asi', 'ocultar', 'cambio', 'falso', 'viejo'], pregunta: '¿Y si un reporte ya no es cierto?',
+    respuesta: 'Toca «Ya no es así» en la tarjeta. Se oculta solo en tu teléfono; tienes 5 segundos para deshacerlo.' },
+  { id: 'ciudad', categoria: 'Radar', destino: 'cuenta', palabras: ['ciudad', 'mi ciudad', 'otras ciudades', 'filtro', 'lugar'], pregunta: '¿Por qué el Radar muestra mi ciudad primero?',
+    respuesta: 'Usa la ciudad que guardaste en Cuenta. Toca «Ver todas las ciudades» para quitar ese filtro.' },
+  { id: 'invitado', categoria: 'Cuenta y datos', destino: 'cuenta', palabras: ['cuenta', 'invitado', 'registrarme', 'iniciar sesion', 'gratis'], pregunta: '¿Necesito crear una cuenta?',
+    respuesta: 'No para comparar ni usar la lista. La cuenta sirve para enviar reportes al Radar y guardar tu historial en la nube.' },
+  { id: 'sin-red-guardar', categoria: 'Cuenta y datos', destino: null, palabras: ['sin red', 'pendiente', 'sincronizar', 'se cayo', 'conexion'], pregunta: '¿Qué pasa si se cae la red al guardar?',
+    respuesta: 'Lo que guardas queda en tu teléfono y se envía solo cuando vuelve la conexión. No tienes que repetirlo.' },
+]
