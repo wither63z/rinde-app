@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics'
 import { fetch } from 'expo/fetch'
 import * as ImagePicker from 'expo-image-picker'
 import { configuracionPublica } from '../services/configPublica'
+import { ORIGEN_OFF } from '../services/openFoodFacts'
 import type { PeticionNativa, RespuestaNativa } from '../services/transporte'
 
 /** Entrada: solicitud del DOM · Proceso: limita destinos al proyecto de Rinde · Salida: HTTP serializable. */
@@ -15,7 +16,9 @@ export async function solicitarNativo(request: PeticionNativa): Promise<Respuest
   const esGemini = (url.href === configuracionPublica.geminiEndpoint && request.metodo === 'POST') ||
     (ruta === gemini?.pathname.replace(/\/scan\/?$/, '/guia') && request.metodo === 'POST') ||
     (ruta === gemini?.pathname.replace(/\/scan\/?$/, '/boletin') && request.metodo === 'GET')
-  if (url.protocol !== 'https:' || url.username || url.password || (!esSupabase && !esGemini)) {
+  // Open Food Facts: solo lectura de fichas (nombre y cantidad), sin datos de la persona.
+  const esOff = url.origin === ORIGEN_OFF && url.pathname.startsWith('/api/v2/product/') && request.metodo === 'GET'
+  if (url.protocol !== 'https:' || url.username || url.password || (!esSupabase && !esGemini && !esOff)) {
     throw new Error('Destino de red ajeno a Rinde')
   }
   const response = await fetch(url.href, {

@@ -100,7 +100,7 @@ async function responderGuia(env: Env, mensaje: string, signal: AbortSignal): Pr
   return r.text ?? ''
 }
 
-/** GET cacheado con la Cache API: el boletín se regenera como mucho una vez cada 6 h por centro de datos. */
+/** GET cacheado con la Cache API: el boletín se regenera como mucho una vez cada 2 h por centro de datos. */
 async function boletinCacheado(request: Request, env: Env, allowedOrigins: string[]): Promise<Response> {
   if (request.method !== 'GET') return handleBoletin(request, boletinDeps(env), { allowedOrigins })
   const cache = (caches as unknown as { default: Cache }).default

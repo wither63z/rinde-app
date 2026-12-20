@@ -6,6 +6,8 @@ import type { ComparisonResult } from '../lib/calculateRealCost'
 import { costoComparable } from '../lib/costoComparable'
 import type { DueloEvaluado } from '../lib/evaluarDuelo'
 import { dinero, numero } from '../lib/formato'
+import { pedirRindi } from '../services/abrirRindi'
+import MessageCircleQuestion from 'lucide-react/icons/message-circle-question'
 
 export type EstadoResultado =
   | { tipo: 'listo'; comparacion: ComparisonResult; lados?: Pick<DueloEvaluado, 'a' | 'b'>; ajustado?: boolean }
@@ -86,6 +88,10 @@ export function ResultadoComparacion({ estado }: { estado: EstadoResultado }) {
               </p>
             ))}
             {ajustado && condiciones.length === 0 && <p>Incluye el impuesto o la unidad que indicaste.</p>}
+            <button type="button" className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline focus-visible:outline-2"
+              onClick={() => pedirRindi(empate ? '¿Por qué salen igual si tienen promoción o unidades distintas?' : `¿Por qué conviene ${c.winner} si tiene promoción o unidades distintas?`)}>
+              <MessageCircleQuestion aria-hidden="true" size={16} /> ¿No entiendes este cálculo? Pregúntale a Rindi
+            </button>
           </div>
         </div>
       )}

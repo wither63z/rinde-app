@@ -7,7 +7,7 @@ export const REFRESCO_BOLETIN_MS = 30 * 60 * 1000
 
 /**
  * Entrada: nada · Proceso: pide el boletín al montar, cada 30 min y al volver a la pestaña
- * (el Worker lo regenera como mucho cada 6 h, así que repetir la petición es barato)
+ * (el Worker lo regenera como mucho cada 2 h, así que repetir la petición es barato)
  * Salida: el boletín más reciente; si una recarga falla, se conserva el último bueno.
  */
 export function useBoletinVivo(): Boletin | null {

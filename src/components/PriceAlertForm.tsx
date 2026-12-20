@@ -3,6 +3,8 @@ import { useForm, useWatch } from 'react-hook-form'
 import { ALERT_TYPES, CATEGORIES, UNITS, priceAlertSchema, type PriceAlertInput } from '../schemas/rinde.schemas'
 import { TIPO_ALERTA } from '../lib/etiquetas'
 import { CATEGORY_LABEL } from './categoryLabels'
+import { buscarDuplicadoReciente } from '../lib/deduplicarAlertas'
+import type { PriceAlert } from '../types/repositorio'
 
 const input = 'control-rinde'
 const optionalNumber = (value: string) => value === '' ? undefined : Number(value)
@@ -11,15 +13,21 @@ interface Props {
   onReport: (data: PriceAlertInput) => Promise<void>
   /** Prellenado opcional (p. ej. reduflación detectada en el escáner). */
   valoresIniciales?: Partial<PriceAlertInput>
+  /** Reportes ya publicados, para avisar si alguien reportó lo mismo en las últimas 72 h. */
+  existentes?: readonly PriceAlert[]
 }
 
-export function PriceAlertForm({ onReport, valoresIniciales }: Props) {
+export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: Props) {
   const { register, control, handleSubmit, reset, setError, formState } = useForm<PriceAlertInput>({
     resolver: zodResolver(priceAlertSchema),
     defaultValues: { category: 'otro', alert_type: 'oferta_falsa', ...valoresIniciales },
     shouldUnregister: true,
   })
-  const shrinkflation = useWatch({ control, name: 'alert_type' }) === 'reduflacion'
+  const [alertType, productName, storeName] = useWatch({ control, name: ['alert_type', 'product_name', 'store_name'] })
+  const shrinkflation = alertType === 'reduflacion'
+  const duplicado = productName && productName.trim().length >= 3
+    ? buscarDuplicadoReciente({ product_name: productName, store_name: storeName ?? '', alert_type: alertType }, existentes)
+    : null
   const submit = handleSubmit(async (data) => {
     try {
       await onReport(data)
@@ -67,8 +75,13 @@ export function PriceAlertForm({ onReport, valoresIniciales }: Props) {
       <div role="alert" className="text-sm text-aviso">
         {Object.entries(formState.errors).map(([key, error]) => error.message && <p key={key}>{error.message}</p>)}
       </div>
+      {duplicado && (
+        <p role="status" className="rounded-xl bg-niebla p-3 text-sm">
+          <strong>Ya hay un reporte parecido:</strong> {duplicado.product_name}{duplicado.store_name ? ` en ${duplicado.store_name}` : ''}. Si lo viste igual, confírmalo: suma como una persona más.
+        </p>
+      )}
       <button type="submit" disabled={formState.isSubmitting} className="boton-rinde">
-        {formState.isSubmitting ? 'Enviando…' : 'Enviar reporte'}
+        {formState.isSubmitting ? 'Enviando…' : duplicado ? 'Confirmar que sigue igual' : 'Enviar reporte'}
       </button>
     </form>
   )

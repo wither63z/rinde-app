@@ -4,6 +4,7 @@ import { IndicadorSincronizacion } from './features/offline/IndicadorSincronizac
 import { useColaSincronizacion } from './features/offline/useColaSincronizacion'
 import { useOnline } from './features/offline/useOnline'
 import { registrarServiceWorker } from './services/serviceWorker'
+import { alPedirRindi } from './services/abrirRindi'
 import { BienvenidaInicial } from './features/tour/BienvenidaInicial'
 import { SkeletonPantalla } from './features/shell/SkeletonPantallas'
 import { useEntornoExpo } from './expo/entorno'
@@ -42,6 +43,8 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('escaner')
   // Cada sección abre desde arriba: volver de Cuenta no deja el Escáner a media página.
   useEffect(() => { window.scrollTo(0, 0) }, [tab])
+  const [preguntaRindi, setPreguntaRindi] = useState('')
+  useEffect(() => alPedirRindi((p) => { setPreguntaRindi(p); setTab('rindi') }), [])
   const [draft, setDraft] = useState<readonly Partial<ProductInput>[]>([])
   useAplicarPreferencias()
   useVibracionToques()
@@ -96,7 +99,7 @@ export default function App() {
           </div>
         )}
         {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} onOpenScanner={() => setTab('escaner')} onIngresar={() => setTab('cuenta')} />}
-        {tab === 'rindi' && <RindiPage onIr={setTab} onRecorrido={() => setRecorrido(0)} />}
+        {tab === 'rindi' && <RindiPage onIr={setTab} onRecorrido={() => setRecorrido(0)} preguntaInicial={preguntaRindi} />}
         {tab === 'cuenta' && <AccountPage conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} onAbrirRindi={() => setTab('rindi')} />}
         </Suspense>
         </LimitePestana>

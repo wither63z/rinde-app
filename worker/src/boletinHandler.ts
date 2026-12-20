@@ -2,10 +2,10 @@ import { validarNoticias, type Investigacion } from './boletinNoticias.ts'
 import { elegirNoticias, type ItemRss } from './boletinRss.ts'
 import { corsHeaders, json, type ScanConfig } from './scanHandler.ts'
 
-/** El boletín rota como máximo cada 6 h por centro de datos (Cache API). */
-export const BOLETIN_TTL_S = 6 * 60 * 60
+/** El boletín rota como máximo cada 2 h por centro de datos (Cache API). */
+export const BOLETIN_TTL_S = 2 * 60 * 60
 
-/** Solo un 200 se guarda en caché: un 502 no debe quedarse 6 h en el navegador tapando las noticias. */
+/** Solo un 200 se guarda en caché: un 502 no debe quedarse 2 h en el navegador tapando las noticias. */
 export function cacheBoletin(status: number): string {
   return status === 200 ? `public, max-age=${BOLETIN_TTL_S}` : 'no-store'
 }

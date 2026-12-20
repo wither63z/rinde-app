@@ -24,6 +24,6 @@ export const boletinSchema = z.object({
   generado: z.iso.datetime(),
   /** ia = Gemini con búsqueda; rss = titulares de medios y fuentes oficiales; local = consejos escritos a mano. */
   origen: z.enum(['ia', 'rss', 'local']),
-  notas: z.array(notaBoletinSchema).min(1).max(5),
+  notas: z.array(notaBoletinSchema).min(1).max(8),
 }).refine((b) => b.origen === 'local' || b.notas.every((n) => n.fuente && n.fecha), { error: 'Cada noticia necesita fuente y fecha' })
 export type Boletin = z.infer<typeof boletinSchema>

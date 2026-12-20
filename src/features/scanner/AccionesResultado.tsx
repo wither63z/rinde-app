@@ -15,6 +15,8 @@ import { EvaluacionAjustada } from './EvaluacionAjustada'
 import { DuelResult } from './DuelResult'
 import type { DuelState } from './useDuelScan'
 import { FrenteAHistorial } from './FrenteAHistorial'
+import { BotonCompartir } from './BotonCompartir'
+import { contenidoDuelo } from '../../lib/tarjetaCompartir'
 import type { DatosInicio } from './useDatosInicio'
 
 interface Props {
@@ -105,6 +107,7 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
           <ListPlus aria-hidden="true" size={18} /> {enLista ? 'Ganador en tu lista' : 'Sumar ganador a la lista'}
         </button>
       )}
+      {ev?.ok && <BotonCompartir contenido={contenidoDuelo(ev.a.compra.product_name, ev.b.compra.product_name, ev.ganador, ev.ahorroPercent)} />}
       {estado === 'guardado' && <p role="status" className="text-sm font-medium text-rinde">Comparación guardada en tu historial.</p>}
       {error && <p role="alert" className="text-sm font-medium text-oferta">{error}</p>}
       {reduflacion && <AvisoReduflacion r={reduflacion} precio={precioReducido} category={category} />}

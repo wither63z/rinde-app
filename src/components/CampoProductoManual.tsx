@@ -26,7 +26,7 @@ export function CampoProductoManual({ clave, register, errores, ajustes, onAjust
         <span className="titular rounded-md bg-percha px-2 py-1 text-sm">Producto {letra}</span>
         {costo
           ? <p className="precio text-base text-tinta">{costo.valor} <span className="text-sm text-gris">por {costo.unidad}</span></p>
-          : <p className="text-sm text-gris">Completa precio y cantidad.</p>}
+          : <p className="text-sm text-gris">Completa precio y cantidad. El nombre es opcional.</p>}
       </div>
       <label className={etiqueta}>
         Nombre

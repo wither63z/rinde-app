@@ -7,7 +7,7 @@ Revisado el 15/12/2026 con consultas reales (curl) donde se indica. Las noticias
 | Fuente | Qué da | Costo y licencia | Cobertura en Ecuador | Veredicto |
 | --- | --- | --- | --- | --- |
 | Amazon Creators API (reemplaza a PA-API 5, que ya responde 403) | Nombre, foto y precio de Amazon por ASIN | Sin tarifa, pero exige ser Associate con 10 ventas en 30 días; se pierde el acceso tras 30 días sin ventas; prohíbe guardar imágenes | No hay tienda Amazon de Ecuador; precios en USD de EE. UU., no de percha | Descartado |
-| Open Food Facts | Nombre, marca, cantidad neta y foto por código de barras | Gratis, sin clave para leer; ODbL (citar y compartir cambios) | 2 397 productos con país Ecuador (consulta del 15/12) | Usar para el lector de código: completa nombre y gramaje |
+| Open Food Facts | Nombre, marca, cantidad neta y foto por código de barras | Gratis, sin clave para leer; ODbL (citar y compartir cambios) | 2 397 productos con país Ecuador (consulta del 15/12) | En uso (20/12/2026): el lector de código completa nombre y gramaje |
 | Open Prices (de Open Food Facts) | Precio por código, tienda (OpenStreetMap) y fecha, con foto de prueba | Gratis, sin clave para leer; ODbL | 4 precios de Ecuador (consulta del 15/12) | Útil solo si Rinde aporta precios; hoy casi vacío |
 | Webs de Supermaxi, Tía, Mi Comisariato, Akí | Precios de catálogo | Sin API pública; extraerlos va contra sus condiciones de uso | Alta | Descartado: no hacer scraping |
 | GS1 Ecuador | Registro oficial de códigos | De pago, para empresas | Alta | No aplica |

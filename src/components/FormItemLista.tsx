@@ -1,17 +1,17 @@
 import Plus from 'lucide-react/icons/plus'
 import { useState, type FormEvent } from 'react'
 import { ETIQUETA_LOCAL, ETIQUETA_MARCA } from '../lib/listaCompra'
-import { CIUDADES_SUGERIDAS, MARCAS_PAGO, TIPOS_LOCAL, type NuevoItem } from '../schemas/listaCompra.schemas'
+import { CIUDADES_SUGERIDAS, MARCAS_PAGO, TIPOS_LOCAL, type NuevoItem, type TipoLocal } from '../schemas/listaCompra.schemas'
 
 const control = 'block h-11 w-full min-w-0 rounded-xl border border-borde-control bg-white px-2.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15'
 const etiqueta = 'block min-w-0 space-y-1 text-xs font-semibold text-gris'
 
-/** Agregar un ítem a mano con etiquetas opcionales de ciudad, local y pago. */
-export function FormItemLista({ onAgregar }: { onAgregar: (item: NuevoItem) => void }) {
+/** Agregar un ítem a mano con etiquetas opcionales; ciudad y local arrancan con los habituales de Cuenta. */
+export function FormItemLista({ onAgregar, habitual }: { onAgregar: (item: NuevoItem) => void; habitual?: { ciudad: string; local: TipoLocal | null } }) {
   const [nombre, setNombre] = useState('')
   const [precio, setPrecio] = useState('')
-  const [ciudad, setCiudad] = useState('')
-  const [local, setLocal] = useState('')
+  const [ciudad, setCiudad] = useState(habitual?.ciudad ?? '')
+  const [local, setLocal] = useState<string>(habitual?.local ?? '')
   const [marca, setMarca] = useState('')
   const valor = Number(precio.replace(',', '.'))
   const valido = nombre.trim().length > 0 && precio !== '' && Number.isFinite(valor) && valor >= 0

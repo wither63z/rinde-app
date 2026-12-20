@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { elegirNoticias, leerFeed, leerFeeds } from './boletinRss.ts'
+import { elegirNoticias, mismoTema, palabras, leerFeed, leerFeeds } from './boletinRss.ts'
 import { handleBoletin } from './boletinHandler.ts'
 
 const AHORA = new Date('2026-12-15T12:00:00Z')
@@ -15,7 +15,7 @@ describe('boletín por RSS', () => {
     expect(r[0]?.entradilla).toBe('Entradilla del medio sobre el tema.')
   })
 
-  it('solo temas de compra de los últimos 7 días, sin repetidos y con máximo 2 por medio', () => {
+  it('solo temas de compra de los últimos 7 días, sin el mismo tema repetido y con máximo 3 por medio', () => {
     const items = [
       ...leerFeed(xml(item('IVA: qué cambia en la canasta', 'Mon, 14 Dec 2026 10:00:00 GMT', 'https://a.ec/1'), item('IVA: qué cambia en la canasta básica hoy', 'Mon, 14 Dec 2026 09:00:00 GMT', 'https://a.ec/2'),
         item('Precio de la gasolina en diciembre', 'Sun, 13 Dec 2026 10:00:00 GMT', 'https://a.ec/3'), item('Inflación de noviembre', 'Sat, 12 Dec 2026 10:00:00 GMT', 'https://a.ec/4'),
@@ -24,8 +24,13 @@ describe('boletín por RSS', () => {
     ]
     const b = elegirNoticias(items, AHORA)
     expect(b?.origen).toBe('rss')
-    expect(b?.notas.map((n) => n.fuente?.url)).toEqual(['https://a.ec/1', 'https://a.ec/3', 'https://b.ec/1'])
+    expect(b?.notas.map((n) => n.fuente?.url)).toEqual(['https://a.ec/1', 'https://a.ec/3', 'https://a.ec/4', 'https://b.ec/1'])
     expect(b?.notas[0]).toMatchObject({ tema: 'precios', fecha: '2026-12-14', fuente: { nombre: 'a.ec' } })
+  })
+
+  it('mismoTema detecta titulares parecidos aunque cambie el orden', () => {
+    expect(mismoTema(palabras('Sube el precio de la gasolina'), palabras('Gasolina: el precio sube desde hoy'))).toBe(true)
+    expect(mismoTema(palabras('Sube el precio de la gasolina'), palabras('Inflación de noviembre'))).toBe(false)
   })
 
   it('sin noticias de compra devuelve null', () => {

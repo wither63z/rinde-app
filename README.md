@@ -12,12 +12,12 @@ Rinde busca resolver este problema facilitando la comparación de precios y ayud
 
 ## Módulos y funcionalidades del proyecto
 
-- **Escáner:** permite tomar una foto de la etiqueta de un producto para obtener sus datos y compararlos.
+- **Escáner:** permite tomar una foto de la etiqueta de un producto para obtener sus datos y compararlos. Con el código de barras, Open Food Facts completa nombre y cantidad (nunca el precio).
 - **Comparación manual:** permite escribir el precio y la cantidad de dos productos para saber cuál conviene más.
 - **Cálculo de ahorro:** muestra el costo por cantidad y ayuda a identificar la opción más económica.
-- **Radar:** presenta alertas y ejemplos de posibles ofertas engañosas o cambios en la cantidad de un producto.
+- **Radar:** alertas de la comunidad (agrupa reportes repetidos como «Confirmado por N personas») y un boletín de noticias con fuente que rota cada 2 h.
 - **Historial:** permite consultar comparaciones guardadas.
-- **Lista y presupuesto:** lista de compras local con presupuesto, «Sumar ganador» y texto para WhatsApp.
+- **Lista y presupuesto:** lista local con presupuesto, marcar comprado y lo pagado, «Deshacer», «Sumar ganador» y texto para WhatsApp.
 - **Unidades de Ecuador, IVA y promociones:** libras, onzas, docenas, 2x1, 3x2 y precio con o sin 15 % de IVA.
 - **Trae menos que antes:** avisa si un producto bajó su contenido frente a una compra guardada.
 - **Cuenta:** inicio de sesión con Clerk (en Expo Go, con código por correo) y estado del servicio.

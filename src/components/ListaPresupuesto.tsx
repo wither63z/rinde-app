@@ -1,12 +1,14 @@
 import ClipboardCopy from 'lucide-react/icons/clipboard-copy'
 import ClipboardPaste from 'lucide-react/icons/clipboard-paste'
 import ShoppingBasket from 'lucide-react/icons/shopping-basket'
-import X from 'lucide-react/icons/x'
+import ListChecks from 'lucide-react/icons/list-checks'
 import { useState } from 'react'
 import { dinero } from '../lib/formato'
-import { estadoPresupuesto, ETIQUETA_LOCAL, ETIQUETA_MARCA, type NivelPresupuesto } from '../lib/listaCompra'
-import type { ListaCompra, NuevoItem } from '../schemas/listaCompra.schemas'
+import { estadoPresupuesto, type NivelPresupuesto } from '../lib/listaCompra'
+import type { ListaCompra, NuevoItem, TipoLocal } from '../schemas/listaCompra.schemas'
+import { BarraDeshacer } from './BarraDeshacer'
 import { FormItemLista } from './FormItemLista'
+import { ItemListaFila } from './ItemListaFila'
 
 const COLOR: Record<NivelPresupuesto, { barra: string; texto: string }> = {
   sin_tope: { barra: 'bg-rinde', texto: 'text-gris' },
@@ -21,8 +23,14 @@ interface Props {
   onPresupuesto: (usd: number) => void
   onAgregar: (item: NuevoItem) => void
   onQuitar: (id: string) => void
-  /** Corrige lo que pagaste por un ítem durante la compra. */
+  /** Corrige el previsto (pendiente) o lo pagado en caja (comprado). */
   onPrecio: (id: string, usd: number) => void
+  onComprado: (id: string, comprado: boolean) => void
+  onLimpiarComprados: () => void
+  /** Aviso de la última acción que se puede deshacer (5 s). */
+  deshacer: { mensaje: string | null; onDeshacer: () => void; onCerrar: () => void }
+  /** Ciudad y local habituales (Cuenta) para prellenar el formulario. */
+  habitual?: { ciudad: string; local: TipoLocal | null }
   /** Devuelve true si se copió. */
   onCopiar: () => Promise<boolean>
   /** Devuelve un mensaje de error o null si se importó. */
@@ -30,7 +38,7 @@ interface Props {
 }
 
 /** Lista y presupuesto: barra hacia el tope, ítems y texto para WhatsApp. */
-export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, onPrecio, onCopiar, onImportar }: Props) {
+export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, onPrecio, onComprado, onLimpiarComprados, deshacer, habitual, onCopiar, onImportar }: Props) {
   const [importando, setImportando] = useState(false)
   const [texto, setTexto] = useState('')
   const [mensaje, setMensaje] = useState<{ ok: boolean; texto: string } | null>(null)
@@ -73,36 +81,28 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
             <div className={`h-full rounded-full ${color.barra}`} style={{ width: `${Math.min(e.fraccion, 1) * 100}%` }} />
           </div>
         )}
+        {e.comprados > 0 && (
+          <p className="mt-1 text-sm font-semibold text-tinta">
+            {e.pendiente > 0 ? <>Falta comprar <span className="precio">{dinero(e.pendiente)}</span></> : 'Todo comprado.'}
+          </p>
+        )}
+        {e.diferenciaCaja > 0 && <p className="mt-1 text-sm font-semibold text-oferta">En caja llevas <span className="precio">{dinero(e.diferenciaCaja)}</span> más de lo previsto.</p>}
         {e.ahorro > 0 && <p className="mt-1 text-sm text-gris">Ahorras <span className="precio text-rinde">{dinero(e.ahorro)}</span> frente a lo descartado.</p>}
       </div>
 
       {lista.items.length > 0 && (
-        <ul className="divide-y divide-borde">
-          {lista.items.map((i) => {
-            const extras = [i.ciudad, i.local && ETIQUETA_LOCAL[i.local], i.marca && ETIQUETA_MARCA[i.marca]].filter(Boolean).join(' · ')
-            return (
-              <li key={i.id} className="flex items-center justify-between gap-2 py-1.5">
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">{i.nombre}</span>
-                  {extras && <span className="block truncate text-xs text-gris">{extras}</span>}
-                </span>
-                <span className="flex shrink-0 items-center gap-1">
-                  <label className="flex items-center gap-1 text-sm font-semibold text-gris">
-                    $<input type="number" min="0" step="any" inputMode="decimal" aria-label={`Precio pagado por ${i.nombre}`}
-                      className="h-11 w-20 rounded-xl border border-borde-control px-2 text-base text-tinta precio"
-                      defaultValue={i.precio} onChange={(ev) => { if (ev.target.value !== '') onPrecio(i.id, Number(ev.target.value)) }} />
-                  </label>
-                  <button type="button" aria-label={`Quitar ${i.nombre}`} onClick={() => onQuitar(i.id)} className="grid size-11 place-items-center rounded-xl text-gris hover:bg-niebla">
-                    <X aria-hidden="true" size={18} />
-                  </button>
-                </span>
-              </li>
-            )
-          })}
+        <ul className="divide-y divide-borde" aria-label="Productos de la lista">
+          {lista.items.map((i) => <ItemListaFila key={i.id} item={i} onComprado={onComprado} onPrecio={onPrecio} onQuitar={onQuitar} />)}
         </ul>
       )}
+      {e.comprados > 0 && (
+        <button type="button" className={boton} onClick={onLimpiarComprados}>
+          <ListChecks aria-hidden="true" size={18} /> Quitar lo comprado ({e.comprados})
+        </button>
+      )}
+      <BarraDeshacer {...deshacer} />
 
-      <FormItemLista onAgregar={onAgregar} />
+      <FormItemLista onAgregar={onAgregar} habitual={habitual} />
 
       <div className="grid grid-cols-2 gap-2">
         <button type="button" className={boton} disabled={lista.items.length === 0} onClick={() => void copiar()}>

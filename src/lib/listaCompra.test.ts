@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { ajustesDesde, evaluarConAjustes } from './ajustesProducto'
 import {
-  agregarItem, cambiarPrecio, estadoPresupuesto, exportarTexto, fijarPresupuesto, importarTexto, itemDesdeDuelo, LISTA_VACIA, quitarItem,
+  agregarItem, cambiarPrecio, estadoPresupuesto, fijarPresupuesto, itemDesdeDuelo, LISTA_VACIA, quitarItem,
 } from './listaCompra'
+import { exportarTexto, importarTexto } from './listaTexto'
 
 // Datos 100 % ficticios.
 const base = agregarItem(
@@ -37,7 +38,7 @@ describe('listaCompra', () => {
     const texto = exportarTexto(base)
     expect(texto).toBe([
       'Lista Rinde', 'Presupuesto: $10,00',
-      '- Arroz demo 1 kg: $1,20 (Azogues, mercado, solo efectivo)', '- Aceite ficticio: $3,50',
+      '- [ ] Arroz demo 1 kg: $1,20 (Azogues, mercado, solo efectivo)', '- [ ] Aceite ficticio: $3,50',
       'Total: $4,70', 'Ahorro frente a lo descartado: $0,30',
     ].join('\n'))
     const r = importarTexto(texto, (n) => `i${n}`)

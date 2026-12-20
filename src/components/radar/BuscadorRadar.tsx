@@ -18,7 +18,7 @@ export function BuscadorRadar({ valor, onCambio }: { valor: FiltroLugar; onCambi
         <label className="block text-sm font-medium">Ciudad
           <select className="control-rinde" value={valor.ciudad} onChange={(e) => onCambio({ ...valor, ciudad: e.target.value })}>
             <option value="">Todas</option>
-            {CIUDADES_SUGERIDAS.map((c) => <option key={c} value={c}>{c}</option>)}
+            {[...new Set([...CIUDADES_SUGERIDAS, ...(valor.ciudad ? [valor.ciudad] : [])])].map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
         <label className="block text-sm font-medium">Tipo de local
@@ -28,6 +28,11 @@ export function BuscadorRadar({ valor, onCambio }: { valor: FiltroLugar; onCambi
           </select>
         </label>
       </div>
+      {valor.ciudad && (
+        <button type="button" onClick={() => onCambio({ ...valor, ciudad: '' })} className="min-h-11 text-sm font-semibold text-tinta underline focus-visible:outline-2">
+          Ver todas las ciudades
+        </button>
+      )}
     </search>
   )
 }

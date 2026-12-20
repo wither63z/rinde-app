@@ -12,6 +12,7 @@ import { TIPO_ALERTA } from '../../lib/etiquetas'
 import { AVISO_VENCIDO, frescura } from '../../lib/frescuraPrecio'
 import type { Boletin, NotaBoletin } from '../../schemas/boletin.schemas'
 import type { PriceAlert } from '../../types/repositorio'
+import { AccionesAlerta } from './AccionesAlerta'
 
 /** Cada tipo de alerta: color + icono + texto (nunca solo color). */
 const TIPO = {
@@ -28,8 +29,9 @@ const TEMA = { precios: 'Precios', ahorro: 'Ahorro', consumo: 'Consumo responsab
  * Reporte comunitario, legible al recorrer la lista: qué producto, qué se encontró, dónde y cuándo.
  * El origen («Reporte de la comunidad») lo distingue del boletín con fuentes.
  */
-export function TarjetaAlerta({ alerta, nueva = false, moderar, ocupado, onVerificar }: {
+export function TarjetaAlerta({ alerta, nueva = false, moderar, ocupado, onVerificar, confirmaciones = 1, onDescartar, onCompartir }: {
   alerta: PriceAlert; nueva?: boolean; moderar: boolean; ocupado: string | null; onVerificar: (id: string) => void
+  confirmaciones?: number; onDescartar?: (id: string) => void; onCompartir?: (alerta: PriceAlert) => void
 }) {
   // La antigüedad cuenta desde que se vio el precio; verificarlo hoy no lo vuelve reciente.
   const f = frescura(alerta.created_at)
@@ -46,7 +48,9 @@ export function TarjetaAlerta({ alerta, nueva = false, moderar, ocupado, onVerif
         {alerta.store_name && <span className="inline-flex items-center gap-1"><MapPin aria-hidden="true" size={14} /> {alerta.store_name}</span>}
         <span className="inline-flex items-center gap-1"><Clock aria-hidden="true" size={14} /> {f.texto}</span>
       </p>
+      {confirmaciones > 1 && <p className="mt-1 text-sm font-semibold text-rinde">Confirmado por {confirmaciones} personas</p>}
       {f.vencido && <p className="mt-1 text-sm font-semibold text-aviso">{AVISO_VENCIDO}</p>}
+      <AccionesAlerta alerta={alerta} onDescartar={onDescartar} onCompartir={onCompartir} />
       {moderar && alerta.status === 'pendiente' && f.vencido && <p className="mt-2 text-sm text-gris">Vencido: ya no se puede verificar.</p>}
       {moderar && alerta.status === 'pendiente' && !f.vencido && (
         <button type="button" className="mt-2 min-h-11 font-semibold underline" disabled={ocupado !== null} onClick={() => onVerificar(alerta.id)}>
