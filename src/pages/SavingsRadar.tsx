@@ -6,6 +6,7 @@ import { leerVisitaRadar } from '../services/visitaRadar'
 import { MuroRadar } from '../components/radar/MuroRadar'
 import { MisReportes } from '../components/radar/MisReportes'
 import { conEstadoActual, guardarMiReporte, leerMisReportes } from '../components/radar/misReportesLocal'
+import { leerPreferencias } from '../services/preferenciasLocal'
 import { BuscadorRadar, type FiltroLugar } from '../components/radar/BuscadorRadar'
 import { coincideLugar } from '../lib/frescuraPrecio'
 import { moduloActivo } from '../features/shell/featureRegistry'
@@ -26,7 +27,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }:
 }) {
   const sesion = useSesion()
   const [demoInspector, setDemoInspector] = useState(false)
-  const [filtro, setFiltro] = useState<FiltroLugar>({ producto: '', ciudad: '', local: null })
+  const [filtro, setFiltro] = useState<FiltroLugar>(() => ({ producto: '', ciudad: leerPreferencias().ciudad, local: null }))
   const query = filtro.producto
   const [scans, setScans] = useState<Scan[] | null>(null)
   const [alerts, setAlerts] = useState<PriceAlert[] | null>(null)
@@ -94,7 +95,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }:
   const visibleAlerts = alerts?.filter((alert) =>
     (canModerate || alert.status === 'verificado') &&
     coincideLugar(`${alert.product_name} ${alert.store_name ?? ''} ${alert.description}`, filtro))
-  const boletinVisible = boletin && { ...boletin, notas: boletin.notas.filter((n) => coincideLugar(`${n.titulo} ${n.resumen}`, filtro)) }
+  const boletinVisible = boletin && { ...boletin, notas: boletin.notas.filter((n) => coincideLugar(`${n.titulo} ${n.resumen}`, { producto: filtro.producto })) }
 
   return (
     <div className="space-y-5">
@@ -126,7 +127,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }:
       {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
         ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} />}
       {moduloActivo('radar_reportar') && (sesion.clerk && !sesion.usuario
-        ? <InvitacionSesion motivo="radar" onIngresar={onIngresar} /> : <PriceAlertForm onReport={report} />)}
+        ? <InvitacionSesion motivo="radar" onIngresar={onIngresar} /> : <PriceAlertForm onReport={report} existentes={visibleAlerts ?? []} />)}
       <MisReportes reportes={conEstadoActual(enviados, alerts)} />
       <p role="status">{status}</p>
     </div>
