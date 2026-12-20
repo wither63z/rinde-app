@@ -34,6 +34,8 @@ export const aparienciaRinde = {
     colorRing: '#13233f',
     fontFamily: '"Archivo Variable", system-ui, sans-serif',
     borderRadius: '0.75rem',
+    // En rem para que la tarjeta crezca con «Texto grande» (las clases text-* las anula Clerk).
+    fontSize: '1rem',
   },
   elements: {
     rootBox: TARJETA_CLARA,
