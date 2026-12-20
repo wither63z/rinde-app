@@ -5,6 +5,7 @@ import { PriceAlertForm } from '../components/PriceAlertForm'
 import { leerVisitaRadar } from '../services/visitaRadar'
 import { MuroRadar } from '../components/radar/MuroRadar'
 import { MisReportes } from '../components/radar/MisReportes'
+import { conEstadoActual, guardarMiReporte, leerMisReportes } from '../components/radar/misReportesLocal'
 import { BuscadorRadar, type FiltroLugar } from '../components/radar/BuscadorRadar'
 import { coincideLugar } from '../lib/frescuraPrecio'
 import { moduloActivo } from '../features/shell/featureRegistry'
@@ -28,7 +29,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
   const [alerts, setAlerts] = useState<PriceAlert[] | null>(null)
   const [loadErrors, setLoadErrors] = useState<string[]>([])
   const [status, setStatus] = useState('')
-  const [enviados, setEnviados] = useState<PriceAlert[]>([])
+  const [enviados, setEnviados] = useState(leerMisReportes)
   const [busy, setBusy] = useState<string | null>(null)
   const [moderationError, setModerationError] = useState('')
   const boletin = useBoletinVivo()
@@ -63,7 +64,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
     try {
       const alert = await repo.reportarAlerta(data)
       if (canModerate) setAlerts((current) => [alert, ...(current ?? [])])
-      setEnviados((actuales) => [alert, ...actuales])
+      setEnviados(guardarMiReporte(alert))
       setStatus('Recibido. Lo verás en el muro cuando un inspector lo confirme.')
     } catch {
       throw new Error('No se pudo enviar el reporte. Comprueba que tu sesión esté activa.')
@@ -122,7 +123,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner }: {
       {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
         ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} />}
       {moduloActivo('radar_reportar') && <PriceAlertForm onReport={report} />}
-      <MisReportes reportes={enviados.map((e) => alerts?.find((a) => a.id === e.id) ?? e)} />
+      <MisReportes reportes={conEstadoActual(enviados, alerts)} />
       <p role="status">{status}</p>
     </div>
   )
