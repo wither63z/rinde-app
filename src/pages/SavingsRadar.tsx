@@ -4,6 +4,8 @@ import { ResultadoComparacion } from '../components/ResultadoComparacion'
 import { PriceAlertForm } from '../components/PriceAlertForm'
 import { leerVisitaRadar } from '../services/visitaRadar'
 import { MuroRadar } from '../components/radar/MuroRadar'
+import { MisReportes } from '../components/radar/MisReportes'
+import { conEstadoActual, guardarMiReporte, leerMisReportes } from '../components/radar/misReportesLocal'
 import { BuscadorRadar, type FiltroLugar } from '../components/radar/BuscadorRadar'
 import { coincideLugar } from '../lib/frescuraPrecio'
 import { moduloActivo } from '../features/shell/featureRegistry'
@@ -13,11 +15,10 @@ import { resumenRadar } from '../lib/radar'
 import { calculateRealCost } from '../lib/calculateRealCost'
 import { matchesSearch } from '../lib/normalizeText'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
-import { obtenerBoletin } from '../services/boletinRadar'
+import { useBoletinVivo } from '../components/radar/useBoletinVivo'
 import { obtenerRepositorio } from '../services/repositorio'
 import { useSesion } from '../features/sesion/contexto'
 import { InvitacionSesion } from '../features/sesion/InvitacionSesion'
-import type { Boletin } from '../schemas/boletin.schemas'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
 export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }: {
@@ -31,16 +32,12 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }:
   const [alerts, setAlerts] = useState<PriceAlert[] | null>(null)
   const [loadErrors, setLoadErrors] = useState<string[]>([])
   const [status, setStatus] = useState('')
+  const [enviados, setEnviados] = useState(leerMisReportes)
   const [busy, setBusy] = useState<string | null>(null)
   const [moderationError, setModerationError] = useState('')
-  const [boletin, setBoletin] = useState<Boletin | null>(null)
+  const boletin = useBoletinVivo()
   // Visita anterior: el shell la actualiza al salir, así que al montar es la de antes de entrar.
   const [vistoAntes] = useState(leerVisitaRadar)
-  useEffect(() => {
-    const control = new AbortController()
-    void obtenerBoletin(control.signal).then(setBoletin)
-    return () => control.abort()
-  }, [])
   const repo = obtenerRepositorio()
   const canModerate = isInspector || (repo.nombre === 'mock' && demoInspector)
 
@@ -70,7 +67,8 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }:
     try {
       const alert = await repo.reportarAlerta(data)
       if (canModerate) setAlerts((current) => [alert, ...(current ?? [])])
-      setStatus('Reporte enviado para revisión.')
+      setEnviados(guardarMiReporte(alert))
+      setStatus('Recibido. Lo verás en el muro cuando un inspector lo confirme.')
     } catch {
       throw new Error('No se pudo enviar el reporte. Comprueba que tu sesión esté activa.')
     }
@@ -129,6 +127,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }:
         ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} />}
       {moduloActivo('radar_reportar') && (sesion.clerk && !sesion.usuario
         ? <InvitacionSesion motivo="radar" onIngresar={onIngresar} /> : <PriceAlertForm onReport={report} />)}
+      <MisReportes reportes={conEstadoActual(enviados, alerts)} />
       <p role="status">{status}</p>
     </div>
   )
