@@ -1,6 +1,6 @@
 # Propuesta: marcar «comprado» y lo pagado en la lista
 
-Estado: **sin implementar**, porque cambia un contrato compartido (`src/schemas/listaCompra.schemas.ts`). Pasar a MASTER_SPEC y decidir con el equipo.
+Estado: **implementado el 20/12/2026** (ver `docs/bitacora-contratos-dic-2026.md`, sección 3). Se conserva la propuesta como registro.
 
 ## Lo que hay hoy (verificado el 15/12/2026)
 

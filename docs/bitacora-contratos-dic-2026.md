@@ -17,3 +17,25 @@ Pendientes de copiar a la Bitácora de MASTER_SPEC_RINDE. Autor: Claude (pedido 
 - **Archivo:** `src/schemas/preferencias.schemas.ts` (clave local `rinde:preferencias:v1`). No está en este PR: vive en la rama `design/pasada-visual`.
 - **Cambio:** `rindiEnBarra: z.boolean().default(false)`. Las preferencias guardadas sin el campo leen `false` (Rindi flotante); no hace falta migrar la versión.
 - **Uso:** Cuenta → «Rindi en la barra de abajo». Solo en el dispositivo; no toca Supabase.
+
+## 3. Lista de compras: `pagado` (20/12/2026)
+
+- **Archivo:** `src/schemas/listaCompra.schemas.ts` (clave local `rinde:lista:v1`). Solo en el dispositivo; no toca Supabase ni SQL.
+- **Cambio:** `pagado: z.number().finite().nonnegative().optional()`. Ausente = sin comprar; presente = comprado por ese monto. Listas guardadas antes leen igual (sin migrar).
+- **Cálculo** (`src/lib/listaCompra.ts`): gasto = `pagado ?? precio`; `pendiente` = suma de lo no comprado; `diferenciaCaja` = pagado − previsto de lo comprado.
+- **Texto** (`src/lib/listaTexto.ts`): exporta `- [x]` / `- [ ]`; al importar, `[x]` marca comprado con `pagado = precio`.
+- **Pruebas:** `listaCompra.test.ts`, `listaComprado.test.ts`, `tests/e2e/lista-comprado.spec.ts`.
+
+## 4. Open Food Facts en el lector de código (20/12/2026)
+
+- **Archivos:** `src/schemas/openFoodFacts.schemas.ts`, `src/services/openFoodFacts.ts`, `src/lib/cantidadNeta.ts`.
+- **Llamada:** `GET https://world.openfoodfacts.org/api/v2/product/{codigo}.json?fields=…` con `fetchRinde`, 4 s de espera. En la APK, permitido en `src/expo/serviciosNativos.ts` (solo GET a `/api/v2/product/`).
+- **Uso:** solo nombre y cantidad neta (g, ml o unidades). **Nunca precio.** Sin red, 404, tiempo agotado o cantidad no convertible → `null` sin aviso de error.
+- **Pantalla:** `PrecioCodigo.tsx` muestra «Buscando producto…» y luego «Datos de Open Food Facts · falta el precio de percha». No sobrescribe lo que la persona escribió.
+- **Licencia:** ODbL; se cita la fuente en pantalla.
+
+## 5. Boletín: hasta 8 notas y caché de 2 h (20/12/2026)
+
+- `boletinSchema.notas` pasa de `.max(5)` a `.max(8)`. **Desplegar primero el frontend**: un frontend anterior rechaza un boletín de 6 a 8 notas y muestra consejos locales.
+- Worker: `BOLETIN_TTL_S = 2 * 60 * 60`; descarta titulares del mismo tema (≥ 50 % de palabras significativas en común); máximo 3 por medio.
+- Nuevas claves locales (Zod): `rinde:boletin_vistos:v1` (máx. 50), `rinde:alertas_descartadas:v1`, `rinde:borrador_manual:v1`.
