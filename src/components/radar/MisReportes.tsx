@@ -1,12 +1,12 @@
 import Clock from 'lucide-react/icons/clock'
 import CircleCheck from 'lucide-react/icons/circle-check'
-import type { PriceAlert } from '../../types/repositorio'
+import type { MiReporte } from './misReportesLocal'
 
 /**
- * Entrada: reportes enviados en esta visita · Salida: su estado visible.
+ * Entrada: reportes enviados desde este dispositivo · Salida: su estado visible.
  * Quien aporta sabe que su reporte llegó y qué falta para que se publique. Solo props.
  */
-export function MisReportes({ reportes }: { reportes: readonly PriceAlert[] }) {
+export function MisReportes({ reportes }: { reportes: readonly MiReporte[] }) {
   if (reportes.length === 0) return null
   return (
     <section aria-labelledby="mis-reportes" className="panel-rinde space-y-2">
