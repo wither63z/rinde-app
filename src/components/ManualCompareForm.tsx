@@ -1,20 +1,26 @@
 import ArrowLeftRight from 'lucide-react/icons/arrow-left-right'
 import Eraser from 'lucide-react/icons/eraser'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { z } from 'zod'
 import { useForm, useWatch } from 'react-hook-form'
+import { borrarBorrador, guardarBorrador, leerBorrador } from '../services/borradorManual'
 import { ivaPreferido } from '../services/preferenciasLocal'
 import { ajustesDesde, evaluarConAjustes, type AjustesProducto } from '../lib/ajustesProducto'
 import { UNIDAD_SINGULAR } from '../lib/etiquetas'
 import { costoUnitario, dinero } from '../lib/formato'
+import { rellenarNombres } from '../lib/nombresManual'
 import { unidadBase } from '../lib/unidadesEcuador'
 import { CATEGORIES, categorySchema, manualCompareSchema, type Category, type ManualCompareInput, type ProductInput } from '../schemas/rinde.schemas'
+import { BarraDeshacer } from './BarraDeshacer'
 import { CampoProductoManual, inputManual } from './CampoProductoManual'
 import { ResultadoComparacion } from './ResultadoComparacion'
 import { CATEGORY_LABEL } from './categoryLabels'
 
 type Clave = 'productA' | 'productB'
 type Par = { A: AjustesProducto; B: AjustesProducto }
+// Los nombres vacíos pasan como «Producto A/B»: precio y cantidad bastan para el resultado.
+const conNombres = z.preprocess(rellenarNombres, manualCompareSchema) as unknown as typeof manualCompareSchema
 
 interface Props {
   initialProducts?: readonly Partial<ProductInput>[]
@@ -23,18 +29,22 @@ interface Props {
 
 // Entrada: productos manuales o extraídos. Proceso: validar y evaluar con unidad local, IVA y promo. Salida: veredicto y guardado opcional.
 export function ManualCompareForm({ initialProducts, onSave }: Props) {
+  // Lo que viene del Escáner manda; si no, se recupera el borrador del pasillo.
+  const [inicial] = useState(() => (initialProducts?.length ? initialProducts : (() => { const b = leerBorrador(); return b ? [b.productA, b.productB] : undefined })()))
   const [category, setCategory] = useState<Category>('otro')
-  const [ajustes, setAjustes] = useState<Par>({ A: ajustesDesde(initialProducts?.[0]?.unit, ivaPreferido()), B: ajustesDesde(initialProducts?.[1]?.unit, ivaPreferido()) })
+  const [deshacer, setDeshacer] = useState<{ valores: ManualCompareInput; ajustes: Par } | null>(null)
+  const [ajustes, setAjustes] = useState<Par>({ A: ajustesDesde(inicial?.[0]?.unit, ivaPreferido()), B: ajustesDesde(inicial?.[1]?.unit, ivaPreferido()) })
   const { register, control, handleSubmit, formState, setError, clearErrors, getValues, reset, setValue } = useForm<ManualCompareInput>({
-    resolver: zodResolver(manualCompareSchema),
+    resolver: zodResolver(conNombres),
     defaultValues: {
-      productA: { ...initialProducts?.[0], unit: unidadBase(ajustes.A.unidad) },
-      productB: { ...initialProducts?.[1], unit: unidadBase(ajustes.B.unidad) },
+      productA: { ...inicial?.[0], unit: unidadBase(ajustes.A.unidad) },
+      productB: { ...inicial?.[1], unit: unidadBase(ajustes.B.unidad) },
     },
     mode: 'onChange',
   })
   const valores = useWatch({ control })
-  const validado = manualCompareSchema.safeParse(valores)
+  useEffect(() => { guardarBorrador(valores) }, [valores])
+  const validado = conNombres.safeParse(valores)
   const ev = validado.success ? evaluarConAjustes({ A: validado.data.productA, B: validado.data.productB }, ajustes) : null
   const errores = (k: Clave) => {
     const e = formState.errors[k]
@@ -54,15 +64,20 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
   }
 
   const limpiar = () => {
+    setDeshacer({ valores: getValues(), ajustes })
+    borrarBorrador()
     reset({ productA: { unit: 'g' }, productB: { unit: 'g' } })
     setAjustes({ A: ajustesDesde('g', ivaPreferido()), B: ajustesDesde('g', ivaPreferido()) })
   }
+
+  const cerrarDeshacer = useCallback(() => setDeshacer(null), [])
 
   const save = handleSubmit(async () => {
     clearErrors('root.save')
     if (!ev?.ok) return
     try {
       await onSave?.({ productA: ev.a.compra, productB: ev.b.compra }, category)
+      borrarBorrador()
     } catch (e) {
       setError('root.save', { message: e instanceof Error ? e.message : 'No se pudo guardar la comparación.' })
     }
@@ -77,6 +92,8 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
           <button type="button" onClick={limpiar} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-gris hover:bg-white inline-flex items-center gap-1.5"><Eraser aria-hidden="true" size={16} /> Limpiar</button>
         </div>
       </div>
+      <BarraDeshacer mensaje={deshacer ? 'Borraste los dos productos.' : null} onCerrar={cerrarDeshacer}
+        onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores); setAjustes(deshacer.ajustes); setDeshacer(null) }} />
       <div className="grid gap-4 md:grid-cols-2">
         <CampoProductoManual clave="productA" register={register} errores={errores('productA')} ajustes={ajustes.A}
           onAjustes={(n) => cambiarAjustes('A', n)} costo={costo('a')} />
