@@ -3,6 +3,9 @@ import { AYUDA_MAS } from './ayudaRindeMas'
 
 export const CATEGORIAS_AYUDA = ['Comparar', 'Precios y promos', 'Lista', 'Radar', 'Cuenta y datos'] as const
 export type CategoriaAyuda = (typeof CATEGORIAS_AYUDA)[number]
+/** Primera pestaña: las dudas más comunes de cada sección, mezcladas. */
+export const FRECUENTES = 'Preguntas frecuentes'
+export const IDS_FRECUENTES: readonly string[] = ['comparar', 'manual', 'iva', 'promo', 'comprado', 'invitado', 'en-revision']
 
 /** Pregunta frecuente de Rindi: responde al instante, sin red ni cupo de IA. */
 export interface Ayuda {

@@ -55,3 +55,28 @@ test('el recorrido pide confirmación, recorre las secciones y se puede cancelar
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.locator('.tour-foco')).toHaveCount(0)
 })
+
+test('preguntas rápidas: se elige el tipo y se ve una sola fila; la búsqueda mira todas', async ({ page }) => {
+  await page.goto('/app/')
+  await page.getByRole('button', { name: 'Abrir Rindi, tu ayudante' }).click()
+  const atajos = page.getByRole('region', { name: 'Preguntas rápidas' })
+  const tipos = atajos.getByRole('group', { name: 'Tipo de pregunta' })
+  await expect(tipos.getByRole('button', { name: 'Preguntas frecuentes' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(atajos.getByRole('list')).toHaveCount(1)
+  await tipos.getByRole('button', { name: 'Radar' }).click()
+  await atajos.getByRole('button', { name: '¿Qué significa «Confirmado por N personas»?' }).click()
+  await expect(atajos.getByText(/varias personas reportaron lo mismo/)).toBeVisible()
+  await atajos.getByRole('searchbox').fill('libras')
+  await expect(tipos).toHaveCount(0)
+  await expect(atajos.getByRole('button', { name: '¿Puedo usar libras u onzas?' })).toBeVisible()
+})
+
+test('en PC las preguntas siguen por categoría con título, sin selector', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/app/')
+  await page.getByRole('button', { name: 'Abrir Rindi, tu ayudante' }).click()
+  const atajos = page.getByRole('region', { name: 'Preguntas rápidas' })
+  await expect(atajos.getByRole('group', { name: 'Tipo de pregunta' })).toHaveCount(0)
+  await expect(atajos.getByRole('heading', { name: 'Cuenta y datos' })).toBeVisible()
+  await expect(atajos.getByRole('list')).toHaveCount(5)
+})
