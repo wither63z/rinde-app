@@ -24,6 +24,7 @@ export function EstadoLectura({ estado, ocupado, puedeReintentar, onReintentar, 
     return () => { clearTimeout(t); setTarda(false) }
   }, [ocupado])
 
+  if (ocupado && sinRed) return <AvisoSinRed onManual={onManual} durante />
   if (ocupado) {
     return (
       <div className="panel-rinde">
