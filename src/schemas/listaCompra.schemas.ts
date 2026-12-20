@@ -21,6 +21,8 @@ export const itemListaSchema = z.object({
   ciudad: z.string().trim().max(60).optional(),
   local: z.enum(TIPOS_LOCAL).optional(),
   marca: z.enum(MARCAS_PAGO).optional(),
+  /** Presente = comprado (lo que se pagó en caja); ausente = pendiente. Opcional: las listas antiguas siguen válidas. */
+  pagado: z.number().finite().nonnegative().optional(),
 })
 export type ItemLista = z.infer<typeof itemListaSchema>
 export type NuevoItem = Omit<ItemLista, 'id'>
