@@ -21,13 +21,14 @@ export function useSinRed(): boolean {
 /**
  * Foto puesta y sin internet: la lectura no puede empezar. Se dice en la vista y se ofrece
  * el camino que sí funciona (Manual), para que la foto no parezca un paso sin respuesta.
+ * Con `durante`, la red se cortó con la lectura en curso: se dice eso en vez de «Leyendo…».
  */
-export function AvisoSinRed({ onManual }: { onManual?: () => void }) {
+export function AvisoSinRed({ onManual, durante = false }: { onManual?: () => void; durante?: boolean }) {
   return (
     <div role="status" className="space-y-2 rounded-xl border-l-[6px] border-tinta bg-white p-3">
       <p className="flex items-start gap-2 font-semibold text-tinta">
         <WifiOff aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
-        Sin internet no se pueden leer las etiquetas.
+        {durante ? 'Se perdió la conexión mientras se leían las etiquetas.' : 'Sin internet no se pueden leer las etiquetas.'}
       </p>
       <p className="text-sm text-gris">Tu foto se queda aquí. Escribe los precios y la cantidad; el resultado sale al instante.</p>
       {onManual && (
