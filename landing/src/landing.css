@@ -32,6 +32,14 @@
   line-height: 1;
 }
 
+/* Etiqueta de percha: la forma propia de Rinde. El borde inferior es el grosor del cartón. */
+@utility etiqueta-percha {
+  background: var(--color-percha);
+  color: var(--color-tinta);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 #c9a300;
+}
+
 @utility precio {
   font-stretch: 62%;
   font-weight: 800;
@@ -51,7 +59,16 @@
 .duel-stamp { animation: stamp 380ms cubic-bezier(.2,1.4,.4,1) 1850ms both; }
 .duel-late { animation: fade 400ms ease-out 2100ms both; }
 
+/* Al cambiar de ejemplo la respuesta llega enseguida: la secuencia larga es solo de la primera carga. */
+.duel-rapido .duel-tag { animation-duration: 260ms; animation-delay: 0ms; }
+.duel-rapido .duel-tag-b { animation-delay: 60ms; }
+.duel-rapido .duel-scan { display: none; }
+.duel-rapido .duel-stamp { animation-duration: 260ms; animation-delay: 220ms; }
+.duel-rapido .duel-late { animation-duration: 220ms; animation-delay: 160ms; }
+.panel-entra { animation: fade 200ms ease-out both; }
+
 @media (prefers-reduced-motion: reduce) {
+  .duel-rapido :is(.duel-tag, .duel-stamp, .duel-late), .panel-entra { animation: none; }
   .duel-tag, .duel-scan, .duel-stamp, .duel-late { animation: none; }
   .duel-scan { display: none; }
 }
