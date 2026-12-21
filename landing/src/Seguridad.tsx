@@ -4,19 +4,19 @@ import { EQUIPO } from './config'
 /** Promesas alineadas con el código actual: la foto no se guarda (subirFotoEtiqueta sigue sin implementar). */
 const GARANTIAS = [
   {
-    titulo: 'La foto solo sirve para leer el precio',
+    titulo: 'Lectura de etiquetas',
     texto:
-      'Rinde envía la foto a un servicio de lectura de imágenes (Gemini, de Google) solo para sacar el precio y la cantidad. Rinde no guarda tus fotos.',
+      'Rinde envía la foto a Gemini, de Google, para leer el precio y la cantidad. Rinde no guarda la foto.',
   },
   {
-    titulo: 'Si no lee bien, no adivina',
+    titulo: 'Datos por revisar',
     texto:
       'Si falta el precio o un número no tiene sentido, Rinde no hace la cuenta y te pide que revises el dato.',
   },
   {
-    titulo: 'Tu historial es solo tuyo',
+    titulo: 'Historial de compras',
     texto:
-      'Si creas una cuenta, tus comparaciones se guardan en ella y nadie más puede verlas.',
+      'Si inicias sesión, tus comparaciones se guardan en tu cuenta.',
   },
 ]
 
@@ -28,11 +28,11 @@ const INSTALAR = [
 
 export function Seguridad() {
   return (
-    <section aria-labelledby="seguridad" className="bg-niebla py-20">
+    <section aria-labelledby="seguridad" className="bg-niebla py-12 md:py-20">
       <div className="mx-auto max-w-6xl px-5">
-        <Encabezado titulo="Tu privacidad" bajada="Qué pasa con tu foto y con tus datos, sin letra pequeña." id="seguridad" />
+        <Encabezado titulo="Tu privacidad" bajada="Cómo se leen las etiquetas y dónde quedan tus comparaciones." id="seguridad" />
 
-        <ul className="mt-12 grid gap-8 md:grid-cols-3">
+        <ul className="mt-8 md:mt-12 grid gap-8 md:grid-cols-3">
           {GARANTIAS.map((g) => (
             <li key={g.titulo}>
               <h3 className="text-xl leading-snug font-bold">{g.titulo}</h3>
@@ -41,7 +41,7 @@ export function Seguridad() {
           ))}
         </ul>
 
-        <div className="mt-16 grid gap-12 md:grid-cols-2">
+        <div className="mt-10 border-t border-borde pt-8 grid gap-8 md:grid-cols-2">
           <div>
             <h3 className="titular text-3xl">Equipo</h3>
             <ul className="mt-5 space-y-4">

@@ -20,16 +20,16 @@ interface Props {
 export function CampoProductoManual({ clave, register, errores, ajustes, onAjustes, costo }: Props) {
   const letra = clave === 'productA' ? 'A' : 'B'
   return (
-    <fieldset className="panel-rinde min-w-0 space-y-3 shadow-sm">
+    <fieldset className="panel-rinde min-w-0 space-y-3">
       <legend className="sr-only">Producto {letra}</legend>
       <div aria-hidden="true" className="flex items-center justify-between gap-2">
-        <span className="titular rounded-md bg-percha px-2 py-1 text-sm">Producto {letra}</span>
+        <span className="titular rounded-md bg-percha text-tinta px-2 py-1 text-sm">Producto {letra}</span>
         {costo
           ? <p className="precio text-base text-tinta">{costo.valor} <span className="text-sm text-gris">por {costo.unidad}</span></p>
-          : <p className="text-sm text-gris">Completa precio y cantidad. El nombre es opcional.</p>}
+          : <p className="text-sm text-gris">Escribe el precio y la cantidad.</p>}
       </div>
       <label className={etiqueta}>
-        Nombre
+        Nombre (opcional)
         <input className={inputManual} type="text" maxLength={120} placeholder="Ej.: Detergente 1 kg"
           aria-invalid={Boolean(errores.product_name)} {...register(`${clave}.product_name`)} />
         {errores.product_name && <span className="text-aviso">{errores.product_name}</span>}

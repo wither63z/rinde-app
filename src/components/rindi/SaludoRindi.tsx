@@ -30,7 +30,7 @@ export function SaludoRindi({ alEscribir }: { alEscribir?: (letra: string) => vo
       <span className="sr-only">{SALUDO}</span>
       <span aria-hidden="true">
         {SALUDO.slice(0, n)}
-        {escribiendo && <span className="ml-0.5 inline-block h-[1em] w-0.5 translate-y-0.5 bg-tinta motion-safe:animate-pulse" />}
+        {escribiendo && <span className="ml-0.5 inline-block h-[1em] w-0.5 translate-y-0.5 bg-tinta" />}
       </span>
     </p>
   )

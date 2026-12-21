@@ -33,7 +33,7 @@ export function BienvenidaInicial() {
             <X aria-hidden="true" size={20} />
           </button>
         </div>
-        <h2 id="bienvenida-titulo" ref={titulo} tabIndex={-1} className="titular text-2xl outline-none">{actual.titulo}</h2>
+        <h2 id="bienvenida-titulo" ref={titulo} tabIndex={-1} className="titular text-2xl">{actual.titulo}</h2>
         <p className="text-gris">{actual.texto}</p>
         <div className="flex items-center justify-between gap-3">
           <button type="button" onClick={cerrar} className="min-h-11 font-medium text-gris underline underline-offset-4">Saltar</button>

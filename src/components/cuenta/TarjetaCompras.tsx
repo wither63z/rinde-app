@@ -31,7 +31,7 @@ export function TarjetaCompras({ prefs, onCambio }: { prefs: Preferencias; onCam
         <Segmento nombre="peso" leyenda="Unidad de peso preferida" opciones={PESOS} valor={prefs.unidadPeso} onCambio={(unidadPeso) => onCambio({ unidadPeso })} />
       </div>
       <Interruptor id="iva-incluido" etiqueta="El precio del cartel ya incluye el impuesto"
-        ayuda="Rinde arranca cada comparación con este ajuste; puedes cambiarlo en cada producto."
+        ayuda="Puedes cambiar este ajuste para cada producto."
         activo={prefs.ivaIncluido} onCambio={(ivaIncluido) => onCambio({ ivaIncluido })} />
       <label className="block text-sm font-medium">Tope de presupuesto semanal (USD, 0 = sin tope)
         <input className="control-rinde" type="number" inputMode="decimal" min={0} step="0.01" value={prefs.presupuestoSemanal}

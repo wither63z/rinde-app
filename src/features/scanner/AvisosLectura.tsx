@@ -12,7 +12,7 @@ export function AvisosLectura({ avisos, conFoto, onRepetir }: Props) {
   return (
     <ul aria-live="polite" className="space-y-2">
       {avisos.map((a) => (
-        <li key={a.mensaje} className="flex items-center justify-between gap-3 rounded-xl bg-[#fff4d6] p-3 text-sm font-medium text-aviso">
+        <li key={a.mensaje} className="flex items-center justify-between gap-3 rounded-xl bg-[#fff4d6] [[data-theme=dark]_&]:bg-white p-3 text-sm font-medium text-aviso">
           <span>{a.mensaje}</span>
           {a.repetir && conFoto[a.slot] && (
             <button

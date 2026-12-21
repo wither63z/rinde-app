@@ -98,7 +98,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }:
   const boletinVisible = boletin && { ...boletin, notas: boletin.notas.filter((n) => coincideLugar(`${n.titulo} ${n.resumen}`, { producto: filtro.producto })) }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <h2 className="titular text-2xl">Radar de Ahorro</h2>
       <BuscadorRadar valor={filtro} onCambio={setFiltro} />
       {repo.nombre === 'mock' && (
@@ -113,9 +113,9 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }:
       {moduloActivo('radar_historial') && <section className="space-y-2">
         <h3 className="titular text-lg">Historial de comparaciones</h3>
         {history?.length === 0 && (
-          <div className="panel-rinde flex flex-col items-center gap-3 text-center">
+          <div className="border-y border-borde py-4 flex flex-col items-center gap-3 text-center">
             {!scans?.length && <SmartSavingsIllustration size={120} />}
-            <p className="text-gris">{scans?.length ? 'No hay comparaciones que coincidan con la búsqueda.' : 'Tu historial todavía está vacío.'}</p>
+            <p className="text-gris">{scans?.length ? 'Prueba con otro producto o cambia el local.' : 'Aquí verás las comparaciones que guardes.'}</p>
             {!scans?.length && <button type="button" className="boton-rinde" onClick={onOpenScanner}>Compara tu primer producto</button>}
           </div>
         )}

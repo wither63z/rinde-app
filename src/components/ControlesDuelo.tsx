@@ -18,7 +18,7 @@ const NOMBRE: Partial<Record<UnidadLocal, string>> = {
 }
 const nombre = (u: UnidadLocal) => NOMBRE[u] ?? ETIQUETA_UNIDAD_LOCAL[u]
 
-const control = 'block h-11 w-full min-w-0 rounded-xl border border-borde-control bg-white px-2.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15'
+const control = 'block min-h-11 w-full min-w-0 rounded-xl border border-borde-control bg-white px-2.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15'
 const etiqueta = 'block min-w-0 space-y-1 text-sm font-semibold text-tinta'
 const numero = (v: string) => (v === '' ? Number.NaN : Number(v.replace(',', '.')))
 
@@ -32,12 +32,13 @@ interface Props {
 /** Controles compartidos de Manual y Escáner: unidad, precio final y promoción, en palabras simples. */
 export function ControlesDuelo({ id, valor, onCambio }: Props) {
   const { unidad, iva, promo } = valor
+  const producto = id.slice(-1)
   const esFinal = iva.incluido || iva.tasa === 0
   return (
     <div className="grid grid-cols-2 gap-3">
       <label className={etiqueta}>
         ¿En qué viene?
-        <select className={control} value={unidad}
+        <select aria-label={`¿En qué viene? Producto ${producto}`} className={control} value={unidad}
           onChange={(e) => esUnidadLocal(e.target.value) && onCambio({ ...valor, unidad: e.target.value })}>
           {COMUNES.map((u) => <option key={u} value={u}>{nombre(u)}</option>)}
           <optgroup label="Más unidades">
@@ -47,7 +48,7 @@ export function ControlesDuelo({ id, valor, onCambio }: Props) {
       </label>
       <label className={etiqueta}>
         ¿Tiene promoción?
-        <select className={control} value={promo.tipo}
+        <select aria-label={`¿Tiene promoción? Producto ${producto}`} className={control} value={promo.tipo}
           onChange={(e) => {
             const tipo = TIPOS_PROMO.find((t) => t === e.target.value)
             if (tipo) onCambio({ ...valor, promo: conTipoPromo(promo, tipo) })
@@ -80,7 +81,7 @@ export function ControlesDuelo({ id, valor, onCambio }: Props) {
             const activo = (clave === 'final') === esFinal
             return (
               <label key={clave} htmlFor={`${id}-iva-${clave}`}
-                className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-sm font-semibold ${activo ? 'bg-tinta text-white' : 'text-tinta'}`}>
+                className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg has-[:focus-visible]:outline-2 px-2 text-center text-sm font-semibold ${activo ? 'bg-tinta text-white' : 'text-tinta'}`}>
                 <input id={`${id}-iva-${clave}`} type="radio" name={`${id}-iva`} className="sr-only" checked={activo}
                   onChange={() => onCambio({ ...valor, iva: clave === 'final' ? { tasa: 15, incluido: true } : { tasa: 15, incluido: false } })} />
                 {texto}

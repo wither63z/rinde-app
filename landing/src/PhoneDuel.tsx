@@ -11,10 +11,10 @@ function Etiqueta({ lado, unidad, segunda }: { lado: LadoDemo; unidad: string; s
       <p className="text-sm leading-tight font-semibold">{lado.nombre}</p>
       <p className="precio mt-1 text-4xl">{dinero(lado.precio)}</p>
       <p className="text-sm">{lado.detalle}</p>
-      <p className={`duel-late mt-2 rounded bg-white px-1.5 py-1 text-xs font-bold ${lado.gana ? 'text-rinde' : 'text-oferta'}`}>
+      <p className={`duel-late mt-2 rounded bg-white px-1.5 py-1 text-xs font-bold ${lado.gana ? 'text-rinde' : 'text-tinta'}`}>
         <span className="precio text-sm">{costoUnitario(lado.porUnidad)}</span> por {unidad}
       </p>
-      <span className={`duel-stamp absolute -top-3 -right-2 rounded-full px-2 py-0.5 text-xs font-extrabold ${lado.gana ? 'border-2 border-rinde bg-white text-rinde' : 'bg-oferta text-white'}`}>
+      <span className={`duel-stamp absolute -top-3 -right-2 rounded-full px-2 py-0.5 text-xs font-extrabold ${lado.gana ? 'border-2 border-rinde bg-white text-rinde' : 'bg-tinta text-white'}`}>
         {lado.sello}
       </span>
     </div>
@@ -34,7 +34,7 @@ export function PhoneDuel() {
         <div key={vuelta} className="relative overflow-hidden rounded-[1.7rem] bg-niebla px-4 pt-7 pb-5">
           <p className="text-sm font-bold text-tinta">Duelo en pasillo</p>
           <div className="relative mt-5 grid grid-cols-2 gap-3">
-            <div aria-hidden="true" className="duel-scan pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-rinde shadow-[0_0_12px_2px_#0a7a3d]" />
+            <div aria-hidden="true" className="duel-scan pointer-events-none absolute inset-x-0 z-10 top-0 h-full border-b-2 border-rinde" />
             <Etiqueta lado={caso.lados[0]} unidad={caso.unidad} segunda={false} />
             <Etiqueta lado={caso.lados[1]} unidad={caso.unidad} segunda />
           </div>

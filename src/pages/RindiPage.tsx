@@ -37,7 +37,7 @@ export function RindiPage({ onIr, onRecorrido, preguntaInicial = '' }: { onIr: (
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <header data-tour="rindi" className="flex items-start gap-3">
         <AvatarRindi feliz={feliz} pensando={ocupado} />
         <div>
@@ -46,7 +46,7 @@ export function RindiPage({ onIr, onRecorrido, preguntaInicial = '' }: { onIr: (
         </div>
       </header>
       {onRecorrido && <InvitacionRecorrido onEmpezar={onRecorrido} />}
-      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <AtajosRindi onIr={onIr} onRespuesta={alegrar} />
         <ConsultaRindi key={preguntaInicial} inicial={preguntaInicial} onPreguntar={(t) => void preguntar(t)} onIr={onIr} ocupado={ocupado} respuesta={respuesta} error={error} />
       </div>

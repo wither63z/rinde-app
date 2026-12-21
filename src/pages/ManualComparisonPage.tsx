@@ -20,7 +20,7 @@ export function ManualComparisonPage({ initialProducts }: {
         category,
       })
     } catch {
-      throw new Error('No se pudo guardar la comparación. Si usas Supabase, comprueba que tu sesión esté activa.')
+      throw new Error('No se pudo guardar la comparación. Revisa tu conexión y vuelve a intentarlo.')
     }
   }
 

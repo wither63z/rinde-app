@@ -1,9 +1,8 @@
-import { Barra, Campo, Panel } from './Skeleton'
+import { Barra, Campo, Panel, pulso } from './Skeleton'
 
 /** Pantallas que se cargan bajo demanda (React.lazy). */
 export type PantallaDiferida = 'escaner' | 'manual' | 'radar' | 'rindi' | 'cuenta'
 
-const pulso = 'motion-safe:animate-pulse'
 const Titulo = ({ ancho = 'w-1/2 sm:w-64' }: { ancho?: string }) => <Barra ancho={ancho} alto="h-8" />
 
 /** Manual: título con 2 botones, dos productos (1 columna en móvil, 2 desde md) y guardado. */
