@@ -1,3 +1,4 @@
+import { BorrarComparacion } from './BorrarComparacion'
 import RotateCcw from 'lucide-react/icons/rotate-ccw'
 import { useState } from 'react'
 import { calculateRealCost } from '../../lib/calculateRealCost'
@@ -12,11 +13,12 @@ interface Props {
   historial: readonly Scan[]
   consulta: string
   onEscanear: () => void
+  onBorrar: (id: string) => Promise<void>
   onComparar: (registro: Scan) => void
 }
 
 /** Entrada: historial y búsqueda · Proceso: combinar filtros · Salida: comparaciones reutilizables. */
-export function HistorialComparaciones({ historial, consulta, onEscanear, onComparar }: Props) {
+export function HistorialComparaciones({ historial, consulta, onEscanear, onComparar, onBorrar }: Props) {
   const [categoria, elegir] = useState<Category | ''>('')
   const visibles = historial.filter(({ category, product_a, product_b }) =>
     (!categoria || (category ?? 'otro') === categoria) &&
@@ -48,6 +50,11 @@ export function HistorialComparaciones({ historial, consulta, onEscanear, onComp
         const resultado = calculateRealCost(a, b)
         return (
           <article key={registro.id}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-gris">{CATEGORY_LABEL[registro.category ?? 'otro']}</span>
+              <BorrarComparacion nombre={`${a.product_name} y ${b.product_name}, comparación ${indice + 1}`}
+                onBorrar={() => onBorrar(registro.id)} />
+            </div>
             <ResultadoComparacion estado={resultado.ok
               ? { tipo: 'listo', comparacion: resultado }
               : { tipo: 'invalido', mensaje: resultado.message }} />

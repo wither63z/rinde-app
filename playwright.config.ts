@@ -13,7 +13,19 @@ export default defineConfig({
     storageState: 'tests/e2e/estado-inicial.json',
     serviceWorkers: 'block',
   },
-  webServer: {
+  // El mock local no provoca errores de red. Vite permite probar la cola con el adaptador real y HTTP simulado.
+  webServer: [{
+    command: 'npm run dev:vite -- --host 127.0.0.1 --port 4176 --strictPort',
+    url: 'http://127.0.0.1:4176/app/',
+    gracefulShutdown: { signal: 'SIGINT', timeout: 5000 },
+    env: {
+      VITE_USE_MOCK: 'false',
+      VITE_SUPABASE_URL: 'http://127.0.0.1:4176',
+      VITE_SUPABASE_ANON_KEY: 'prueba-local-ficticia',
+      VITE_CLERK_PUBLISHABLE_KEY: '',
+      VITE_GEMINI_ENDPOINT: '',
+    },
+  }, {
     command: 'npm run expo:export -- --pruebas && npx expo serve dist-expo --port 4175',
     url,
     reuseExistingServer: false,
@@ -25,5 +37,5 @@ export default defineConfig({
       EXPO_PUBLIC_SUPABASE_ANON_KEY: '',
       EXPO_PUBLIC_USE_MOCK: 'true',
     },
-  },
+  }],
 })

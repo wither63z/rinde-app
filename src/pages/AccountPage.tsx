@@ -14,7 +14,7 @@ import { SkeletonIngreso, SkeletonPerfil } from '../features/shell/SkeletonSesio
 import { historialCsv, historialJson } from '../lib/exportarHistorial'
 import { descargarTexto } from '../services/descargas'
 import { limpiarCacheLocal } from '../services/preferenciasLocal'
-import { obtenerRepositorio } from '../services/repositorio'
+import { obtenerRepositorio } from '../adapters/repositorioHistorial'
 import { supabase } from '../services/supabaseClient'
 import { useAccount } from './useAccount'
 import { usePreferencias } from './usePreferencias'

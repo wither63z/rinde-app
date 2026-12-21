@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { insigniaNovedades } from '../../lib/frescuraPrecio'
 import { refrescarConteo } from '../../lib/radarNotificaciones'
 import { EVENTO_PREFERENCIAS, leerPreferencias } from '../../services/preferenciasLocal'
-import { obtenerRepositorio } from '../../services/repositorio'
+import { obtenerRepositorio } from '../../adapters/repositorioHistorial'
 import { EVENTO_VISITA_RADAR, leerVisitaRadar, marcarRadarLeido } from '../../services/visitaRadar'
 
 /**

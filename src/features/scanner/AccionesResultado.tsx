@@ -9,7 +9,7 @@ import { aProductoDuelo, ajustesDesde, evaluarConAjustes, hayAjustes, type Ajust
 import { CATEGORIES, categorySchema, type AiProductExtraction, type Category } from '../../schemas/rinde.schemas'
 import { agregarItem, itemDesdeDuelo } from '../../lib/listaCompra'
 import { actualizarLista, nuevoIdItem } from '../../services/listaLocal'
-import { obtenerRepositorio } from '../../services/repositorio'
+import { obtenerRepositorio } from '../../adapters/repositorioHistorial'
 import { AvisoReduflacion } from './AvisoReduflacion'
 import { EvaluacionAjustada } from './EvaluacionAjustada'
 import { DuelResult } from './DuelResult'

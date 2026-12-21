@@ -14,7 +14,7 @@ import { RadarSummary } from '../components/RadarSummary'
 import { resumenRadar } from '../lib/radar'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
 import { useBoletinVivo } from '../components/radar/useBoletinVivo'
-import { obtenerRepositorio } from '../services/repositorio'
+import { obtenerRepositorio } from '../adapters/repositorioHistorial'
 import { useSesion } from '../features/sesion/contexto'
 import { InvitacionSesion } from '../features/sesion/InvitacionSesion'
 import type { PriceAlert, Scan } from '../types/repositorio'
@@ -59,6 +59,12 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onComparar, o
     })
     return () => { active = false }
   }, [repo, canModerate])
+
+  async function borrar(id: string) {
+    await repo.borrarEscaneo(id)
+    setScans(actual => actual?.filter(scan => scan.id !== id) ?? null)
+    setStatus('Comparación borrada del historial.')
+  }
 
   async function report(data: PriceAlertInput) {
     setStatus('')
@@ -106,7 +112,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onComparar, o
       {loadErrors.length > 0 && <p role="alert">{loadErrors.join(' ')}</p>}
       {loading && <SkeletonHistorial />}
       {moduloActivo('radar_historial') && scans && (
-        <HistorialComparaciones historial={scans} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} />
+        <HistorialComparaciones historial={scans} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} onBorrar={borrar} />
       )}
       {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
         ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} />}
