@@ -34,7 +34,7 @@ export function TarjetaDatos({ prefs, onCambio, onExportar, onLimpiar, mensaje }
         {!confirmar ? (
           <button type="button" className={`${botonSec} w-full text-oferta`} onClick={() => setConfirmar(true)}><Trash2 aria-hidden="true" size={18} /> Limpiar caché local</button>
         ) : (
-          <div role="alertdialog" aria-labelledby="conf-limpiar" className="space-y-2 rounded-xl border-2 border-oferta p-3">
+          <div role="alertdialog" aria-labelledby="conf-limpiar" className="space-y-3 border-t border-borde pt-3">
             <p id="conf-limpiar" className="text-sm font-semibold">Se borrarán la lista de compras y los datos guardados solo en este dispositivo. Tus preferencias se mantienen. No se puede deshacer.</p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" className={botonSec} onClick={() => setConfirmar(false)}>Cancelar</button>

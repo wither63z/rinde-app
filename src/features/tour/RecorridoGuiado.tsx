@@ -42,12 +42,12 @@ export function RecorridoGuiado({ paso, onPaso, onSalir, onIr }: {
     <section role="dialog" aria-modal="false" aria-labelledby="tour-titulo" aria-describedby="tour-texto"
       className="fixed inset-x-3 bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-md rounded-2xl border-2 border-tinta bg-white p-4 shadow-[0_16px_40px_-12px_rgb(19_35_63/.55)] lg:bottom-6">
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-bold tracking-wide text-gris uppercase">Paso {paso + 1} de {PASOS_RECORRIDO.length}</p>
+        <p className="text-sm font-semibold text-gris">Paso {paso + 1} de {PASOS_RECORRIDO.length}</p>
         <button type="button" onClick={onSalir} className="-m-2 inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-gris underline underline-offset-4">
           <X aria-hidden="true" size={16} /> Salir
         </button>
       </div>
-      <h2 id="tour-titulo" ref={titulo} tabIndex={-1} className="titular text-2xl outline-none">{actual.titulo}</h2>
+      <h2 id="tour-titulo" ref={titulo} tabIndex={-1} className="titular text-2xl">{actual.titulo}</h2>
       <p id="tour-texto" className="mt-1">{actual.texto}</p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button type="button" disabled={paso === 0} onClick={() => onPaso(paso - 1)}

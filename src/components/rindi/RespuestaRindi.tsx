@@ -8,8 +8,8 @@ export function RespuestaRindi({ texto, destino, origen, onIr }: {
   texto: string; destino: DestinoGuia | null; origen: 'local' | 'ia'; onIr: (d: DestinoGuia) => void
 }) {
   return (
-    <div className="space-y-3 rounded-xl border-l-[6px] border-l-rinde bg-niebla p-3" aria-live="polite">
-      <p className="text-xs font-bold text-gris">{origen === 'ia' ? 'Rindi · respuesta con IA' : 'Rindi · respuesta rápida'}</p>
+    <div className="space-y-3 border-t border-borde pt-3" aria-live="polite">
+      <p className="text-xs font-bold text-gris">{origen === 'ia' ? 'Respuesta con IA' : 'Respuesta rápida'}</p>
       <p>{texto}</p>
       {destino && (
         <button type="button" onClick={() => onIr(destino)} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-tinta px-4 font-semibold text-white">

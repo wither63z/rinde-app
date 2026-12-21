@@ -9,7 +9,7 @@ export function PantallaIngreso({ cargando }: { cargando: boolean }) {
     <div className="min-h-screen bg-niebla">
       <div className="mx-auto grid max-w-md gap-5 px-4 py-6 lg:max-w-5xl lg:grid-cols-2 lg:items-center lg:py-16">
         <div className="space-y-5">
-          <a href="/" className="flex items-center gap-2">
+          <a href="/" className="flex min-h-11 items-center gap-2">
             <img src="/icons/icono-192.png" alt="" width="36" height="36" className="size-9 rounded-lg" />
             <span className="titular text-2xl">Rinde</span>
           </a>

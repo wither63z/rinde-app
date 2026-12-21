@@ -50,7 +50,7 @@ export function PhotoSlot({ slot, file, disabled, onChange, juntos = false }: Pr
         onClick={tomarFoto && !disabled && !abriendo ? () => void capturar() : undefined}
         className={`relative flex ${juntos ? 'aspect-[4/3] lg:aspect-[16/9]' : 'aspect-[3/4] lg:aspect-[4/3]'} cursor-pointer lg:hover:shadow-[inset_0_0_0_2px_var(--color-tinta)] flex-col items-center justify-center gap-2 overflow-hidden rounded-[20px] bg-white text-center transition-shadow duration-150 focus-within:ring-3 focus-within:ring-tinta ${file ? 'shadow-[0_8px_24px_rgb(19_35_63/.14)]' : 'shadow-[inset_0_0_0_2px_var(--color-borde)]'} ${disabled ? 'pointer-events-none opacity-60' : ''}`}
       >
-        <span className="precio absolute top-2.5 left-2.5 z-[1] rounded-md bg-percha px-2 py-1 text-sm">{juntos ? 'A + B EN UNA FOTO' : `PRODUCTO ${slot}`}</span>
+        <span className="precio absolute top-2.5 left-2.5 z-[1] rounded-md bg-percha text-tinta px-2 py-1 text-sm">{juntos ? 'A + B EN UNA FOTO' : `PRODUCTO ${slot}`}</span>
         {preview ? (
           <img src={preview} alt={`Foto ${nombre}`} className="absolute inset-0 h-full w-full object-cover" />
         ) : (
@@ -61,7 +61,7 @@ export function PhotoSlot({ slot, file, disabled, onChange, juntos = false }: Pr
             <span className="text-sm font-semibold text-gris">Tomar foto</span>
           </>
         )}
-        {tomarFoto ? <button type="button" id={id} className="sr-only" disabled={disabled || abriendo}
+        {tomarFoto ? <button type="button" id={id} className="absolute inset-x-0 bottom-0 top-14 min-h-11 w-full" disabled={disabled || abriendo}
           aria-label={`Tomar foto ${nombre}`} onClick={(event) => { event.stopPropagation(); void capturar() }} /> : <input
           id={id}
           type="file"
@@ -74,7 +74,7 @@ export function PhotoSlot({ slot, file, disabled, onChange, juntos = false }: Pr
         />}
       </label>
       {!disabled && !file && (tomarFoto ? (
-        <button type="button" data-tour="galeria" disabled={abriendo} onClick={() => void capturar('galeria')} className={GALERIA}>
+        <button type="button" data-tour="galeria" aria-label={`Elegir de la galería la foto ${nombre}`} disabled={abriendo} onClick={() => void capturar('galeria')} className={GALERIA}>
           <Images aria-hidden="true" size={18} /> Elegir de la galería
         </button>
       ) : (

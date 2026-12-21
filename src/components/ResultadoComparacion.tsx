@@ -19,7 +19,7 @@ const montoUnidad = (n: number) => dinero(n, n < 0.1 ? 3 : 2)
 /** Aviso para estados sin veredicto: siempre icono + texto, nunca solo color. */
 function SinVeredicto({ titulo, mensaje }: { titulo: string; mensaje: string }) {
   return (
-    <section aria-label="Resultado" className="resultado-rinde border-l-aviso bg-[#fff4d6]">
+    <section aria-label="Resultado" className="resultado-rinde border-l-aviso bg-[#fff4d6] [[data-theme=dark]_&]:bg-white">
       <p className="flex items-center gap-2 text-lg font-bold text-aviso"><TriangleAlert aria-hidden="true" size={22} /> {titulo}</p>
       <p className="mt-1 text-tinta">{mensaje}</p>
     </section>
@@ -61,7 +61,7 @@ export function ResultadoComparacion({ estado }: { estado: EstadoResultado }) {
           const comp = costoComparable(costo.unitCost, c.unit)
           return (
             <li key={letra} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 py-3">
-              <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-percha font-black text-tinta">{letra}</span>
+              <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-percha font-extrabold text-tinta">{letra}</span>
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{costo.product_name}</span>
                 <span className={`text-sm font-semibold ${gana ? 'text-rinde' : 'text-gris'}`}>

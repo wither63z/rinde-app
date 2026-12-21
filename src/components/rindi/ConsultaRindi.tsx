@@ -25,7 +25,7 @@ export function ConsultaRindi({ onPreguntar, onIr, ocupado, respuesta, error, in
           </button>
         </div>
       </form>
-      <p className="text-xs text-gris">Rindi solo responde sobre cómo usar Rinde y comparar precios. Cada consulta usa una lectura de tu cupo de IA.</p>
+      <p className="text-xs text-gris">Pregunta cómo comparar precios o usar Rinde. Cada pregunta consume una lectura de tu cupo de IA.</p>
       {error && <p role="alert" className="text-sm font-semibold text-oferta">{error}</p>}
       {respuesta && <RespuestaRindi texto={respuesta.respuesta} destino={respuesta.destino} origen="ia" onIr={onIr} />}
     </section>

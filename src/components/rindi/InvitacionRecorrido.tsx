@@ -5,9 +5,9 @@ import { useState } from 'react'
 export function InvitacionRecorrido({ onEmpezar }: { onEmpezar: () => void }) {
   const [confirmar, setConfirmar] = useState(false)
   return (
-    <section aria-labelledby="t-recorrido" className="rounded-2xl border-2 border-tinta bg-percha p-5">
-      <h3 id="t-recorrido" className="titular flex items-center gap-2 text-2xl"><Mapa aria-hidden="true" size={24} /> Aprende Rinde en 1 minuto</h3>
-      <p className="mt-1">Te muestro cada parte de la app en 6 pasos cortos. Puedes salir cuando quieras.</p>
+    <section aria-labelledby="t-recorrido" className="border-y border-borde py-5">
+      <h3 id="t-recorrido" className="titular flex items-center gap-2 text-2xl"><Mapa aria-hidden="true" size={24} /> Conoce Rinde</h3>
+      <p className="mt-1">Recorre la app en 6 pasos. Puedes salir cuando quieras.</p>
       {confirmar ? (
         <div role="group" aria-label="Confirmar recorrido" className="mt-4 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => setConfirmar(false)} className="min-h-12 rounded-xl border-2 border-tinta bg-white font-semibold">Ahora no</button>

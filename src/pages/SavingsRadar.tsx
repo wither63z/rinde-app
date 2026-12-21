@@ -1,6 +1,6 @@
 import { SkeletonHistorial } from '../features/shell/SkeletonSesion'
 import { useEffect, useState } from 'react'
-import { ResultadoComparacion } from '../components/ResultadoComparacion'
+import { HistorialComparaciones } from '../components/radar/HistorialComparaciones'
 import { PriceAlertForm } from '../components/PriceAlertForm'
 import { leerVisitaRadar } from '../services/visitaRadar'
 import { MuroRadar } from '../components/radar/MuroRadar'
@@ -10,11 +10,8 @@ import { leerPreferencias } from '../services/preferenciasLocal'
 import { BuscadorRadar, type FiltroLugar } from '../components/radar/BuscadorRadar'
 import { coincideLugar } from '../lib/frescuraPrecio'
 import { moduloActivo } from '../features/shell/featureRegistry'
-import { SmartSavingsIllustration } from '../components/illustrations'
 import { RadarSummary } from '../components/RadarSummary'
 import { resumenRadar } from '../lib/radar'
-import { calculateRealCost } from '../lib/calculateRealCost'
-import { matchesSearch } from '../lib/normalizeText'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
 import { useBoletinVivo } from '../components/radar/useBoletinVivo'
 import { obtenerRepositorio } from '../services/repositorio'
@@ -22,13 +19,13 @@ import { useSesion } from '../features/sesion/contexto'
 import { InvitacionSesion } from '../features/sesion/InvitacionSesion'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
-export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }: {
+export function SavingsRadar({ isInspector = false, onOpenScanner, onComparar, onIngresar }: {
+  onComparar: (registro: Scan) => void
   isInspector?: boolean; onOpenScanner: () => void; onIngresar?: () => void
 }) {
   const sesion = useSesion()
   const [demoInspector, setDemoInspector] = useState(false)
   const [filtro, setFiltro] = useState<FiltroLugar>(() => ({ producto: '', ciudad: leerPreferencias().ciudad, local: null }))
-  const query = filtro.producto
   const [scans, setScans] = useState<Scan[] | null>(null)
   const [alerts, setAlerts] = useState<PriceAlert[] | null>(null)
   const [loadErrors, setLoadErrors] = useState<string[]>([])
@@ -90,15 +87,13 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }:
 
   const loading = scans === null && alerts === null && !loadErrors.length
   const summary = resumenRadar(alerts ?? [], scans ?? [])
-  const history = scans?.filter(({ product_a, product_b }) =>
-    matchesSearch(`${product_a.product_name} ${product_b.product_name}`, query))
   const visibleAlerts = alerts?.filter((alert) =>
     (canModerate || alert.status === 'verificado') &&
     coincideLugar(`${alert.product_name} ${alert.store_name ?? ''} ${alert.description}`, filtro))
   const boletinVisible = boletin && { ...boletin, notas: boletin.notas.filter((n) => coincideLugar(`${n.titulo} ${n.resumen}`, { producto: filtro.producto })) }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <h2 className="titular text-2xl">Radar de Ahorro</h2>
       <BuscadorRadar valor={filtro} onCambio={setFiltro} />
       {repo.nombre === 'mock' && (
@@ -110,20 +105,9 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onIngresar }:
       {moduloActivo('radar_resumen') && <RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} />}
       {loadErrors.length > 0 && <p role="alert">{loadErrors.join(' ')}</p>}
       {loading && <SkeletonHistorial />}
-      {moduloActivo('radar_historial') && <section className="space-y-2">
-        <h3 className="titular text-lg">Historial de comparaciones</h3>
-        {history?.length === 0 && (
-          <div className="panel-rinde flex flex-col items-center gap-3 text-center">
-            {!scans?.length && <SmartSavingsIllustration size={120} />}
-            <p className="text-gris">{scans?.length ? 'No hay comparaciones que coincidan con la búsqueda.' : 'Tu historial todavía está vacío.'}</p>
-            {!scans?.length && <button type="button" className="boton-rinde" onClick={onOpenScanner}>Compara tu primer producto</button>}
-          </div>
-        )}
-        {history?.map((scan) => {
-          const result = calculateRealCost(scan.product_a, scan.product_b)
-          return result.ok ? <ResultadoComparacion key={scan.id} estado={{ tipo: 'listo', comparacion: result }} /> : null
-        })}
-      </section>}
+      {moduloActivo('radar_historial') && scans && (
+        <HistorialComparaciones historial={scans} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} />
+      )}
       {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
         ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} />}
       {moduloActivo('radar_reportar') && (sesion.clerk && !sesion.usuario

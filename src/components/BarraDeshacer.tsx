@@ -21,7 +21,7 @@ export function BarraDeshacer({ mensaje, onDeshacer, onCerrar }: { mensaje: stri
         <div className="flex items-center justify-between gap-2 rounded-xl bg-tinta px-3 py-1 text-sm font-medium text-white">
           <span>{mensaje}</span>
           <button type="button" onClick={onDeshacer}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 font-semibold text-percha underline underline-offset-4">
+            className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 font-semibold text-white underline underline-offset-4">
             <Undo2 aria-hidden="true" size={16} /> Deshacer
           </button>
         </div>
