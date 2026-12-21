@@ -24,7 +24,7 @@ export function Navegacion() {
       <ul className="hidden gap-1 md:flex">
         {SECCIONES.map(([href, texto]) => (
           <li key={href}>
-            <a href={href} className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-niebla">{texto}</a>
+            <a href={href} className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-white/50">{texto}</a>
           </li>
         ))}
       </ul>

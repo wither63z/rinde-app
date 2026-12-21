@@ -59,6 +59,10 @@
 .duel-stamp { animation: stamp 380ms cubic-bezier(.2,1.4,.4,1) 1850ms both; }
 .duel-late { animation: fade 400ms ease-out 2100ms both; }
 
+/* Los envases se posan en la percha uno tras otro; sin opacidad para que nunca falten. */
+@keyframes posar { from { transform: translateY(-46px); } to { transform: none; } }
+.envase { animation: posar 520ms cubic-bezier(.3,1.35,.5,1) backwards; }
+
 /* Al cambiar de ejemplo la respuesta llega enseguida: la secuencia larga es solo de la primera carga. */
 .duel-rapido .duel-tag { animation-duration: 260ms; animation-delay: 0ms; }
 .duel-rapido .duel-tag-b { animation-delay: 60ms; }
@@ -69,6 +73,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .duel-rapido :is(.duel-tag, .duel-stamp, .duel-late), .panel-entra { animation: none; }
-  .duel-tag, .duel-scan, .duel-stamp, .duel-late { animation: none; }
+  .duel-tag, .duel-scan, .duel-stamp, .duel-late, .envase { animation: none; }
   .duel-scan { display: none; }
 }
