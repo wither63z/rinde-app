@@ -2,7 +2,7 @@ import { limiteVerificacion } from '../lib/frescuraPrecio'
 import { tokenSesion } from './tokenSesion'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
-import { normalizeText } from '../lib/normalizeText'
+import { matchesSearch } from '../lib/normalizeText'
 import {
   NoImplementadoError,
   type AlertFilters,
@@ -58,12 +58,8 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
       if (filtros.category) q = q.eq('category', filtros.category)
       const { data, error } = await q
       if (error) throw error
-      const texto = normalizeText(filtros.query ?? '')
-      const alertas = data as PriceAlert[]
       // Búsqueda sin tildes en el cliente (pocas filas); migrar a unaccent/FTS si crece.
-      return texto
-        ? alertas.filter((a) => normalizeText(`${a.product_name} ${a.store_name ?? ''}`).includes(texto))
-        : alertas
+      return (data as PriceAlert[]).filter((a) => matchesSearch(`${a.product_name} ${a.store_name ?? ''}`, filtros.query ?? ''))
     },
 
     async verificarAlerta(id: string) {

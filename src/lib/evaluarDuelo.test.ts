@@ -63,6 +63,20 @@ describe('evaluarDuelo', () => {
     expect(r).toMatchObject({ ganador: 'empate', ahorroPercent: 0, proyeccion4Compras: 0 })
   })
 
+  it('descuento de afiliado: promo, luego descuento, luego IVA; la cantidad no cambia', () => {
+    const r = evaluarDuelo(entrada({
+      productoB: { ...arrozKg, descuentoPercent: 10 }, promo: { A: SIN_PROMO, B: { tipo: '2x1' } }, iva: { A: IVA_INCLUIDO, B: { tasa: 15, incluido: false } },
+    }))
+    if (!r.ok) throw new Error(r.mensaje)
+    expect(r.b.total).toBeCloseTo(3 * 0.9 * 1.15)
+    expect(r.b.cantidadBase).toBe(4000)
+    expect(r.a.total).toBe(3.2)
+  })
+
+  it('un descuento fuera de 0 a 90 % no se calcula: explica el motivo', () => {
+    expect(evaluarDuelo(entrada({ productoA: { ...arrozLb, descuentoPercent: 95 } }))).toMatchObject({ ok: false, motivo: 'promo_invalida' })
+  })
+
   it('explica por qué no puede comparar', () => {
     expect(evaluarDuelo(entrada({ productoB: { ...arrozKg, unidad: 'l' } }))).toMatchObject({ ok: false, motivo: 'unidades_distintas' })
     expect(evaluarDuelo(entrada({ productoA: { ...arrozLb, quantity: 0 } }))).toMatchObject({ ok: false, motivo: 'datos_invalidos' })
@@ -87,5 +101,10 @@ describe('compararConHistorial (un solo producto)', () => {
 
   it('devuelve null si no hay un producto coincidente', () => {
     expect(compararConHistorial(arrozLb, SIN_PROMO, IVA_INCLUIDO, { scans: [], alertas: [] })).toBeNull()
+  })
+
+  it('compara el precio de hoy ya con el descuento de afiliado', () => {
+    const historial = { scans: [guardado('2026-03-01T00:00:00Z', 3)], alertas: [] }
+    expect(compararConHistorial({ ...arrozKg, descuentoPercent: 10 }, SIN_PROMO, IVA_INCLUIDO, historial)?.cambioPercent).toBeCloseTo(-10, 6)
   })
 })

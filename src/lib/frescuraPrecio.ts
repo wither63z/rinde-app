@@ -1,6 +1,7 @@
-import { normalizeText } from './normalizeText'
+import { palabraParecida } from './busquedaAproximada'
+import { normalizeText, palabrasDe } from './textoNormal'
 import { contarNuevas, textoInsignia } from './radarNotificaciones'
-import type { TipoLocal } from '../schemas/listaCompra.schemas'
+import { CIUDADES_SUGERIDAS, type TipoLocal } from '../schemas/listaCompra.schemas'
 
 /** Un precio comunitario de más de 15 días ya no es confiable para decidir en percha. */
 export const DIAS_VENCIMIENTO = 15
@@ -46,21 +47,26 @@ const PALABRAS_LOCAL: Record<TipoLocal, readonly string[]> = {
   tienda_barrio: ['tienda', 'barrio', 'abarrotes', 'despensa'],
 }
 
+/** Una ciudad bien escrita se busca tal cual: «Cuenca» no debe encontrar «cuenta». */
+const ciudadConocida = (ciudad: string) => CIUDADES_SUGERIDAS.some((c) => normalizeText(c) === normalizeText(ciudad))
+
 /**
  * Entrada: texto del registro (producto, tienda, descripción) y filtros opcionales
- * Proceso: busca producto, ciudad y tipo de local sin tildes ni mayúsculas
+ * Proceso: busca producto, ciudad y tipo de local sin tildes ni mayúsculas; producto y ciudad perdonan errores de tecleo
  * Salida: true si el registro coincide con todos los filtros elegidos
  */
 export function coincideLugar(texto: string, filtro: { producto?: string; ciudad?: string; local?: TipoLocal | null }): boolean {
   const t = normalizeText(texto)
-  const palabras = t.split(/[^a-z0-9]+/).filter(Boolean)
+  const palabras = palabrasDe(t)
   // Palabra completa o su comienzo («super» encuentra «supermercado», pero «mercado» no).
   const tiene = (buscada: string) => {
     const b = normalizeText(buscada).trim()
     return b.includes(' ') ? t.includes(b) : palabras.some((p) => p.startsWith(b))
   }
-  if (filtro.producto?.trim() && !normalizeText(filtro.producto).split(/\s+/).filter(Boolean).every(tiene)) return false
-  if (filtro.ciudad?.trim() && !tiene(filtro.ciudad)) return false
+  // Se compara contra las palabras sueltas, no contra fragmentos: «pan» no debe encontrar «champán».
+  const parecido = (buscado: string) => palabrasDe(buscado).every((b) => palabras.some((p) => palabraParecida(p, b)))
+  if (filtro.producto?.trim() && !parecido(filtro.producto)) return false
+  if (filtro.ciudad?.trim() && !(ciudadConocida(filtro.ciudad) ? tiene(filtro.ciudad) : parecido(filtro.ciudad))) return false
   if (filtro.local && !PALABRAS_LOCAL[filtro.local].some(tiene)) return false
   return true
 }

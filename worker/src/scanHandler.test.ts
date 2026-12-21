@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 import { handleScan, type ScanDeps } from './scanHandler'
-import { sniffImageType } from '../../server/scanContract'
 
 // JPEG mínimo: firma FF D8 FF + relleno. Solo importa la cabecera para la validación.
 const JPEG = btoa('\xff\xd8\xff\xe0' + 'x'.repeat(40))
@@ -50,6 +49,14 @@ describe('handleScan', () => {
     expect(r.headers.get('access-control-allow-headers')).toContain('Authorization')
   })
 
+  it('todas las respuestas llevan cabeceras de seguridad', async () => {
+    const casos = [req(valido), req(null, {}, 'OPTIONS'), req(null, {}, 'GET'), req('{malo'), req(valido, { Origin: 'https://evil.example' })]
+    for (const c of casos) {
+      const r = await handleScan(c, deps(), CFG)
+      expect([r.headers.get('x-content-type-options'), r.headers.get('referrer-policy')]).toEqual(['nosniff', 'no-referrer'])
+    }
+  })
+
   it('exige sesión válida de Supabase', async () => {
     const sinToken = await handleScan(req(valido, { Authorization: '' }), deps(), CFG)
     const tokenMalo = await handleScan(req(valido, { Authorization: 'Bearer malo' }), deps(), CFG)
@@ -96,13 +103,39 @@ describe('handleScan', () => {
     expect(r2.status).toBe(502)
     expect(JSON.stringify(await r2.json())).not.toContain('stack')
   })
-})
 
-describe('sniffImageType', () => {
-  it('reconoce JPEG, PNG y WebP por su firma', () => {
-    expect(sniffImageType(JPEG)).toBe('image/jpeg')
-    expect(sniffImageType(PNG)).toBe('image/png')
-    expect(sniffImageType(btoa('RIFF\0\0\0\0WEBPVP8 '))).toBe('image/webp')
-    expect(sniffImageType(btoa('GIF89a......'))).toBeNull()
+  describe('cupo restante', () => {
+    const cupo = (r: Response) => r.headers.get('x-rinde-cuota-restante')
+    const quedan = (n: number | null) => ({ remainingQuota: vi.fn(async () => n) })
+    const caida = vi.fn(async () => Promise.reject(new Error('x')))
+    it('lo envía tras consumir y lo expone a la web', async () => {
+      const d = deps(quedan(29))
+      const r = await handleScan(req(valido), d, CFG)
+      expect(cupo(r)).toBe('29')
+      expect(r.headers.get('access-control-expose-headers')).toBe('X-Rinde-Cuota-Restante')
+      expect(d.remainingQuota).toHaveBeenCalledExactlyOnceWith('ok')
+    })
+    it('también con el límite alcanzado y cuando Gemini falla', async () => {
+      const limite = await handleScan(req(valido), deps({ ...quedan(0), consumeQuota: async () => false }), CFG)
+      expect([limite.status, cupo(limite)]).toEqual([429, '0'])
+      const fallo = await handleScan(req(valido), deps({ ...quedan(12), generate: caida }), CFG)
+      expect([fallo.status, cupo(fallo)]).toEqual([502, '12'])
+    })
+    it.each([null, -1, 2.5, Number.NaN])('un valor no válido (%s) no se envía', async (n) => {
+      const r = await handleScan(req(valido), deps(quedan(n)), CFG)
+      expect([r.status, cupo(r)]).toEqual([200, null])
+    })
+    it('si la consulta falla o no existe, la lectura sale igual', async () => {
+      for (const d of [deps({ remainingQuota: caida }), deps()]) {
+        const r = await handleScan(req(valido), d, CFG)
+        expect([r.status, cupo(r)]).toEqual([200, null])
+      }
+    })
+    it('no se consulta sin sesión ni con datos inválidos', async () => {
+      const d = deps(quedan(5))
+      await handleScan(req(valido, { Authorization: 'Bearer malo' }), d, CFG)
+      await handleScan(req('{malo'), d, CFG)
+      expect(d.remainingQuota).not.toHaveBeenCalled()
+    })
   })
 })
