@@ -11,12 +11,12 @@ export function Hero() {
       <Navegacion />
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-6 pb-12 md:pt-10 md:pb-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-12">
         <div>
-          <p className="font-semibold text-gris">Compra inteligente para Ecuador</p>
+          <p className="text-lg font-semibold">App para comparar productos en Ecuador</p>
           <h1 className="titular mt-3 max-w-[15ch] text-[clamp(2.9rem,8.5vw,6.5rem)] text-balance">
             El formato ahorro no siempre ahorra.
           </h1>
           <p className="mt-5 max-w-[34rem] text-lg leading-relaxed">
-            Toma una foto de dos productos. Rinde calcula cuál cuesta menos por gramo, mililitro o unidad, con IVA y promociones.
+            Rinde es una app que compara dos productos con una foto y te dice cuál cuesta menos por gramo, mililitro o unidad, con IVA y promociones.
           </p>
           <div className="mt-7">
             <Descargas />
