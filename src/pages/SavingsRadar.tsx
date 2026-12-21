@@ -93,7 +93,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onComparar, o
   const boletinVisible = boletin && { ...boletin, notas: boletin.notas.filter((n) => coincideLugar(`${n.titulo} ${n.resumen}`, { producto: filtro.producto })) }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <h2 className="titular text-2xl">Radar de Ahorro</h2>
       <BuscadorRadar valor={filtro} onCambio={setFiltro} />
       {repo.nombre === 'mock' && (

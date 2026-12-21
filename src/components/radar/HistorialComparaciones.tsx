@@ -26,7 +26,7 @@ export function HistorialComparaciones({ historial, consulta, onEscanear, onComp
     <section className="space-y-3" aria-labelledby="historial-radar">
       <h3 className="titular text-lg" id="historial-radar">Historial de comparaciones</h3>
       {historial.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-4">
+        <div className="flex flex-col items-center gap-3 border-y border-borde py-4 text-center">
           <SmartSavingsIllustration size={120} />
           <p className="text-gris">Aquí verás las comparaciones que guardes.</p>
           <button type="button" className="boton-rinde" onClick={onEscanear}>Compara tu primer producto</button>
@@ -41,7 +41,7 @@ export function HistorialComparaciones({ historial, consulta, onEscanear, onComp
         </label>
       )}
       {historial.length > 0 && !visibles.length && (
-        <p role="status" className="text-gris">Prueba otra categoría o cambia la búsqueda.</p>
+        <p role="status" className="border-y border-borde py-4 text-center text-gris">Prueba otra categoría o cambia la búsqueda.</p>
       )}
       {visibles.map((registro, indice) => {
         const { product_a: a, product_b: b } = registro

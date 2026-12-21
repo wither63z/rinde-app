@@ -26,7 +26,7 @@ function BloqueSesion({ inspector }: { inspector: boolean }) {
     return (
       <section className="panel-rinde space-y-2">
         <h2 className="titular text-2xl">Modo demo</h2>
-        <p className="text-gris">Compara y guarda productos en este dispositivo sin cuenta. El inicio de sesión se activa al configurar Clerk.</p>
+        <p className="text-gris">Puedes comparar sin cuenta. Tus compras se guardan en este dispositivo.</p>
       </section>
     )
   }
@@ -68,14 +68,14 @@ export function AccountPage({ conectado, online, iaLista, onAbrirRindi }: { cone
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+    <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
       {/* Dos columnas apiladas en PC (sin huecos); en móvil `contents` + order conserva: sesión → compras → apariencia → ayuda → técnico. */}
-      <div className="contents lg:flex lg:flex-col lg:gap-5">
+      <div className="contents lg:flex lg:flex-col lg:gap-6">
         <div className="order-1 min-w-0"><BloqueSesion inspector={isInspector} /></div>
         <div className="order-3 min-w-0"><TarjetaApariencia prefs={prefs} onCambio={cambiar} /></div>
         {onAbrirRindi && <div className="order-4 min-w-0"><TarjetaAyuda onAbrirRindi={onAbrirRindi} /></div>}
       </div>
-      <div className="contents lg:flex lg:flex-col lg:gap-5">
+      <div className="contents lg:flex lg:flex-col lg:gap-6">
         <div className="order-2 min-w-0"><TarjetaCompras prefs={prefs} onCambio={cambiar} /></div>
         <div className="order-5 min-w-0"><EstadoServicio online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} /></div>
       </div>
