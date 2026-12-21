@@ -33,13 +33,13 @@ npm run dev · npm run check · npm run test:e2e · npm run worker:dev · npm ru
 
 ESTADO (diciembre 2026)
 Publicado: web https://rinde.rinde-ec.workers.dev (landing → /app/ con inicio de sesión Clerk), Worker de Gemini, Release v2.2.0 con Rinde.apk.
-Pruebas del 21/12: 432 unitarias, 54 E2E y 22 comprobaciones SQL locales en verde.
+Pruebas del 21/12: 441 unitarias, 54 E2E y 22 comprobaciones SQL locales en verde.
 Probado de verdad: guardar escaneos en Supabase con token Clerk y RLS; lectura real de etiquetas ficticias con Gemini por el Worker; APK abierta en emulador.
 No probado: APK en un celular real e inicio de sesión dentro de la APK con internet. Clerk sigue en instancia de desarrollo (producción requiere dominio propio).
 
 IDEAS DE TRABAJO PENDIENTE
 1. Probar la APK en un celular real (inicio de sesión, cámara, lectura con Gemini) y corregir lo que falle.
-2. Integrar feat/claude-rendimiento-worker (Clerk bajo demanda; el chunk del framework sigue en 1,13 MB).
+2. Reducir el chunk del framework (1,13 MB). Clerk bajo demanda (PR 39) ya está dentro de v2/claude-cierre-total-backend.
 3. Subida de fotos a Storage (subirFotoEtiqueta sigue como NoImplementadoError).
 4. Pantallas para lo que ya está en el motor (detalle en docs/bitacora-contratos-dic-2026.md):
    - Borrar lo propio: eliminarEscaneo(id) y eliminarAlertaPropia(id) de obtenerRepositorio(). Rechazan sin red; hay que mostrar el aviso. No crear otro repositorio: el contrato ya los trae.

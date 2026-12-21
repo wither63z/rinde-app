@@ -36,7 +36,7 @@
 
 | Comando | Qué cubre | Resultado del 21/12 |
 | --- | --- | --- |
-| `npm run check` | typecheck, ≤ 150 líneas, 432 pruebas Vitest en 57 archivos (cálculo, lectura, repositorio, Radar, lista, memoria de precios, cupo de IA, vuelto, Worker, service worker, formato) y build | ✓ |
+| `npm run check` | typecheck, ≤ 150 líneas, 441 pruebas Vitest en 60 archivos (cálculo, lectura, repositorio, Radar, lista, memoria de precios, cupo de IA, vuelto, Worker, service worker, formato) y build | ✓ |
 | `npm run lint` | oxlint | ✓ sin errores (8 avisos) |
 | `npm run test:e2e` | Playwright con Gemini simulado, 20 archivos: escáner y errores de red, código de barras, lista, Radar, noticias, Rindi, tarjeta compartida, tema oscuro, accesibilidad y tamaños de pantalla | ✓ 54/54 (Chromium) |
 | `npm run worker:check` | empaquetado del Worker (dry-run) | ✓ |
