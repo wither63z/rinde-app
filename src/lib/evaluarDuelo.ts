@@ -45,11 +45,11 @@ export function calculateRealCost(a: ProductInput, b: ProductInput): ComparisonR
 
 type Paso<T> = { ok: true; valor: T } | DueloInvalido
 
-/** Un lado: unidad base → promoción e IVA → costo por unidad base. */
+/** Un lado: unidad base → promoción, descuento e IVA → costo por unidad base. */
 function evaluarLado(p: ProductoDuelo, promo: Promo, iva: ConfigIva): Paso<LadoEvaluado> {
   const base = aUnidadBase(p.quantity, p.unidad)
   if (!base || !positivo(p.price)) return { ok: false, motivo: 'datos_invalidos', mensaje: `Revisa precio y cantidad de ${p.product_name || 'un producto'}` }
-  const precio = precioEfectivo(p.price, promo, iva)
+  const precio = precioEfectivo(p.price, promo, iva, p.descuentoPercent)
   if (!precio.ok) return { ok: false, motivo: 'promo_invalida', mensaje: precio.mensaje }
   const cantidadBase = base.cantidad * precio.paquetes
   const compra: ProductInput = { product_name: p.product_name, price: precio.total, quantity: cantidadBase, unit: base.unit }
@@ -68,7 +68,7 @@ function reduflacionDe(p: ProductoDuelo, historial: Historial): Reduflacion | nu
 
 /**
  * Entrada: dos productos con su unidad local, promociones, IVA e historial
- * Proceso: tubería plana: unidad base → promo e IVA → calculateRealCost → oferta y reduflación
+ * Proceso: tubería plana: unidad base → promo, descuento e IVA → calculateRealCost → oferta y reduflación
  * Salida: objeto plano listo para pintar, o el motivo por el que no se puede comparar
  */
 export function evaluarDuelo(entrada: EntradaDuelo): DueloEvaluado | DueloInvalido {

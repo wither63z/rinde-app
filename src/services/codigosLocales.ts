@@ -1,6 +1,7 @@
 import { normalizeText } from '../lib/normalizeText'
 import { registroCodigoSchema, type RegistroCodigo } from '../schemas/codigos.schemas'
 import type { NewScan } from '../types/repositorio'
+import { registrarPrecios } from './historialPreciosLocal'
 
 export const CLAVE_CODIGOS = 'rinde:codigos:v1'
 const MAX = 300
@@ -20,11 +21,12 @@ function escribir(lista: RegistroCodigo[]): void {
   try { localStorage.setItem(CLAVE_CODIGOS, JSON.stringify(lista.slice(0, MAX))) } catch { /* almacenamiento lleno: es opcional */ }
 }
 
-/** Guarda o actualiza el último precio de un código (al escanearlo con precio de percha). */
+/** Guarda o actualiza el último precio de un código (al escanearlo con precio de percha) y lo suma al historial de precios. */
 export function guardarCodigo(d: Omit<RegistroCodigo, 'nombreNormalizado' | 'fecha'>, ahora = new Date()): RegistroCodigo | null {
   const r = registroCodigoSchema.safeParse({ ...d, nombreNormalizado: normalizeText(d.nombre).trim(), fecha: ahora.toISOString() })
   if (!r.success || typeof localStorage === 'undefined') return null
   escribir([r.data, ...leerCodigos().filter((c) => c.codigo !== r.data.codigo)])
+  registrarPrecios([{ nombre: r.data.nombre, unidad: r.data.unidad, precio: r.data.ultimoPrecio, cantidad: r.data.cantidad }], ahora)
   return r.data
 }
 

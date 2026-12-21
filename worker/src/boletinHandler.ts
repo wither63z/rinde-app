@@ -1,6 +1,7 @@
 import { validarNoticias, type Investigacion } from './boletinNoticias.ts'
 import { elegirNoticias, type ItemRss } from './boletinRss.ts'
-import { corsHeaders, json, type ScanConfig } from './scanHandler.ts'
+import { corsHeaders, json, preflight } from './respuestas.ts'
+import type { ScanConfig } from './scanHandler.ts'
 
 /** El boletín rota como máximo cada 2 h por centro de datos (Cache API). */
 export const BOLETIN_TTL_S = 2 * 60 * 60
@@ -20,13 +21,13 @@ export interface BoletinDeps {
 
 /**
  * Entrada: GET /api/gemini/boletin · Proceso: origen → método → titulares RSS → (si no hay) Gemini con Google Search → fuentes verificadas → Zod
- * Salida: 200 con noticias (cacheable 12 h) o 502 para que el cliente use su respaldo local
+ * Salida: 200 con noticias (cacheable 2 h) o 502 para que el cliente use su respaldo local
  */
 export async function handleBoletin(request: Request, deps: BoletinDeps, cfg: ScanConfig): Promise<Response> {
   const origin = request.headers.get('origin')
   const cors = corsHeaders(origin, cfg)
   if (origin && !cors['Access-Control-Allow-Origin']) return json(403, { error: 'Origen no permitido.' })
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'GET, OPTIONS' } })
+  if (request.method === 'OPTIONS') return preflight({ ...cors, 'Access-Control-Allow-Methods': 'GET, OPTIONS' })
   if (request.method !== 'GET') return json(405, { error: 'Usa GET.' }, { ...cors, Allow: 'GET, OPTIONS' })
   const ok = (b: object) => json(200, b, { ...cors, 'Cache-Control': `public, max-age=${BOLETIN_TTL_S}` })
   try {

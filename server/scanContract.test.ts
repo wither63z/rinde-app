@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_BASE64_CHARS, parseScanBody, providerStatusToHttp } from './scanContract'
+import { MAX_BASE64_CHARS, parseScanBody, providerStatusToHttp, sniffImageType } from './scanContract'
 
 /** Firmas mínimas ficticias (no son fotos reales) codificadas en base64. */
 const b64 = (bytes: number[], relleno = 16) => btoa(String.fromCharCode(...bytes, ...Array<number>(relleno).fill(0)))
@@ -65,5 +65,14 @@ describe('providerStatusToHttp', () => {
     expect(providerStatusToHttp({ status: 403 })).toBe(403)
     expect(providerStatusToHttp({ status: 500 })).toBe(502)
     expect(providerStatusToHttp(new Error('x'))).toBe(502)
+  })
+})
+
+describe('sniffImageType', () => {
+  it('reconoce JPEG, PNG y WebP por su firma', () => {
+    expect(sniffImageType(JPEG)).toBe('image/jpeg')
+    expect(sniffImageType(PNG)).toBe('image/png')
+    expect(sniffImageType(btoa('RIFF\0\0\0\0WEBPVP8 '))).toBe('image/webp')
+    expect(sniffImageType(btoa('GIF89a......'))).toBeNull()
   })
 })
