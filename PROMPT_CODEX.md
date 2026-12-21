@@ -17,7 +17,7 @@ ESTRUCTURA
 - src/services → adapters: repositorio (mock/Supabase por obtenerRepositorio()), geminiRinde.ts, tokenSesion.ts, supabaseClient.ts.
 - src/features/scanner (escáner con fotos), src/features/sesion (Clerk), src/features/shell; src/components (solo props), src/pages, src/App.tsx.
 - server/ → contrato del endpoint de escaneo y servidor local de Vite. worker/ → Worker rinde-gemini (verifica la sesión con Supabase, cupo de 30 lecturas/hora, llama a Gemini).
-- supabase/migrations 0001–0009 (0001–0008 aplicadas en la base real; confirma 0009 antes de depender de ella). android/ → generado con Expo prebuild.
+- supabase/migrations 0001–0010 (0001–0008 aplicadas en la base real; confirma 0009 antes de depender de ella; 0010 NO está aplicada). Pruebas de RLS en local: bash supabase/pruebas/ejecutar.sh. android/ → generado con Expo prebuild.
 
 REGLAS
 - Dependencias solo hacia abajo: schemas/types → lib → services → components → pages → App. La UI usa obtenerRepositorio(), nunca supabase directo.
@@ -33,7 +33,7 @@ npm run dev · npm run check · npm run test:e2e · npm run worker:dev · npm ru
 
 ESTADO (diciembre 2026)
 Publicado: web https://rinde.rinde-ec.workers.dev (landing → /app/ con inicio de sesión Clerk), Worker de Gemini, Release v2.2.0 con Rinde.apk.
-Pruebas del 21/12: 283 unitarias y 54 E2E en verde.
+Pruebas del 21/12: 432 unitarias, 54 E2E y 22 comprobaciones SQL locales en verde.
 Probado de verdad: guardar escaneos en Supabase con token Clerk y RLS; lectura real de etiquetas ficticias con Gemini por el Worker; APK abierta en emulador.
 No probado: APK en un celular real e inicio de sesión dentro de la APK con internet. Clerk sigue en instancia de desarrollo (producción requiere dominio propio).
 
@@ -41,6 +41,10 @@ IDEAS DE TRABAJO PENDIENTE
 1. Probar la APK en un celular real (inicio de sesión, cámara, lectura con Gemini) y corregir lo que falle.
 2. Integrar feat/claude-rendimiento-worker (Clerk bajo demanda; el chunk del framework sigue en 1,13 MB).
 3. Subida de fotos a Storage (subirFotoEtiqueta sigue como NoImplementadoError).
-4. Botón para borrar una comparación propia: usar eliminarEscaneo(id) de obtenerRepositorio(). Rechaza sin red; hay que mostrar el aviso.
+4. Pantallas para lo que ya está en el motor (detalle en docs/bitacora-contratos-dic-2026.md):
+   - Borrar lo propio: eliminarEscaneo(id) y eliminarAlertaPropia(id) de obtenerRepositorio(). Rechazan sin red; hay que mostrar el aviso. No crear otro repositorio: el contrato ya los trae.
+   - evaluarPrecioHoy() en services/historialPreciosLocal: llamar ANTES de guardar.
+   - cuotaRestante(usuario.id) y suscribirCuotaIa en services/cuotaIa: null = no se sabe; no mostrar un número.
+   - descuentoPercent en los ajustes del producto; calcularVuelto() y redondeoCincoCentavos() en lib/efectivoEcuador.
 5. Firmar la APK de release y preparar Clerk de producción cuando haya dominio.
 ```

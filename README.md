@@ -24,6 +24,8 @@ Rinde busca resolver este problema facilitando la comparación de precios y ayud
 
 La comparación manual y los ejemplos de demostración pueden utilizarse sin conexión a servicios externos. La lectura con inteligencia artificial y el almacenamiento en línea necesitan conexión e iniciar sesión.
 
+**Listo en el motor, aún sin pantalla:** memoria de precios (mínimo, promedio y máximo por producto), descuento de afiliado, vuelto en efectivo, retirar un reporte propio pendiente y lecturas de IA que quedan en la hora.
+
 ## Integrantes del equipo
 
 - **William Ortiz :** coordinación e integración del proyecto, diseño de la estructura y desarrollo de funciones principales.
@@ -47,7 +49,7 @@ La v1.0.0 fue el primer avance con las pantallas principales. La **v2.0.0** une 
 | useState / useEffect | Estado de pantallas y formularios; efectos para sesión, red y carga del Radar |
 | Releases | Etiquetas de `v1.0.0` a `v2.2.0`; las APK están en GitHub Releases |
 
-Probado el 21/12/2026: 283 tests unitarios, build y 54 pruebas en navegador con Playwright. Pendiente de probar en un celular real: Expo Go con IA y el APK.
+Probado el 21/12/2026: 432 tests unitarios, build, 54 pruebas en navegador con Playwright y 22 comprobaciones de permisos en una base PostgreSQL local. Pendiente de probar en un celular real: Expo Go con IA y el APK. Pendiente de aplicar en la base real: la migración `0010`.
 
 ## ¿Cómo ejecutar el proyecto?
 

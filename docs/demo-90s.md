@@ -32,6 +32,10 @@ Funcionó:
 
 - El veredicto redondea a dos decimales desde $0,10: muestra «$0,23 por uso» y el formulario «$0,225 por uso». Está en `ResultadoComparacion.tsx` y `DuelResult.tsx`.
 
+## Listo sin pantalla: no mostrar en la demo
+
+Memoria de precios, descuento de afiliado, vuelto en efectivo, retirar un reporte propio y cupo de IA restante tienen motor y pruebas, pero ningún botón todavía.
+
 ## No probado
 
 - Lectura con Gemini en esta prueba: no hay clave en este checkout.

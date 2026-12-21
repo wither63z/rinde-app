@@ -3,6 +3,7 @@ import { FUERA_DE_TEMA, respuestaGuiaSchema, type RespuestaGuia } from '../schem
 import { configuracionPublica } from './configPublica'
 import { tokenSesion } from './tokenSesion'
 import { fetchRinde } from './transporte'
+import { anotarCuota } from './cuotaIa'
 
 export type ResultadoGuia = { ok: true; datos: RespuestaGuia } | { ok: false; mensaje: string; requiereSesion?: boolean }
 
@@ -24,6 +25,7 @@ export async function preguntarRindi(mensaje: string, signal?: AbortSignal): Pro
       body: JSON.stringify({ mensaje: f.texto }),
       signal,
     })
+    anotarCuota(r, token)
     if (r.status === 401) return { ok: false, mensaje: 'Inicia sesión en Cuenta para preguntarle a Rindi.', requiereSesion: true }
     if (r.status === 429) return { ok: false, mensaje: 'Llegaste al límite de consultas por hora. Prueba con las preguntas rápidas.' }
     if (!r.ok) return { ok: false, mensaje: 'Rindi no pudo responder ahora. Prueba con las preguntas rápidas.' }

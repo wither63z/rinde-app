@@ -1,6 +1,7 @@
 import { configuracionPublica } from './configPublica'
 import type { NewScan, RepositorioRinde } from '../types/repositorio'
 import { actualizarCodigosDesdeDuelo } from './codigosLocales'
+import { registrarPreciosDeDuelo } from './historialPreciosLocal'
 import { supabase } from './supabaseClient'
 import { crearRepositorioMock } from './repositorioMock'
 import { crearRepositorioSupabase } from './repositorioSupabase'
@@ -21,8 +22,8 @@ export function esErrorDeRed(error: unknown): boolean {
   return /failed to fetch|network|fetch failed|load failed/i.test(mensaje)
 }
 
-/** Sin respaldo: borrar solo en este dispositivo parecería un borrado real, y la comparación volvería al recuperar la red. */
-const SIN_RESPALDO: ReadonlySet<keyof RepositorioRinde> = new Set(['eliminarEscaneo'])
+/** Sin respaldo: borrar solo en este dispositivo parecería un borrado real, y el dato volvería al recuperar la red. */
+const SIN_RESPALDO: ReadonlySet<keyof RepositorioRinde> = new Set(['eliminarEscaneo', 'eliminarAlertaPropia'])
 
 /** Envuelve cada método: si el real falla por red, ejecuta el mismo método en el respaldo (salvo SIN_RESPALDO). */
 export function conRespaldo(
@@ -70,14 +71,21 @@ export function obtenerRepositorio(): RepositorioRinde {
   return instancia
 }
 
-/** Cada duelo guardado refresca el último precio de los códigos de barras del mismo producto (rinde:codigos:v1). */
-function conCodigos(repo: RepositorioRinde): RepositorioRinde {
+/**
+ * Cada duelo guardado refresca el último precio de sus códigos de barras (rinde:codigos:v1) y la memoria de precios.
+ * Al subir la cola no se repite: ese precio ya se anotó el día en que se vio.
+ */
+export function conCodigos(repo: RepositorioRinde): RepositorioRinde {
   const guardar = repo.guardarEscaneo.bind(repo)
   return Object.assign(Object.create(repo) as RepositorioRinde, {
     nombre: repo.nombre,
     async guardarEscaneo(scan: NewScan) {
+      const subida = estaSincronizando()
       const guardado = await guardar(scan)
-      actualizarCodigosDesdeDuelo(scan)
+      if (!subida) {
+        actualizarCodigosDesdeDuelo(scan)
+        registrarPreciosDeDuelo(scan)
+      }
       return guardado
     },
   })

@@ -62,6 +62,17 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
       return (data as PriceAlert[]).filter((a) => matchesSearch(`${a.product_name} ${a.store_name ?? ''}`, filtros.query ?? ''))
     },
 
+    async eliminarAlertaPropia(id: string) {
+      // Un inspector puede borrar cualquier reporte (0008): por eso se exige que sea propio y pendiente, además de RLS (0010).
+      const { data: yo, error: sinSesion } = await db.rpc('usuario_actual')
+      if (sinSesion) throw sinSesion
+      if (typeof yo !== 'string' || !yo) throw new Error('Inicia sesión para retirar tu reporte')
+      const { data, error } = await db.from('price_alerts').delete()
+        .eq('id', id).eq('reporter_id', yo).eq('status', 'pendiente').select('id')
+      if (error) throw error
+      if (!data.length) throw new Error('Reporte pendiente no encontrado')
+    },
+
     async verificarAlerta(id: string) {
       const { data, error } = await db
         .from('price_alerts')

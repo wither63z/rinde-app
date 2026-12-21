@@ -81,6 +81,14 @@ export function crearRepositorioMock({ persistir = true, demo = false } = {}): R
       )
     },
 
+    async eliminarAlertaPropia(id: string) {
+      // Lo guardado en este dispositivo es propio; los ejemplos no están en la lista y no se pueden borrar.
+      const i = estado.alerts.findIndex((a) => a.id === id && a.status === 'pendiente')
+      if (i < 0) throw new Error('Reporte pendiente no encontrado')
+      estado.alerts.splice(i, 1)
+      guardar()
+    },
+
     async verificarAlerta(id: string) {
       const alerta = estado.alerts.find((a) => a.id === id)
       if (!alerta) throw new Error('Alerta no encontrada')

@@ -2,6 +2,16 @@
 
 Pendientes de copiar a la Bitácora de MASTER_SPEC_RINDE. Autor: Claude (pedido de William).
 
+## Cierre de v2 (21/12/2026)
+
+- **SQL `0010`** (NO aplicada en la base real): el autor borra su reporte pendiente; no se verifican pendientes de más de 16 días; `estado_cuota_gemini()` devuelve `{ usadas, restantes, limite }` sin gastar cupo.
+- **`RepositorioRinde.eliminarAlertaPropia(id)`**: rechaza si no existe, es ajeno, ya se verificó, no hay sesión o no hay red. Quien cree otro repositorio debe incluirlo.
+- **Worker:** cabecera `X-Rinde-Cuota-Restante` en `/scan` y `/guia`. Sin `0010` no se envía. El navegador la lee en `src/services/cuotaIa.ts` (`rinde:cuota:v1`, 1 hora, atada a la persona). El frontend y el Worker se pueden desplegar en cualquier orden.
+- **`ProductoDuelo.descuentoPercent`** (0–90, opcional): descuento de afiliado, antes del IVA.
+- **`rinde:precios_historia:v1`** (`src/schemas/historialPrecios.schemas.ts`): 300 productos y 12 precios cada uno, solo en el dispositivo. Se llena al guardar un duelo o un código. `minimo_historico` exige estar bajo el promedio; hasta ±5 % es `normal`.
+- **CSV del historial:** dos columnas nuevas al final, `categoria` y `origen`.
+- **Pruebas:** `historialPrecios*.test.ts`, `cuotaIa.test.ts`, `eliminarAlertaPropia.test.ts`, `server/sinConexion.test.ts`, `supabase/pruebas/`.
+
 ## Historial: `eliminarEscaneo` (21/12/2026)
 
 - **Archivo:** `src/types/repositorio.ts`, `eliminarEscaneo(id: string): Promise<void>`. Sin cambios de SQL: `0008` ya permite borrar los escaneos propios.

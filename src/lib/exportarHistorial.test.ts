@@ -11,8 +11,13 @@ const scan: Scan = {
 describe('exportarHistorial', () => {
   it('genera CSV con encabezado y escapa comas y comillas', () => {
     const [cab, fila] = historialCsv([scan]).split('\n')
-    expect(cab).toBe('fecha,producto_a,precio_a,cantidad_a,producto_b,precio_b,cantidad_b,unidad,ganador,ahorro_pct')
-    expect(fila).toBe('2026-01-15T12:00:00Z,"Arroz Demo, 1 kg",1.5,1000,"Arroz ""Ahorro"" Demo",2.6,2000,g,B,12.3')
+    expect(cab).toBe('fecha,producto_a,precio_a,cantidad_a,producto_b,precio_b,cantidad_b,unidad,ganador,ahorro_pct,categoria,origen')
+    expect(fila).toBe('2026-01-15T12:00:00Z,"Arroz Demo, 1 kg",1.5,1000,"Arroz ""Ahorro"" Demo",2.6,2000,g,B,12.3,Otro,Manual')
+  })
+  it('categoría legible y origen de los datos', () => {
+    const fin = (s: Partial<Scan>) => historialCsv([{ ...scan, ...s }]).split('\n')[1]?.split(',').slice(-2)
+    expect(fin({ category: 'cuidado_personal', source: 'ia' })).toEqual(['Cuidado personal', 'IA'])
+    expect(fin({ category: 'ferreteria', source: 'offline' })).toEqual(['Ferretería', 'Manual'])
   })
   it('CSV vacío solo trae el encabezado', () => {
     expect(historialCsv([]).split('\n')).toHaveLength(1)
