@@ -2,7 +2,7 @@
  * Siluetas de carga (DESIGN.md). Usan las mismas medidas que la pantalla real (paneles p-4,
  * controles h-11, rejillas por breakpoint) para que al cargar nada salte de lugar.
  */
-const pulso = 'motion-safe:animate-pulse'
+export const pulso = 'motion-safe:animate-pulse'
 
 export function Barra({ ancho, alto = 'h-3.5', className = '' }: { ancho: string; alto?: string; className?: string }) {
   return <span className={`block ${alto} ${ancho} rounded-full bg-borde/70 ${className}`} />

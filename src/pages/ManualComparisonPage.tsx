@@ -3,7 +3,8 @@ import { calculateRealCost } from '../lib/calculateRealCost'
 import type { Category, ManualCompareInput, ProductInput } from '../schemas/rinde.schemas'
 import { obtenerRepositorio } from '../services/repositorio'
 
-export function ManualComparisonPage({ initialProducts }: {
+export function ManualComparisonPage({ initialProducts, initialCategory }: {
+  initialCategory?: Category
   initialProducts?: readonly Partial<ProductInput>[]
 }) {
   async function save({ productA, productB }: ManualCompareInput, category: Category) {
@@ -24,5 +25,5 @@ export function ManualComparisonPage({ initialProducts }: {
     }
   }
 
-  return <ManualCompareForm initialProducts={initialProducts} onSave={save} />
+  return <ManualCompareForm initialProducts={initialProducts} initialCategory={initialCategory} onSave={save} />
 }

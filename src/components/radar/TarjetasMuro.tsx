@@ -7,7 +7,6 @@ import ReceiptText from 'lucide-react/icons/receipt-text'
 import TriangleAlert from 'lucide-react/icons/triangle-alert'
 import Users from 'lucide-react/icons/users'
 import ExternalLink from 'lucide-react/icons/external-link'
-import Sparkles from 'lucide-react/icons/sparkles'
 import { TIPO_ALERTA } from '../../lib/etiquetas'
 import { AVISO_VENCIDO, frescura } from '../../lib/frescuraPrecio'
 import type { Boletin, NotaBoletin } from '../../schemas/boletin.schemas'
@@ -37,7 +36,7 @@ export function TarjetaAlerta({ alerta, nueva = false, moderar, ocupado, onVerif
   const f = frescura(alerta.created_at)
   const { Icono, clase } = TIPO[alerta.alert_type]
   return (
-    <article className={`panel-rinde ${f.vencido ? 'bg-niebla' : ''}`}>
+    <article className={`py-4 ${f.vencido ? 'bg-niebla' : ''}`}>
       <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-gris">{nueva && <span className="rounded-md bg-tinta px-1.5 py-0.5 text-white">Nuevo</span>}<Users aria-hidden="true" size={14} /> Reporte de la comunidad{alerta.status === 'pendiente' ? ' · sin verificar' : ''}</p>
       <h4 className="mt-1 text-lg font-semibold">{alerta.product_name}</h4>
       <p className={`mt-1 inline-flex items-center gap-1.5 rounded-lg border border-current px-2 py-1 text-sm font-bold ${f.vencido ? 'text-gris' : clase}`}>
@@ -53,7 +52,7 @@ export function TarjetaAlerta({ alerta, nueva = false, moderar, ocupado, onVerif
       <AccionesAlerta alerta={alerta} onDescartar={onDescartar} onCompartir={onCompartir} />
       {moderar && alerta.status === 'pendiente' && f.vencido && <p className="mt-2 text-sm text-gris">Vencido: ya no se puede verificar.</p>}
       {moderar && alerta.status === 'pendiente' && !f.vencido && (
-        <button type="button" className="mt-2 min-h-11 font-semibold underline" disabled={ocupado !== null} onClick={() => onVerificar(alerta.id)}>
+        <button type="button" aria-label={`Verificar reporte de ${alerta.product_name}`} className="mt-2 min-h-11 font-semibold underline" disabled={ocupado !== null} onClick={() => onVerificar(alerta.id)}>
           {ocupado === alerta.id ? 'Verificando…' : 'Verificar reporte'}
         </button>
       )}
@@ -64,10 +63,10 @@ export function TarjetaAlerta({ alerta, nueva = false, moderar, ocupado, onVerif
 /** Nota del boletín: titular RSS del medio o noticia resumida por la IA (ambos con medio, fecha y enlace), o consejo local sin conexión. */
 export function TarjetaBoletin({ nota, origen }: { nota: NotaBoletin; origen: Boletin['origen'] }) {
   return (
-    <article className="panel-rinde border-l-[6px] border-l-percha">
+    <article className="py-4">
       <p className="flex items-center gap-2 text-xs font-bold">
         {origen === 'rss' && <span className="inline-flex items-center gap-1 rounded-md bg-tinta px-1.5 py-0.5 text-white"><Newspaper aria-hidden="true" size={12} /> Noticia con fuente</span>}
-        {origen === 'ia' && <span className="inline-flex items-center gap-1 rounded-md bg-tinta px-1.5 py-0.5 text-white"><Sparkles aria-hidden="true" size={12} /> Resumen IA</span>}
+        {origen === 'ia' && <span className="inline-flex items-center gap-1 rounded-md bg-tinta px-1.5 py-0.5 text-white"><Newspaper aria-hidden="true" size={12} /> Resumen IA</span>}
         {origen === 'local' && <span className="rounded-md bg-niebla px-1.5 py-0.5 text-gris">Consejo</span>}
         <span className="text-gris">{TEMA[nota.tema]}</span>
       </p>
@@ -75,7 +74,7 @@ export function TarjetaBoletin({ nota, origen }: { nota: NotaBoletin; origen: Bo
       <p className="mt-1 text-sm">{nota.resumen}</p>
       {nota.fuente && (
         <p className="mt-2 text-sm text-gris">
-          <a href={nota.fuente.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-semibold text-tinta underline">
+          <a aria-label={`${nota.fuente.nombre}: ${nota.titulo} (abre en otra pestaña)`} href={nota.fuente.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-semibold text-tinta underline">
             {nota.fuente.nombre} <ExternalLink aria-hidden="true" size={14} /><span className="sr-only">(abre en otra pestaña)</span>
           </a>
           {nota.fecha && <> · {fechaCorta(nota.fecha)}</>}

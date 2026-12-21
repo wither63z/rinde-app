@@ -27,15 +27,14 @@ function usePreparacion() {
 
 export function EstadoApp({ online, iaLista }: { online: boolean; iaLista: boolean }) {
   const aviso = usePreparacion()
-  const [color, texto] = !online
-    ? ['bg-amber-500', 'Sin conexión']
+  const texto = !online
+    ? 'Sin conexión'
     : iaLista
-      ? ['bg-rinde', 'Listo']
-      : ['bg-gris', 'Modo local']
+      ? 'Listo'
+      : 'Modo local'
   return (
     <div role="status" className="min-w-0 text-sm">
-      <p className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 font-medium shadow-[0_0_0_1px_var(--color-borde)]">
-        <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${color}`} />
+      <p className="font-medium">
         {texto}
       </p>
       {aviso && <p className="mt-2 max-w-44 text-xs">{aviso}</p>}

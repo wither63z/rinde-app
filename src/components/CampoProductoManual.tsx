@@ -8,6 +8,7 @@ const etiqueta = 'block min-w-0 text-sm font-semibold'
 
 interface Props {
   clave: 'productA' | 'productB'
+  onSumar: (clave: 'productA' | 'productB', centavos: number) => void
   register: UseFormRegister<ManualCompareInput>
   errores: { product_name?: string; price?: string; quantity?: string; unit?: string }
   ajustes: Ajustes
@@ -17,19 +18,19 @@ interface Props {
 }
 
 /** Un producto de Manual: nombre, precio, cantidad y controles de unidad local, IVA y promo. */
-export function CampoProductoManual({ clave, register, errores, ajustes, onAjustes, costo }: Props) {
+export function CampoProductoManual({ clave, register, onSumar, errores, ajustes, onAjustes, costo }: Props) {
   const letra = clave === 'productA' ? 'A' : 'B'
   return (
-    <fieldset className="panel-rinde min-w-0 space-y-3 shadow-sm">
+    <fieldset className="panel-rinde min-w-0 space-y-3">
       <legend className="sr-only">Producto {letra}</legend>
       <div aria-hidden="true" className="flex items-center justify-between gap-2">
-        <span className="titular rounded-md bg-percha px-2 py-1 text-sm">Producto {letra}</span>
+        <span className="titular rounded-md bg-percha text-tinta px-2 py-1 text-sm">Producto {letra}</span>
         {costo
           ? <p className="precio text-base text-tinta">{costo.valor} <span className="text-sm text-gris">por {costo.unidad}</span></p>
-          : <p className="text-sm text-gris">Completa precio y cantidad. El nombre es opcional.</p>}
+          : <p className="text-sm text-gris">Escribe el precio y la cantidad.</p>}
       </div>
       <label className={etiqueta}>
-        Nombre
+        Nombre (opcional)
         <input className={inputManual} type="text" maxLength={120} placeholder="Ej.: Detergente 1 kg"
           aria-invalid={Boolean(errores.product_name)} {...register(`${clave}.product_name`)} />
         {errores.product_name && <span className="text-aviso">{errores.product_name}</span>}
@@ -50,6 +51,16 @@ export function CampoProductoManual({ clave, register, errores, ajustes, onAjust
             aria-invalid={Boolean(errores.quantity)} {...register(`${clave}.quantity`, { valueAsNumber: true })} />
           {errores.quantity && <span className="text-aviso">{errores.quantity}</span>}
         </label>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {[10, 50, 100].map(centavos => {
+          const texto = '+$' + (centavos / 100).toFixed(2).replace('.', ',')
+          return (
+            <button key={centavos} type="button" aria-label={`${texto} al precio del producto ${letra}`}
+              className="min-h-11 rounded-xl border border-borde-control text-sm font-semibold tabular-nums active:bg-niebla"
+              onClick={() => onSumar(clave, centavos)}>{texto}</button>
+          )
+        })}
       </div>
       <ControlesDuelo id={`manual-${letra}`} valor={ajustes} onCambio={onAjustes} />
       {errores.unit && <p className="text-sm text-aviso">{errores.unit}</p>}

@@ -10,7 +10,7 @@ export function AccionesAlerta({ alerta, onDescartar, onCompartir }: {
   return (
     <div className="mt-2 flex flex-wrap gap-x-4">
       {onCompartir && alerta.status === 'verificado' && (
-        <button type="button" onClick={() => onCompartir(alerta)}
+        <button type="button" onClick={() => onCompartir(alerta)} aria-label={`Compartir tarjeta de ${alerta.product_name}`}
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-tinta underline focus-visible:outline-2">
           <Share2 aria-hidden="true" size={16} /> Compartir tarjeta
         </button>

@@ -23,7 +23,7 @@ import { useAccount } from './pages/useAccount'
 import { usePreferencias } from './pages/usePreferencias'
 import { RindiFlotante } from './features/shell/RindiFlotante'
 import { RecorridoGuiado } from './features/tour/RecorridoGuiado'
-import type { ProductInput } from './schemas/rinde.schemas'
+import type { Category, ProductInput } from './schemas/rinde.schemas'
 
 // Pestañas bajo demanda (skeleton mientras llegan) y precargadas al iniciar para que funcionen sin red.
 const cargarCuenta = () => import('./pages/AccountPage')
@@ -45,7 +45,7 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0) }, [tab])
   const [preguntaRindi, setPreguntaRindi] = useState('')
   useEffect(() => alPedirRindi((p) => { setPreguntaRindi(p); setTab('rindi') }), [])
-  const [draft, setDraft] = useState<readonly Partial<ProductInput>[]>([])
+  const [draft, setDraft] = useState<{ products: readonly Partial<ProductInput>[]; category?: Category }>({ products: [] })
   useAplicarPreferencias()
   useVibracionToques()
   const onlineWeb = useOnline()
@@ -60,8 +60,8 @@ export default function App() {
   const [recorrido, setRecorrido] = useState<number | null>(null)
   const salirRecorrido = useCallback(() => setRecorrido(null), [])
 
-  function openManual(products: readonly Partial<ProductInput>[]) {
-    setDraft(products)
+  function openManual(products: readonly Partial<ProductInput>[], category?: Category) {
+    setDraft({ products, category })
     setTab('manual')
   }
 
@@ -95,10 +95,11 @@ export default function App() {
         {tab === 'manual' && (
           <div className="space-y-4">
             <button type="button" onClick={() => setTab('escaner')} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Volver al Escáner</button>
-            <ManualComparisonPage initialProducts={draft} />
+            <ManualComparisonPage initialProducts={draft.products} initialCategory={draft.category} />
           </div>
         )}
-        {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector} onOpenScanner={() => setTab('escaner')} onIngresar={() => setTab('cuenta')} />}
+        {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector}
+          onComparar={s => openManual([s.product_a, s.product_b], s.category ?? 'otro')} onOpenScanner={() => setTab('escaner')} onIngresar={() => setTab('cuenta')} />}
         {tab === 'rindi' && <RindiPage onIr={setTab} onRecorrido={() => setRecorrido(0)} preguntaInicial={preguntaRindi} />}
         {tab === 'cuenta' && <AccountPage conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} onAbrirRindi={() => setTab('rindi')} />}
         </Suspense>

@@ -1,6 +1,4 @@
-import { Barra, Campo, Panel } from './Skeleton'
-
-const pulso = 'motion-safe:animate-pulse'
+import { Barra, Campo, Panel, pulso } from './Skeleton'
 
 /** Formulario de Clerk (SignIn): título, botón social, separador, correo, Continuar y pie. */
 export function SkeletonIngreso({ etiqueta }: { etiqueta: string }) {

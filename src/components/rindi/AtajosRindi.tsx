@@ -26,7 +26,7 @@ export function AtajosRindi({ onIr, onRespuesta }: { onIr: (d: DestinoGuia) => v
       {!busqueda.trim() && (
         <div role="group" aria-label="Tipo de pregunta" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:hidden">
           {TIPOS.map((c) => (
-            <button key={c} type="button" aria-pressed={categoria === c} onClick={() => setCategoria(c)}
+            <button key={c} type="button" aria-label={c === FRECUENTES ? c : `Preguntas sobre ${c}`} aria-pressed={categoria === c} onClick={() => setCategoria(c)}
               className={`min-h-11 shrink-0 rounded-lg border-2 px-3 text-sm font-bold focus-visible:outline-2 ${categoria === c ? 'border-tinta bg-percha text-tinta' : 'border-borde-control bg-niebla text-tinta'}`}>
               {c}
             </button>
@@ -45,7 +45,7 @@ export function AtajosRindi({ onIr, onRespuesta }: { onIr: (d: DestinoGuia) => v
             </div>
           ))}
         </>}
-      {resultados.length === 0 && <p className="text-sm text-gris">No hay una pregunta rápida con esas palabras. Prueba la consulta corta de abajo.</p>}
+      {resultados.length === 0 && <p className="text-sm text-gris">Prueba otra palabra o escribe tu pregunta abajo.</p>}
       {elegida && <RespuestaRindi texto={elegida.respuesta} destino={elegida.destino} origen="local" onIr={onIr} />}
     </section>
   )
