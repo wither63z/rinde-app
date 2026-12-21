@@ -1,17 +1,16 @@
 import { EQUIPO } from './config'
 import { Encabezado } from './Encabezado'
-import { SolidezTecnica } from './SolidezTecnica'
 
 /** Promesas alineadas con el código actual: la foto no se guarda (subirFotoEtiqueta sigue sin implementar). */
 const GARANTIAS = [
-  ['La foto no se guarda', 'Se envía a Gemini, de Google, para leer precio y cantidad. Rinde no la almacena en sus servidores.'],
-  ['Tú tienes la última palabra', 'Si un número no se lee bien, Rinde no saca la cuenta y te pide que lo revises.'],
-  ['Tus datos son tuyos', 'Sin cuenta, todo queda en tu teléfono. Con cuenta, solo tú ves tu historial y puedes exportarlo.'],
+  ['La IA lee, no decide', 'Gemini extrae precio y cantidad. La cuenta la hace Rinde, con reglas fijas.'],
+  ['La foto no se guarda', 'Google la procesa para leerla. Rinde no la almacena.'],
+  ['Tus datos son tuyos', 'Tu historial solo lo ves tú, y puedes exportarlo.'],
 ] as const
 
 const INSTALAR = [
   'Descarga el archivo APK en tu teléfono.',
-  'Ábrelo y permite instalar apps de esta fuente cuando Android lo pida.',
+  'Ábrelo y permite instalar apps de esta fuente.',
   'Abre Rinde y da permiso a la cámara.',
 ]
 
@@ -19,7 +18,7 @@ export function Seguridad() {
   return (
     <section aria-labelledby="seguridad" className="bg-niebla py-14 md:py-24">
       <div className="mx-auto max-w-7xl px-5">
-        <Encabezado titulo="Confía en la cuenta y en quién la hace" bajada="Qué pasa con tus fotos, cómo está construida Rinde y quiénes responden por ella." id="seguridad" />
+        <Encabezado titulo="Una cuenta en la que puedes confiar" id="seguridad" />
 
         <ul className="mt-10 grid gap-8 md:mt-14 md:grid-cols-3 md:gap-10">
           {GARANTIAS.map(([titulo, texto]) => (
@@ -29,8 +28,6 @@ export function Seguridad() {
             </li>
           ))}
         </ul>
-
-        <SolidezTecnica />
 
         <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-2 md:gap-16">
           <div>

@@ -23,7 +23,6 @@ export function Landing() {
             <h2 id="cierre" className="titular max-w-[16ch] text-[clamp(2.75rem,7vw,5.75rem)] text-balance">
               La próxima vez que veas «oferta», compara primero.
             </h2>
-            <p className="mt-5 max-w-[40rem] text-lg text-white/85">Ábrela en el navegador, instala el APK en Android o añádela a la pantalla de inicio de tu iPhone.</p>
             <div className="mt-8">
               <Descargas claro />
             </div>

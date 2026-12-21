@@ -1,4 +1,3 @@
-import Check from 'lucide-react/icons/check'
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { CAPACIDADES } from './ecosistema'
 
@@ -35,13 +34,6 @@ export function EcosistemaTabs() {
           <div>
             <h3 className="titular text-4xl text-balance md:text-5xl">{c.titulo}</h3>
             <p className="mt-4 max-w-[46ch] text-lg text-gris">{c.texto}</p>
-            <ul className="mt-6 divide-y divide-borde border-y border-borde">
-              {c.detalles.map((d) => (
-                <li key={d} className="flex items-start gap-3 py-3 font-medium">
-                  <Check aria-hidden="true" size={20} strokeWidth={3} className="mt-1 shrink-0 text-rinde" /> {d}
-                </li>
-              ))}
-            </ul>
           </div>
           <c.Vista />
         </div>

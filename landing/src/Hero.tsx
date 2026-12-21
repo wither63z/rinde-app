@@ -16,12 +16,12 @@ export function Hero() {
             El formato ahorro no siempre ahorra.
           </h1>
           <p className="mt-5 max-w-[34rem] text-lg leading-relaxed">
-            Rinde es una app que compara dos productos con una foto y te dice cuál cuesta menos por gramo, mililitro o unidad, con IVA y promociones.
+            Toma una foto de dos productos y Rinde te dice cuál cuesta menos por la misma cantidad.
           </p>
           <div className="mt-7">
             <Descargas />
           </div>
-          <p className="mt-4 text-sm text-gris">Es gratis. Para comparar no necesitas crear una cuenta.</p>
+          <p className="mt-4 text-sm text-gris">Gratis. Sin crear una cuenta para comparar a mano.</p>
         </div>
         <PhoneDuel />
       </div>

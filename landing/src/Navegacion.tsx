@@ -3,8 +3,8 @@ import { ENLACES } from './config'
 const SECCIONES = [
   ['#como-funciona', 'Cómo funciona'],
   ['#problema', 'El problema'],
-  ['#ecosistema', 'Ecosistema'],
-  ['#seguridad', 'Seguridad'],
+  ['#ecosistema', 'Funciones'],
+  ['#seguridad', 'Confianza'],
 ] as const
 
 export function Marca({ pie = false }: { pie?: boolean }) {
