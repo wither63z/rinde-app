@@ -1,11 +1,13 @@
+import { Decimal } from './Decimal'
+import { leerMonto } from '../lib/decimal'
 import { useState } from 'react'
 import { dinero } from '../lib/formato'
 
 /** Entrada: total y efectivo · Proceso: resta en centavos · Salida: vuelto o faltante. */
 export function CalculadoraVuelto({ gasto }: { gasto: number }) {
   const [monto, cambiar] = useState('')
-  const efectivo = Math.round(Number(monto.replace(',', '.')) * 100)
-  const valido = /^\d+([.,]\d{1,2})?$/.test(monto) && Number.isSafeInteger(efectivo)
+  const efectivo = Math.round(leerMonto(monto) * 100)
+  const valido = Number.isSafeInteger(efectivo)
   const saldo = efectivo - Math.round(gasto * 100)
   return (
     <details className="border-y border-borde">
@@ -18,7 +20,7 @@ export function CalculadoraVuelto({ gasto }: { gasto: number }) {
       </div>
       <label className="mt-3 block text-sm font-semibold">
         Efectivo para pagar {dinero(gasto)} (USD)
-        <input className="control-rinde" inputMode="decimal" value={monto} onChange={e => cambiar(e.target.value)} />
+        <Decimal className="control-rinde" value={monto} onChange={e => cambiar(e.target.value)} />
       </label>
       <p role="status" className="py-2 font-semibold">
         {monto && (!valido ? 'Escribe un monto con hasta dos decimales.' : saldo < 0

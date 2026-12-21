@@ -1,3 +1,4 @@
+import { Monto } from './Decimal'
 import { CalculadoraVuelto } from './CalculadoraVuelto'
 import ClipboardCopy from 'lucide-react/icons/clipboard-copy'
 import ClipboardPaste from 'lucide-react/icons/clipboard-paste'
@@ -63,8 +64,8 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
         </h3>
         <label className="flex items-center gap-2 text-xs font-semibold text-gris">
           Tope (USD)
-          <input type="number" min="0" step="any" inputMode="decimal" className="h-11 w-24 rounded-xl border border-borde-control px-2 text-base text-tinta precio"
-            value={lista.presupuesto || ''} onChange={(ev) => onPresupuesto(Number(ev.target.value))} />
+          <Monto vacioEsCero className="h-11 w-24 rounded-xl border border-borde-control px-2 text-base text-tinta precio"
+            monto={lista.presupuesto} cambiar={onPresupuesto} />
         </label>
       </div>
 

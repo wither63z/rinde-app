@@ -1,3 +1,4 @@
+import { TecladoDecimal } from '../../components/Decimal'
 import type { ProductInput } from '../../schemas/rinde.schemas'
 import { AvisosLectura } from './AvisosLectura'
 import { asignarSlots, paraAjusteManual, revisarLectura } from './duelSlots'
@@ -66,6 +67,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
         <p className="mt-1 text-gris">{modo === 'juntos' ? 'Incluye los dos productos y sus precios en la misma foto.' : 'Toma una foto de cada producto con su precio.'}</p>
       </div>
 
+      <TecladoDecimal>
       <div className="relative">
         <LectorCodigo scans={datos.scans} esquina />
         <SelectorFotos modo={modo} onModo={(m) => { if (m === 'juntos') elegirFoto('B', null); setModo(m) }} fotos={fotos} ocupado={ocupado} elegirFoto={elegirFoto} />
@@ -118,6 +120,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
         </div>
       )}
       <ResumenInicio datos={datos} onAbrirRadar={onAbrirRadar} />
+      </TecladoDecimal>
     </section>
   )
 }

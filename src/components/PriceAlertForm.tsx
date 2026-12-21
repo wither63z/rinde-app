@@ -1,3 +1,5 @@
+import { Decimal, TecladoDecimal } from './Decimal'
+import { leerCantidad, leerMonto } from '../lib/decimal'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { ALERT_TYPES, CATEGORIES, UNITS, priceAlertSchema, type PriceAlertInput } from '../schemas/rinde.schemas'
@@ -7,7 +9,7 @@ import { buscarDuplicadoReciente } from '../lib/deduplicarAlertas'
 import type { PriceAlert } from '../types/repositorio'
 
 const input = 'control-rinde'
-const optionalNumber = (value: string) => value === '' ? undefined : Number(value)
+const opcional = (leer: typeof leerMonto) => (v: unknown) => v === '' || v == null ? undefined : leer(v)
 
 interface Props {
   onReport: (data: PriceAlertInput) => Promise<void>
@@ -54,14 +56,15 @@ export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: 
         </select>
       </label>
       <label className="block">Descripción<textarea className={input} maxLength={1000} {...register('description')} /></label>
+      <TecladoDecimal>
       <label className="block">Precio (USD, opcional)
-        <input className={input} type="number" step="any" {...register('price', { setValueAs: optionalNumber })} />
+        <Decimal className={input} {...register('price', { setValueAs: opcional(leerMonto) })} />
       </label>
       {shrinkflation && (
         <>
           {([['previous_quantity', 'Cantidad anterior'], ['current_quantity', 'Cantidad actual']] as const).map(([key, label]) => (
             <label className="block" key={key}>{label}
-              <input className={input} type="number" step="any" {...register(key, { setValueAs: optionalNumber })} />
+              <Decimal className={input} {...register(key, { setValueAs: opcional(leerCantidad) })} />
             </label>
           ))}
           <label className="block">Unidad
@@ -72,6 +75,7 @@ export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: 
           </label>
         </>
       )}
+      </TecladoDecimal>
       <div role="alert" className="text-sm text-aviso">
         {Object.entries(formState.errors).map(([key, error]) => error.message && <p key={key}>{error.message}</p>)}
       </div>

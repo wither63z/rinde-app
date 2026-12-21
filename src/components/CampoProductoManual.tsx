@@ -1,3 +1,5 @@
+import { Decimal } from './Decimal'
+import { leerCantidad, leerMonto } from '../lib/decimal'
 import type { UseFormRegister } from 'react-hook-form'
 import type { Ajuste as Ajustes } from './afiliacion'
 import type { ManualCompareInput } from '../schemas/rinde.schemas'
@@ -41,15 +43,15 @@ export function CampoProductoManual({ clave, register, onCantidad, onSumar, erro
           Precio del cartel (USD)
           <span className="relative block">
             <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 mt-0.5 -translate-y-1/2 text-gris">$</span>
-            <input className={`${inputManual} pl-7`} type="number" step="any" inputMode="decimal" min="0"
-              aria-invalid={Boolean(errores.price)} {...register(`${clave}.price`, { valueAsNumber: true })} />
+            <Decimal className={`${inputManual} pl-7`}
+              aria-invalid={Boolean(errores.price)} {...register(`${clave}.price`, { setValueAs: leerMonto })} />
           </span>
           {errores.price && <span className="text-aviso">{errores.price}</span>}
         </label>
         <label className={etiqueta}>
           Cantidad
-          <input className={inputManual} type="number" step="any" inputMode="decimal" min="0"
-            aria-invalid={Boolean(errores.quantity)} {...register(`${clave}.quantity`, { valueAsNumber: true })} />
+          <Decimal className={inputManual}
+            aria-invalid={Boolean(errores.quantity)} {...register(`${clave}.quantity`, { setValueAs: leerCantidad })} />
           {errores.quantity && <span className="text-aviso">{errores.quantity}</span>}
         </label>
       </div>

@@ -1,3 +1,4 @@
+import { Monto } from './Decimal'
 import { descuentos, type Ajuste as Ajustes } from './afiliacion'
 import { conTipoPromo } from '../lib/ajustesProducto'
 import { TIPOS_PROMO, type TipoPromo } from '../lib/promosIva'
@@ -68,9 +69,8 @@ export function ControlesDuelo({ id, valor, onCambio }: Props) {
           </label>
           <label className={etiqueta}>
             ¿Cuánto pagas por todas? (USD)
-            <input aria-label={`¿Cuánto pagas por todas? Producto ${producto}`} className={`${control} precio`} type="number" inputMode="decimal" min="0" step="any"
-              value={Number.isNaN(promo.precioTotal) ? '' : promo.precioTotal}
-              onChange={(e) => onCambio({ ...valor, promo: { ...promo, precioTotal: numero(e.target.value) } })} />
+            <Monto promo aria-label={`¿Cuánto pagas por todas? Producto ${producto}`} className={`${control} precio`} monto={promo.precioTotal}
+              cambiar={precioTotal => onCambio({ ...valor, promo: { ...promo, precioTotal } })} />
           </label>
         </div>
       )}

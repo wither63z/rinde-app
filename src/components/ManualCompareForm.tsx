@@ -1,3 +1,4 @@
+import { TecladoDecimal } from './Decimal'
 import ArrowLeftRight from 'lucide-react/icons/arrow-left-right'
 import Eraser from 'lucide-react/icons/eraser'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -109,6 +110,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
           <button type="button" onClick={limpiar} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-gris hover:bg-white inline-flex items-center gap-1.5"><Eraser aria-hidden="true" size={16} /> Limpiar</button>
         </div>
       </div>
+      <TecladoDecimal>
       <BarraDeshacer mensaje={deshacer ? 'Borraste los dos productos.' : null} onCerrar={cerrarDeshacer}
         onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores); setAjustes(deshacer.ajustes); setDeshacer(null) }} />
       <div className="grid gap-4 md:grid-cols-2">
@@ -129,6 +131,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
       {onSave && <GuardarManual category={category} setCategory={setCategory} valido={!!ev?.ok} guardando={formState.isSubmitting} />}
       {formState.errors.root?.save?.message && <p role="alert" className="text-oferta">{formState.errors.root.save.message}</p>}
       {formState.isSubmitSuccessful && <p role="status" className="text-rinde">Comparación guardada.</p>}
+      </TecladoDecimal>
     </form>
   )
 }

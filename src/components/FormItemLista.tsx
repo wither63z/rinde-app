@@ -1,3 +1,5 @@
+import { Decimal } from './Decimal'
+import { leerMonto } from '../lib/decimal'
 import Plus from 'lucide-react/icons/plus'
 import { useState, type FormEvent } from 'react'
 import { ETIQUETA_LOCAL, ETIQUETA_MARCA } from '../lib/listaCompra'
@@ -13,7 +15,7 @@ export function FormItemLista({ onAgregar, habitual }: { onAgregar: (item: Nuevo
   const [ciudad, setCiudad] = useState(habitual?.ciudad ?? '')
   const [local, setLocal] = useState<string>(habitual?.local ?? '')
   const [marca, setMarca] = useState('')
-  const valor = Number(precio.replace(',', '.'))
+  const valor = leerMonto(precio)
   const valido = nombre.trim().length > 0 && precio !== '' && Number.isFinite(valor) && valor >= 0
 
   function enviar(e: FormEvent) {
@@ -39,7 +41,7 @@ export function FormItemLista({ onAgregar, habitual }: { onAgregar: (item: Nuevo
       </label>
       <label className={etiqueta}>
         Precio (USD)
-        <input className={control} value={precio} inputMode="decimal" onChange={(e) => setPrecio(e.target.value)} placeholder="0,00" />
+        <Decimal className={control} value={precio} aria-invalid={!!precio && !Number.isFinite(valor)} onChange={(e) => setPrecio(e.target.value)} placeholder="0,00" />
       </label>
       <label className={etiqueta}>
         Ciudad
