@@ -6,6 +6,7 @@ import { isGeminiConfigured, scanProducts, type ScanOutcome } from '../../servic
 import { productInputSchema, type ProductInput } from '../../schemas/rinde.schemas'
 
 import type { Slot } from './duelSlots'
+import { vibrar } from '../../services/vibracion'
 
 export type { Slot }
 
@@ -41,6 +42,7 @@ export function useDuelScan() {
 
   const elegirFoto = useCallback((slot: Slot, file: File | null) => {
     abortRef.current?.abort() // una lectura en curso ya no corresponde a estas fotos
+    if (file) vibrar('medio') // la foto quedó tomada
     setFotos((f) => ({ ...f, [slot]: file }))
     setEstado({ fase: 'captura' })
   }, [])
@@ -69,9 +71,12 @@ export function useDuelScan() {
       const imagenes = await Promise.all(archivos.map((f) => comprimirFoto(f, leerPreferencias().ahorroDatos ? LADO_AHORRO : undefined)))
       const outcome = await scanProducts(imagenes, ctrl.signal)
       if (ctrl.signal.aborted) return
-      setEstado(aEstado(outcome))
+      const siguiente = aEstado(outcome)
+      vibrar(siguiente.fase === 'resultado' ? 'exito' : 'aviso')
+      setEstado(siguiente)
     } catch (err) {
       if (ctrl.signal.aborted) return
+      vibrar('aviso')
       setEstado({ fase: 'fallo', motivo: err instanceof Error ? err.message : 'No se pudo procesar la foto', parciales: [], reintentable: true })
     }
   }, [fotos, onlineNativo])

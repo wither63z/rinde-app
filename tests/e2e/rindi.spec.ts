@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 const SALUDO = '¡Hola! Soy Rindi, ¿en qué puedo ayudarte hoy?'
 
-test('Rindi escribe el saludo letra por letra, vibra al escribir y no repite al volver', async ({ page }) => {
+test('Rindi escribe el saludo letra por letra sin vibrar en cada letra y no repite al volver', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { vibraciones: number }
     w.vibraciones = 0
@@ -13,7 +13,7 @@ test('Rindi escribe el saludo letra por letra, vibra al escribir y no repite al 
   const visible = page.locator('main header p > span[aria-hidden="true"]')
   await expect.poll(async () => (await visible.textContent())?.length ?? 0).toBeLessThan(SALUDO.length)
   await expect(visible).toHaveText(SALUDO, { timeout: 5_000 })
-  expect(await page.evaluate(() => (window as unknown as { vibraciones: number }).vibraciones)).toBeGreaterThan(5)
+  expect(await page.evaluate(() => (window as unknown as { vibraciones: number }).vibraciones)).toBeLessThanOrEqual(1)
 
   const nav = page.getByRole('navigation', { name: 'Secciones de Rinde' })
   await nav.getByRole('button', { name: 'Cuenta', exact: true }).click()

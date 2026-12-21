@@ -12,7 +12,13 @@ export function useVibracionToques(): void {
   useEffect(() => {
     const alTocar = (e: Event) => {
       // El label oculto de iOS también genera clics: se ignoran para no entrar en bucle.
-      if (e.target instanceof Element && !e.target.closest('label[aria-hidden="true"]') && e.target.closest(SELECTOR)) vibrar('leve')
+      if (!(e.target instanceof Element) || e.target.closest('label[aria-hidden="true"]')) return
+      const control = e.target.closest(SELECTOR)
+      if (!control) return
+      // Pestañas, interruptores y casillas: «selección»; el resto, un toque leve.
+      const seleccion = control.matches('[role="tab"], [role="switch"], input[type="checkbox"], input[type="radio"], [aria-pressed]')
+        || control.closest('nav[aria-label="Secciones de Rinde"]') !== null
+      vibrar(seleccion ? 'seleccion' : 'leve')
     }
     document.addEventListener('click', alTocar, true)
     return () => document.removeEventListener('click', alTocar, true)
