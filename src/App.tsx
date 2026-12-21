@@ -1,10 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { BarraDeshacer } from './components/BarraDeshacer'
+import { useQuitar } from './features/radar/useQuitar'
 import { LimitePestana } from './components/LimitePestana'
 import { IndicadorSincronizacion } from './features/offline/IndicadorSincronizacion'
 import { useColaSincronizacion } from './features/offline/useColaSincronizacion'
 import { useOnline } from './features/offline/useOnline'
 import { registrarServiceWorker } from './services/serviceWorker'
 import { alPedirRindi } from './services/abrirRindi'
+import { CLAVE_ONBOARDING } from './services/onboardingLocal'
 import { BienvenidaInicial } from './features/tour/BienvenidaInicial'
 import { SkeletonPantalla } from './features/shell/SkeletonPantallas'
 import { useEntornoExpo } from './expo/entorno'
@@ -57,6 +60,11 @@ export default function App() {
   const { user, isInspector } = useAccount(supabase)
   const insigniaRadar = useNoLeidosRadar(tab === 'radar')
   const { prefs } = usePreferencias()
+  const [bienvenida, repetir] = useState(0)
+  function mostrarBienvenida() {
+    try { localStorage.removeItem(CLAVE_ONBOARDING) } catch { /* La guía se puede abrir sin almacenamiento. */ }
+    repetir(n => n + 1)
+  }
   const [recorrido, setRecorrido] = useState<number | null>(null)
   const salirRecorrido = useCallback(() => setRecorrido(null), [])
 
@@ -65,12 +73,14 @@ export default function App() {
     setTab('manual')
   }
 
+  const historial = useQuitar()
   const cola = useColaSincronizacion(online)
   // Solo la web publicada: la app Android ya lleva sus archivos dentro.
   useEffect(() => { if (!entorno) registrarServiceWorker() }, [entorno])
 
   return (
     <div className="marco-rinde mx-auto flex min-h-screen w-full min-w-0 max-w-md flex-col gap-5 px-4 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:max-w-6xl lg:pb-10 lg:pl-64 lg:pr-8 lg:pt-6">
+      <p className="aviso-giro rounded-xl bg-papel-aviso p-3 font-semibold text-aviso">Gira el teléfono en vertical para ver mejor los controles.</p>
       <header className="flex items-center justify-between">
         <h1 className="flex items-center gap-2">
           {entorno ? <span aria-hidden="true" className="icono-rinde-nativo size-9 rounded-lg" /> :
@@ -98,16 +108,21 @@ export default function App() {
             <ManualComparisonPage initialProducts={draft.products} initialCategory={draft.category} />
           </div>
         )}
-        {tab === 'radar' && <SavingsRadar key={user?.id ?? 'guest'} isInspector={isInspector}
+        {tab === 'radar' && <SavingsRadar historial={historial} key={user?.id ?? 'guest'} isInspector={isInspector}
           onComparar={s => openManual([s.product_a, s.product_b], s.category ?? 'otro')} onOpenScanner={() => setTab('escaner')} onIngresar={() => setTab('cuenta')} />}
         {tab === 'rindi' && <RindiPage onIr={setTab} onRecorrido={() => setRecorrido(0)} preguntaInicial={preguntaRindi} />}
-        {tab === 'cuenta' && <AccountPage conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} onAbrirRindi={() => setTab('rindi')} />}
+        {tab === 'cuenta' && <AccountPage repetir={mostrarBienvenida} conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} onAbrirRindi={() => setTab('rindi')} />}
         </Suspense>
         </LimitePestana>
       </main>
       {!prefs.rindiEnBarra && tab !== 'rindi' && <RindiFlotante onAbrir={() => setTab('rindi')} />}
-      {recorrido === null && <BienvenidaInicial />}
+      {recorrido === null && <BienvenidaInicial key={bienvenida} />}
       {recorrido !== null && <RecorridoGuiado paso={recorrido} onPaso={setRecorrido} onSalir={salirRecorrido} onIr={setTab} />}
+      {historial.barra.mensaje && (
+        <div className="fixed inset-x-4 bottom-28 z-40 mx-auto max-w-sm lg:bottom-6">
+          <BarraDeshacer {...historial.barra} />
+        </div>
+      )}
       <BarraInferior actual={tab} onIr={setTab} insignias={{ radar: insigniaRadar }} conRindi={prefs.rindiEnBarra} />
     </div>
   )

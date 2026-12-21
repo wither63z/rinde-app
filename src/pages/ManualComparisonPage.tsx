@@ -1,7 +1,7 @@
 import { ManualCompareForm } from '../components/ManualCompareForm'
 import { calculateRealCost } from '../lib/calculateRealCost'
 import type { Category, ManualCompareInput, ProductInput } from '../schemas/rinde.schemas'
-import { obtenerRepositorio } from '../services/repositorio'
+import { obtenerRepositorio } from '../features/radar/repositorioRadar'
 
 export function ManualComparisonPage({ initialProducts, initialCategory }: {
   initialCategory?: Category

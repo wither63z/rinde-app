@@ -1,3 +1,4 @@
+import type { useQuitar } from '../features/radar/useQuitar'
 import { SkeletonHistorial } from '../features/shell/SkeletonSesion'
 import { useEffect, useState } from 'react'
 import { HistorialComparaciones } from '../components/radar/HistorialComparaciones'
@@ -5,7 +6,7 @@ import { PriceAlertForm } from '../components/PriceAlertForm'
 import { leerVisitaRadar } from '../services/visitaRadar'
 import { MuroRadar } from '../components/radar/MuroRadar'
 import { MisReportes } from '../components/radar/MisReportes'
-import { conEstadoActual, guardarMiReporte, leerMisReportes } from '../components/radar/misReportesLocal'
+import { CLAVE_MIS_REPORTES, conEstadoActual, guardarMiReporte, leerMisReportes } from '../components/radar/misReportesLocal'
 import { leerPreferencias } from '../services/preferenciasLocal'
 import { BuscadorRadar, type FiltroLugar } from '../components/radar/BuscadorRadar'
 import { coincideLugar } from '../lib/frescuraPrecio'
@@ -14,19 +15,21 @@ import { RadarSummary } from '../components/RadarSummary'
 import { resumenRadar } from '../lib/radar'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
 import { useBoletinVivo } from '../components/radar/useBoletinVivo'
-import { obtenerRepositorio } from '../services/repositorio'
+import { obtenerRepositorio } from '../features/radar/repositorioRadar'
 import { useSesion } from '../features/sesion/contexto'
 import { InvitacionSesion } from '../features/sesion/InvitacionSesion'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
-export function SavingsRadar({ isInspector = false, onOpenScanner, onComparar, onIngresar }: {
+export function SavingsRadar({ historial, isInspector = false, onOpenScanner, onComparar, onIngresar }: {
+  historial: ReturnType<typeof useQuitar>
   onComparar: (registro: Scan) => void
   isInspector?: boolean; onOpenScanner: () => void; onIngresar?: () => void
 }) {
   const sesion = useSesion()
   const [demoInspector, setDemoInspector] = useState(false)
   const [filtro, setFiltro] = useState<FiltroLugar>(() => ({ producto: '', ciudad: leerPreferencias().ciudad, local: null }))
-  const [scans, setScans] = useState<Scan[] | null>(null)
+  const [registros, setScans] = useState<Scan[] | null>(null)
+  const scans = registros?.filter(s => historial.visible(s.id)) ?? null
   const [alerts, setAlerts] = useState<PriceAlert[] | null>(null)
   const [loadErrors, setLoadErrors] = useState<string[]>([])
   const [status, setStatus] = useState('')
@@ -34,9 +37,12 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onComparar, o
   const [busy, setBusy] = useState<string | null>(null)
   const [moderationError, setModerationError] = useState('')
   const boletin = useBoletinVivo()
-  // Visita anterior: el shell la actualiza al salir, así que al montar es la de antes de entrar.
   const [vistoAntes] = useState(leerVisitaRadar)
   const repo = obtenerRepositorio()
+  const remoto = repo.nombre === 'supabase'
+  const propios = remoto
+    ? alerts?.filter(a => sesion.usuario && 'reporter_id' in a && a.reporter_id === sesion.usuario.id) ?? []
+    : conEstadoActual(enviados, alerts)
   const canModerate = isInspector || (repo.nombre === 'mock' && demoInspector)
 
   useEffect(() => {
@@ -44,7 +50,7 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onComparar, o
 
     void Promise.allSettled([
       repo.listarEscaneos(),
-      repo.listarAlertas(canModerate ? undefined : { status: 'verificado' }),
+      repo.listarAlertas(canModerate || remoto ? undefined : { status: 'verificado' }),
     ]).then(([history, radar]) => {
       if (!active) return
       const errors: string[] = []
@@ -58,18 +64,30 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onComparar, o
       setLoadErrors(errors)
     })
     return () => { active = false }
-  }, [repo, canModerate])
+  }, [repo, canModerate, remoto])
 
   async function report(data: PriceAlertInput) {
     setStatus('')
     try {
       const alert = await repo.reportarAlerta(data)
-      if (canModerate) setAlerts((current) => [alert, ...(current ?? [])])
-      setEnviados(guardarMiReporte(alert))
+      if (canModerate || remoto) setAlerts((current) => [alert, ...(current ?? [])])
+      if (!remoto) setEnviados(guardarMiReporte(alert))
       setStatus('Recibido. Lo verás en el muro cuando un inspector lo confirme.')
     } catch {
       throw new Error('No se pudo enviar el reporte. Comprueba que tu sesión esté activa.')
     }
+  }
+
+  async function retirar(id: string) {
+    setStatus('')
+    await repo.retirar(id, sesion.usuario?.id)
+    setAlerts(lista => lista?.filter(a => a.id !== id) ?? null)
+    setStatus('Retiraste el reporte.')
+    if (remoto) return
+    setEnviados(lista => lista.filter(r => r.id !== id))
+    try {
+      localStorage.setItem(CLAVE_MIS_REPORTES, JSON.stringify(leerMisReportes().filter(r => r.id !== id)))
+    } catch { setStatus('Reporte retirado. No se pudo actualizar la copia del teléfono.') }
   }
 
   async function verify(id: string) {
@@ -104,15 +122,16 @@ export function SavingsRadar({ isInspector = false, onOpenScanner, onComparar, o
       )}
       {moduloActivo('radar_resumen') && <RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} />}
       {loadErrors.length > 0 && <p role="alert">{loadErrors.join(' ')}</p>}
+      {historial.error && <p role="alert">{historial.error}</p>}
       {loading && <SkeletonHistorial />}
       {moduloActivo('radar_historial') && scans && (
-        <HistorialComparaciones historial={scans} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} />
+        <HistorialComparaciones quitar={historial.quitar} historial={scans} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} />
       )}
       {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
         ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} />}
       {moduloActivo('radar_reportar') && (sesion.clerk && !sesion.usuario
         ? <InvitacionSesion motivo="radar" onIngresar={onIngresar} /> : <PriceAlertForm onReport={report} existentes={visibleAlerts ?? []} />)}
-      <MisReportes reportes={conEstadoActual(enviados, alerts)} />
+      <MisReportes retirar={retirar} reportes={propios} />
       <p role="status">{status}</p>
     </div>
   )

@@ -1,3 +1,6 @@
+import Trash2 from 'lucide-react/icons/trash-2'
+import { historialCsv } from '../../lib/exportarHistorial'
+import { descargarTexto } from '../../services/descargas'
 import RotateCcw from 'lucide-react/icons/rotate-ccw'
 import { useState } from 'react'
 import { calculateRealCost } from '../../lib/calculateRealCost'
@@ -9,6 +12,7 @@ import { SmartSavingsIllustration } from '../illustrations'
 import { ResultadoComparacion } from '../ResultadoComparacion'
 
 interface Props {
+  quitar?: (id: string) => void
   historial: readonly Scan[]
   consulta: string
   onEscanear: () => void
@@ -16,7 +20,7 @@ interface Props {
 }
 
 /** Entrada: historial y búsqueda · Proceso: combinar filtros · Salida: comparaciones reutilizables. */
-export function HistorialComparaciones({ historial, consulta, onEscanear, onComparar }: Props) {
+export function HistorialComparaciones({ quitar, historial, consulta, onEscanear, onComparar }: Props) {
   const [categoria, elegir] = useState<Category | ''>('')
   const visibles = historial.filter(({ category, product_a, product_b }) =>
     (!categoria || (category ?? 'otro') === categoria) &&
@@ -24,7 +28,13 @@ export function HistorialComparaciones({ historial, consulta, onEscanear, onComp
 
   return (
     <section className="space-y-3" aria-labelledby="historial-radar">
-      <h3 className="titular text-lg" id="historial-radar">Historial de comparaciones</h3>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="titular text-lg" id="historial-radar">Historial de comparaciones</h3>
+        {historial.length > 0 && (
+          <button type="button" className="min-h-11 px-2 font-semibold underline"
+            onClick={() => descargarTexto('historial.csv', historialCsv(historial), 'text/csv')}>Descargar CSV</button>
+        )}
+      </div>
       {historial.length === 0 ? (
         <div className="flex flex-col items-center gap-3 border-y border-borde py-4 text-center">
           <SmartSavingsIllustration size={120} />
@@ -48,14 +58,22 @@ export function HistorialComparaciones({ historial, consulta, onEscanear, onComp
         const resultado = calculateRealCost(a, b)
         return (
           <article key={registro.id}>
+            <p className="mb-2 text-sm font-semibold text-gris">{CATEGORY_LABEL[registro.category ?? 'otro']}</p>
             <ResultadoComparacion estado={resultado.ok
               ? { tipo: 'listo', comparacion: resultado }
               : { tipo: 'invalido', mensaje: resultado.message }} />
-            <button type="button" onClick={() => onComparar(registro)}
-              aria-label={`Volver a comparar ${a.product_name} y ${b.product_name}, comparación ${indice + 1}`}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 font-semibold underline underline-offset-4">
-              <RotateCcw size={18} aria-hidden="true" /> Volver a comparar
-            </button>
+            <div className="flex flex-wrap justify-between gap-2">
+              <button type="button" onClick={() => onComparar(registro)}
+                aria-label={`Volver a comparar ${a.product_name} y ${b.product_name}, comparación ${indice + 1}`}
+                className="inline-flex min-h-11 items-center justify-center gap-2 font-semibold underline underline-offset-4">
+                <RotateCcw size={18} aria-hidden="true" /> Volver a comparar
+              </button>
+              <button type="button" disabled={!quitar} onClick={() => quitar?.(registro.id)}
+                aria-label={`Quitar ${a.product_name} y ${b.product_name}, comparación ${indice + 1}`}
+                className="inline-flex min-h-11 items-center gap-1 px-2 font-semibold text-gris">
+                <Trash2 aria-hidden="true" size={18} /> Quitar
+              </button>
+            </div>
           </article>
         )
       })}

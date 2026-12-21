@@ -19,7 +19,7 @@ const montoUnidad = (n: number) => dinero(n, n < 0.1 ? 3 : 2)
 /** Aviso para estados sin veredicto: siempre icono + texto, nunca solo color. */
 function SinVeredicto({ titulo, mensaje }: { titulo: string; mensaje: string }) {
   return (
-    <section aria-label="Resultado" className="resultado-rinde border-l-aviso bg-[#fff4d6] [[data-theme=dark]_&]:bg-white">
+    <section aria-label="Resultado" className="resultado-rinde border-l-aviso bg-papel-aviso">
       <p className="flex items-center gap-2 text-lg font-bold text-aviso"><TriangleAlert aria-hidden="true" size={22} /> {titulo}</p>
       <p className="mt-1 text-tinta">{mensaje}</p>
     </section>

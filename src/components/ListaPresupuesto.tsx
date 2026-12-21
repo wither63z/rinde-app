@@ -1,3 +1,4 @@
+import { CalculadoraVuelto } from './CalculadoraVuelto'
 import ClipboardCopy from 'lucide-react/icons/clipboard-copy'
 import ClipboardPaste from 'lucide-react/icons/clipboard-paste'
 import ShoppingBasket from 'lucide-react/icons/shopping-basket'
@@ -67,7 +68,7 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
         </label>
       </div>
 
-      <div>
+      <div aria-live="polite" aria-atomic="true">
         <p className={`text-sm font-semibold ${color.texto}`}>
           <span className="precio">{dinero(e.gasto)}</span>
           {e.nivel !== 'sin_tope' && <> de <span className="precio">{dinero(lista.presupuesto)}</span></>}
@@ -83,13 +84,16 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
         )}
         {e.comprados > 0 && (
           <p className="mt-1 text-sm font-semibold text-tinta">
+            Comprado {dinero(e.gasto - e.pendiente)}.{' '}
             {e.pendiente > 0 ? <>Falta comprar <span className="precio">{dinero(e.pendiente)}</span></> : 'Todo comprado.'}
           </p>
         )}
+        {e.diferenciaCaja < 0 && <p className="text-sm">En caja llevas {dinero(-e.diferenciaCaja)} menos de lo previsto.</p>}
         {e.diferenciaCaja > 0 && <p className="mt-1 text-sm font-semibold text-oferta">En caja llevas <span className="precio">{dinero(e.diferenciaCaja)}</span> más de lo previsto.</p>}
         {e.ahorro > 0 && <p className="mt-1 text-sm text-gris">Ahorras <span className="precio text-rinde">{dinero(e.ahorro)}</span> frente a lo descartado.</p>}
       </div>
 
+      {e.gasto > 0 && <CalculadoraVuelto gasto={e.gasto} />}
       {lista.items.length > 0 && (
         <ul className="divide-y divide-borde" aria-label="Productos de la lista">
           {lista.items.map((i) => <ItemListaFila key={i.id} item={i} onComprado={onComprado} onPrecio={onPrecio} onQuitar={onQuitar} />)}

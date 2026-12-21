@@ -5,11 +5,12 @@ import { useState } from 'react'
 import { CATEGORY_LABEL } from '../../components/categoryLabels'
 import { compararConHistorial } from '../../lib/evaluarDuelo'
 import { ivaPreferido } from '../../services/preferenciasLocal'
-import { aProductoDuelo, ajustesDesde, evaluarConAjustes, hayAjustes, type AjustesProducto } from '../../lib/ajustesProducto'
+import { conDescuento, evaluarAfiliacion, type Par, type Ajuste } from '../../components/afiliacion'
+import { aProductoDuelo, ajustesDesde, hayAjustes } from '../../lib/ajustesProducto'
 import { CATEGORIES, categorySchema, type AiProductExtraction, type Category } from '../../schemas/rinde.schemas'
 import { agregarItem, itemDesdeDuelo } from '../../lib/listaCompra'
 import { actualizarLista, nuevoIdItem } from '../../services/listaLocal'
-import { obtenerRepositorio } from '../../services/repositorio'
+import { obtenerRepositorio } from '../radar/repositorioRadar'
 import { AvisoReduflacion } from './AvisoReduflacion'
 import { EvaluacionAjustada } from './EvaluacionAjustada'
 import { DuelResult } from './DuelResult'
@@ -38,17 +39,18 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
   const [estado, setEstado] = useState<'listo' | 'guardando' | 'guardado'>('listo')
   const [error, setError] = useState<string | null>(null)
   const [enLista, setEnLista] = useState(false)
-  const [ajustes, setAjustes] = useState(() => ({ A: ajustesDesde(a?.unit, ivaPreferido()), B: ajustesDesde(b?.unit, ivaPreferido()) }))
+  const [ajustes, setAjustes] = useState<Par>(() => ({ A: ajustesDesde(a?.unit, ivaPreferido()), B: ajustesDesde(b?.unit, ivaPreferido()) }))
   // Se compara contra lo cargado antes de guardar este duelo (no contra sí mismo).
   const [base] = useState(() => ({ scans: datos.scans, alertas: datos.alertas }))
 
   const ev = a && b
-    ? evaluarConAjustes({ A: a, B: b }, ajustes, base, { A: a.is_fake_offer_suspect, B: b.is_fake_offer_suspect })
+    ? evaluarAfiliacion({ A: a, B: b }, ajustes, base, { A: a.is_fake_offer_suspect, B: b.is_fake_offer_suspect })
     : null
-  const ajustado = Boolean((a && hayAjustes(ajustes.A, a.unit, ivaPreferido())) || (b && hayAjustes(ajustes.B, b.unit, ivaPreferido())))
+  const ajustado = Boolean(ajustes.A.descuento || ajustes.B.descuento || (a && hayAjustes(ajustes.A, a.unit, ivaPreferido())) || (b && hayAjustes(ajustes.B, b.unit, ivaPreferido())))
   const solo = a && !b ? { lado: 'A' as const, p: a } : !a && b ? { lado: 'B' as const, p: b } : null
-  const frente = solo
-    ? compararConHistorial(aProductoDuelo(solo.p, ajustes[solo.lado]), ajustes[solo.lado].promo, ajustes[solo.lado].iva, base)
+  const individual = solo && conDescuento(solo.p, ajustes[solo.lado])
+  const frente = individual
+    ? compararConHistorial(aProductoDuelo(individual.producto, individual.ajuste), individual.ajuste.promo, individual.ajuste.iva, base)
     : null
   const reduflacion = ev?.ok ? ev.reduflacion : (frente?.reduflacion ?? null)
   const ganadorLista = ev?.ok ? itemDesdeDuelo(ev) : null
@@ -59,7 +61,7 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
   }
   const precioReducido = solo ? solo.p.price : reduflacion && b && reduflacion.product_name === b.product_name ? b.price : (a?.price ?? 0)
 
-  const cambiar = (lado: 'A' | 'B', valor: AjustesProducto) => {
+  const cambiar = (lado: 'A' | 'B', valor: Ajuste) => {
     setAjustes((previo) => ({ ...previo, [lado]: valor }))
     setEstado('listo')
   }

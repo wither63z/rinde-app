@@ -79,8 +79,8 @@ export function Hero() {
           <p className="mt-4 max-w-[32rem] text-lg leading-relaxed text-tinta">
             Fotografía dos productos en la percha. Rinde compara el precio por peso, volumen o unidad.
           </p>
-          <p className="mt-3 max-w-[32rem] text-gris">
-            También te avisa cuando un producto trae menos que antes por el mismo precio.
+          <p className="mt-3 max-w-[32rem] leading-relaxed text-gris">
+            Si ya guardaste ese producto, puedes detectar si trae menos por el mismo precio.
           </p>
           <div className="mt-8">
             <Descargas />

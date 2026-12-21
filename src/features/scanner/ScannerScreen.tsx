@@ -62,6 +62,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
     <section className="space-y-6">
       <div>
         <h2 className="titular text-3xl">Duelo en pasillo</h2>
+        <p className="mt-2 text-sm text-gris">Comparar a mano o usar el código de barras no gasta lecturas de IA.</p>
         <p className="mt-1 text-gris">{modo === 'juntos' ? 'Incluye los dos productos y sus precios en la misma foto.' : 'Toma una foto de cada producto con su precio.'}</p>
       </div>
 

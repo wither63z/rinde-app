@@ -3,14 +3,14 @@ import WifiOff from 'lucide-react/icons/wifi-off'
 const PASOS = [
   {
     n: '1',
-    titulo: 'Toma una foto',
+    titulo: 'Fotografía las etiquetas',
     texto: 'Fotografía los dos productos juntos o cada etiqueta por separado. También puedes usar la galería.',
   },
   {
     n: '2',
-    titulo: 'Rinde lee la etiqueta y hace la cuenta',
+    titulo: 'Revisa el precio y la cantidad',
     texto:
-      'Revisa el precio y la cantidad que leyó Rinde. Si la etiqueta salió borrosa, corrige los datos a mano.',
+      'La IA lee las etiquetas. Si una cifra se ve borrosa, corrígela a mano antes de guardar.',
   },
   {
     n: '3',
@@ -40,7 +40,7 @@ export function ComoFunciona() {
             <li key={p.n} className="border-t border-borde pt-4">
               <p aria-hidden="true" className="precio text-4xl text-tinta">{p.n}</p>
               <h3 className="mt-3 text-xl font-bold">{p.titulo}</h3>
-              <p className="mt-2 max-w-[34ch] text-gris">{p.texto}</p>
+              <p className="mt-2 max-w-[34ch] leading-relaxed text-gris">{p.texto}</p>
             </li>
           ))}
         </ol>

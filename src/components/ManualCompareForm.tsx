@@ -4,22 +4,23 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useCallback, useEffect, useState } from 'react'
 import { z } from 'zod'
 import { useForm, useWatch } from 'react-hook-form'
-import { borrarBorrador, guardarBorrador, leerBorrador } from '../services/borradorManual'
+import { borrarBorrador, leerBorrador } from '../services/borradorManual'
 import { ivaPreferido } from '../services/preferenciasLocal'
-import { ajustesDesde, evaluarConAjustes, type AjustesProducto } from '../lib/ajustesProducto'
+import { evaluarAfiliacion, guardarManual, recuperar, type Ajuste, type Par } from './afiliacion'
+import { ajustesDesde } from '../lib/ajustesProducto'
 import { UNIDAD_SINGULAR } from '../lib/etiquetas'
 import { costoUnitario, dinero } from '../lib/formato'
 import { rellenarNombres } from '../lib/nombresManual'
 import { unidadBase } from '../lib/unidadesEcuador'
-import { CATEGORIES, categorySchema, manualCompareSchema, type Category, type ManualCompareInput, type ProductInput } from '../schemas/rinde.schemas'
+import { manualCompareSchema, type Category, type ManualCompareInput, type ProductInput } from '../schemas/rinde.schemas'
 import { BarraDeshacer } from './BarraDeshacer'
-import { CampoProductoManual, inputManual } from './CampoProductoManual'
+import { CampoProductoManual } from './CampoProductoManual'
 import { ResultadoComparacion } from './ResultadoComparacion'
 import { vibrar } from '../services/vibracion'
-import { CATEGORY_LABEL } from './categoryLabels'
+import { GuardarManual } from './GuardarManual'
 
 type Clave = 'productA' | 'productB'
-type Par = { A: AjustesProducto; B: AjustesProducto }
+
 // Los nombres vacíos pasan como «Producto A/B»: precio y cantidad bastan para el resultado.
 const conNombres = z.preprocess(rellenarNombres, manualCompareSchema) as unknown as typeof manualCompareSchema
 
@@ -38,7 +39,9 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
   const [ajustes, setAjustes] = useState<Par>(() => {
     // El historial guarda precios finales. Evitar que se vuelva a sumar el IVA.
     const iva = initialCategory ? undefined : ivaPreferido()
-    return { A: ajustesDesde(inicial?.[0]?.unit, iva), B: ajustesDesde(inicial?.[1]?.unit, iva) }
+    const A = ajustesDesde(inicial?.[0]?.unit, iva)
+    const B = ajustesDesde(inicial?.[1]?.unit, iva)
+    return initialProducts?.length ? { A, B } : { A: recuperar('A', A), B: recuperar('B', B) }
   })
   const { register, control, handleSubmit, formState, setError, clearErrors, getValues, reset, setValue } = useForm<ManualCompareInput>({
     resolver: zodResolver(conNombres),
@@ -49,16 +52,16 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
     mode: 'onChange',
   })
   const valores = useWatch({ control })
-  useEffect(() => { guardarBorrador(valores) }, [valores])
+  useEffect(() => { guardarManual(valores, ajustes) }, [valores, ajustes])
   const validado = conNombres.safeParse(valores)
-  const ev = validado.success ? evaluarConAjustes({ A: validado.data.productA, B: validado.data.productB }, ajustes) : null
+  const ev = validado.success ? evaluarAfiliacion({ A: validado.data.productA, B: validado.data.productB }, ajustes) : null
   const errores = (k: Clave) => {
     const e = formState.errors[k]
     return { product_name: e?.product_name?.message, price: e?.price?.message, quantity: e?.quantity?.message, unit: e?.unit?.message }
   }
   const costo = (lado: 'a' | 'b') => (ev?.ok ? { valor: costoUnitario(ev[lado].costoUnitario), unidad: UNIDAD_SINGULAR[ev.unit] } : null)
 
-  const cambiarAjustes = (lado: 'A' | 'B', nuevo: AjustesProducto) => {
+  const cambiarAjustes = (lado: 'A' | 'B', nuevo: Ajuste) => {
     setAjustes((previo) => ({ ...previo, [lado]: nuevo }))
     setValue(lado === 'A' ? 'productA.unit' : 'productB.unit', unidadBase(nuevo.unidad), { shouldValidate: true })
   }
@@ -109,9 +112,9 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
       <BarraDeshacer mensaje={deshacer ? 'Borraste los dos productos.' : null} onCerrar={cerrarDeshacer}
         onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores); setAjustes(deshacer.ajustes); setDeshacer(null) }} />
       <div className="grid gap-4 md:grid-cols-2">
-        <CampoProductoManual clave="productA" register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}
+        <CampoProductoManual clave="productA" onCantidad={n => setValue('productA.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}
           onAjustes={(n) => cambiarAjustes('A', n)} costo={costo('a')} />
-        <CampoProductoManual clave="productB" register={register} onSumar={sumarPrecio} errores={errores('productB')} ajustes={ajustes.B}
+        <CampoProductoManual clave="productB" onCantidad={n => setValue('productB.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productB')} ajustes={ajustes.B}
           onAjustes={(n) => cambiarAjustes('B', n)} costo={costo('b')} />
       </div>
       <div aria-live="polite" className="space-y-2">
@@ -123,20 +126,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
         )}
         {ev && !ev.ok && <ResultadoComparacion estado={{ tipo: 'invalido', mensaje: ev.mensaje }} />}
       </div>
-      {onSave && (
-        <div className="panel-rinde grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-          <label className="block min-w-0 text-sm font-semibold">
-            Categoría de la comparación
-            <select aria-label="Categoría de la comparación" className={inputManual} value={category}
-              onChange={(event) => setCategory(categorySchema.parse(event.target.value))}>
-              {CATEGORIES.map((value) => <option key={value} value={value}>{CATEGORY_LABEL[value]}</option>)}
-            </select>
-          </label>
-          <button type="submit" disabled={!ev?.ok || formState.isSubmitting} className="boton-rinde min-h-12 sm:w-auto sm:px-8">
-            {formState.isSubmitting ? 'Guardando…' : 'Guardar comparación'}
-          </button>
-        </div>
-      )}
+      {onSave && <GuardarManual category={category} setCategory={setCategory} valido={!!ev?.ok} guardando={formState.isSubmitting} />}
       {formState.errors.root?.save?.message && <p role="alert" className="text-oferta">{formState.errors.root.save.message}</p>}
       {formState.isSubmitSuccessful && <p role="status" className="text-rinde">Comparación guardada.</p>}
     </form>

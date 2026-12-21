@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test'
+
+test('una libra contra medio kilo, precio de afiliado y borrador tras recargar', async ({ page }) => {
+  await page.goto('/app/')
+  const manual = page.getByRole('button', { name: 'Escribir los precios a mano' })
+  await manual.click()
+  const a = page.getByRole('group', { name: 'Producto A', exact: true })
+  const b = page.getByRole('group', { name: 'Producto B', exact: true })
+  await a.getByRole('button', { name: '1 lb' }).click()
+  await b.getByRole('button', { name: '500 g' }).click()
+  await b.getByLabel('Precio del cartel').fill('1.7')
+  const resultado = page.getByRole('region', { name: 'Resultado' })
+  for (const [nombre, precio] of [['+$1,00', '1'], ['+$0,10', '1.1'], ['+$0,50', '1.6']] as const) {
+    await a.getByRole('button', { name: nombre }).click()
+    await expect(a.getByLabel('Precio del cartel')).toHaveValue(precio)
+    if (precio === '1') await expect(resultado).toContainText('$0,22')
+  }
+  await expect(resultado).toContainText('por 100 g')
+  await expect(resultado).toContainText('Conviene B')
+  await expect(resultado).toContainText('Te ahorras 4 %')
+  const descuento = a.getByLabel(/descuento de afiliado/)
+  await descuento.selectOption('10')
+  await expect(resultado).toContainText('Conviene A')
+  await expect(resultado).toContainText('Te ahorras 7 %')
+  await page.reload()
+  await manual.click()
+  await expect(a.getByLabel('Precio del cartel')).toHaveValue('1.6')
+  await expect(a.getByLabel('Cantidad')).toHaveValue('1')
+  await expect(a.getByLabel('¿En qué viene?')).toHaveValue('lb')
+  await expect(b.getByLabel('Cantidad')).toHaveValue('500')
+  await expect(descuento).toHaveValue('10')
+  await expect(resultado).toContainText('Te ahorras 7 %')
+})

@@ -2,7 +2,7 @@ import ChevronDown from 'lucide-react/icons/chevron-down'
 import SlidersHorizontal from 'lucide-react/icons/sliders-horizontal'
 import { useState } from 'react'
 import { ControlesDuelo } from '../../components/ControlesDuelo'
-import type { AjustesProducto as Ajustes } from '../../lib/ajustesProducto'
+import type { Ajuste as Ajustes } from '../../components/afiliacion'
 import type { DueloEvaluado, DueloInvalido } from '../../lib/evaluarDuelo'
 import { dinero } from '../../lib/formato'
 import { verdictText } from '../../lib/veredicto'
@@ -22,7 +22,7 @@ export function EvaluacionAjustada({ ajustes, onCambio, ev, ajustado }: Props) {
     <div className="panel-rinde">
       <button type="button" aria-expanded={abierto} aria-controls="ajustes-escaner" onClick={() => setAbierto((v) => !v)}
         className="flex min-h-11 w-full items-center justify-between gap-2 text-left font-semibold">
-        <span className="flex items-center gap-2"><SlidersHorizontal aria-hidden="true" size={18} /> ¿Hay promoción (2x1, 3x2) o falta el IVA?</span>
+        <span className="flex items-center gap-2"><SlidersHorizontal aria-hidden="true" size={18} /> ¿Hay promoción, descuento de afiliado o falta el IVA?</span>
         <ChevronDown aria-hidden="true" size={18} className={`transition-transform ${abierto ? 'rotate-180' : ''}`} />
       </button>
       {abierto && (

@@ -18,7 +18,7 @@ const FUNCIONES = [
     Ilustracion: SmartSavingsIllustration,
     titulo: 'Compara a mano',
     texto:
-      'Escribe el precio y la cantidad en kilos, libras o litros. También puedes incluir promociones como el 2x1.',
+      'Elige la cantidad, por ejemplo 1 lb o 500 g. Si tienes descuento de afiliado, aplica el porcentaje al precio del cartel.',
   },
 ]
 
@@ -50,7 +50,7 @@ export function Funciones() {
 
           <aside aria-labelledby="radar-titulo" className="self-start rounded-sm bg-white p-6 shadow-[0_1px_0_#d5dbd7,0_12px_30px_-12px_rgba(19,35,63,.35)] [mask-image:linear-gradient(#000_96%,transparent)]">
             <h3 id="radar-titulo" className="titular text-3xl">Avisos de otros compradores</h3>
-            <p className="mt-1 text-sm text-gris">
+            <p className="mt-2 text-base leading-relaxed text-gris">
               Ejemplos ficticios de reportes del Radar.
             </p>
             <ul className="mt-5 border-t-2 border-dashed border-tinta/30">

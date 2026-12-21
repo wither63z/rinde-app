@@ -20,7 +20,7 @@ function Fila({ Icono, nombre, valor, tono }: { Icono: LucideIcon; nombre: strin
 }
 
 /** Estado de conexión, base de datos, sesión e IA, con texto (nunca solo color). */
-export function EstadoServicio({ online, conectado, clerk, iaLista }: { online: boolean; conectado: boolean; clerk: boolean; iaLista: boolean }) {
+export function EstadoServicio({ online, conectado, clerk, iaLista, comparaciones, codigos }: { comparaciones: number | null; codigos: number; online: boolean; conectado: boolean; clerk: boolean; iaLista: boolean }) {
   return (
     <section className="panel-rinde" aria-labelledby="estado-servicio">
       <h2 id="estado-servicio" className="titular flex items-center gap-2 text-lg"><Activity aria-hidden="true" size={20} /> Estado del servicio</h2>
@@ -29,6 +29,8 @@ export function EstadoServicio({ online, conectado, clerk, iaLista }: { online: 
         <Fila Icono={Database} nombre="Supabase" valor={conectado ? 'Configurado' : 'Modo demo'} tono={conectado ? 'ok' : 'neutro'} />
         <Fila Icono={ShieldCheck} nombre="Inicio de sesión" valor={clerk ? 'Clerk' : 'Invitado'} tono={clerk ? 'ok' : 'neutro'} />
         <Fila Icono={ScanLine} nombre="Lectura con IA" valor={iaLista ? (online ? 'Disponible' : 'Sin conexión') : 'Solo manual'} tono={iaLista && online ? 'ok' : 'neutro'} />
+        <Fila Icono={Database} nombre="Comparaciones en este dispositivo" valor={comparaciones?.toString() ?? 'Sin datos'} tono="neutro" />
+        <Fila Icono={ScanLine} nombre="Códigos memorizados" valor={String(codigos)} tono="neutro" />
       </dl>
     </section>
   )

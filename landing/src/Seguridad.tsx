@@ -6,7 +6,7 @@ const GARANTIAS = [
   {
     titulo: 'Lectura de etiquetas',
     texto:
-      'Rinde envía la foto a Gemini, de Google, para leer el precio y la cantidad. Rinde no guarda la foto.',
+      'Rinde envía la foto a Gemini, de Google, para leer el precio y la cantidad.',
   },
   {
     titulo: 'Datos por revisar',
@@ -16,7 +16,7 @@ const GARANTIAS = [
   {
     titulo: 'Historial de compras',
     texto:
-      'Si inicias sesión, tus comparaciones se guardan en tu cuenta.',
+      'Con tu sesión abierta, elige qué comparaciones guardar en tu cuenta. Puedes descargar el historial en CSV.',
   },
 ]
 
@@ -36,7 +36,7 @@ export function Seguridad() {
           {GARANTIAS.map((g) => (
             <li key={g.titulo}>
               <h3 className="text-xl leading-snug font-bold">{g.titulo}</h3>
-              <p className="mt-2 text-gris">{g.texto}</p>
+              <p className="mt-2 leading-relaxed text-gris">{g.texto}</p>
             </li>
           ))}
         </ul>
