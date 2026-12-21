@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { marcarOnboardingVisto, onboardingVisto } from '../../services/onboardingLocal'
 
 const PASOS = [
-  { titulo: 'Toma dos fotos', texto: 'Fotografía la etiqueta de dos productos parecidos. También puedes escribir los datos a mano.' },
+  { titulo: 'Fotografía ambos productos', texto: 'Incluye ambos productos y sus precios en una foto. También puedes usar dos fotos o escribir los datos a mano.' },
   { titulo: 'Mira cuál rinde más', texto: 'Rinde calcula cuánto pagas por gramo, mililitro o uso y te dice cuál conviene.' },
   { titulo: 'Sin cuenta y sin internet', texto: 'Puedes usarla ya, sin registrarte. Crea una cuenta solo si quieres guardar tu historial en la nube o publicar en el Radar.' },
 ] as const

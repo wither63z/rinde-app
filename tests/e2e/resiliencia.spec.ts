@@ -41,7 +41,7 @@ for (const [nombre, fallar, mensaje] of casos) {
     await expect(page.getByRole('alert')).toContainText(mensaje)
     await expect(page.getByRole('button', { name: 'Corregir a mano' })).toBeVisible()
     await page.getByRole('button', { name: 'Reintentar con las mismas fotos' }).click()
-    await expect(page.getByText(/te ahorras/).first()).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Sumar ganador a la lista' })).toBeVisible()
     await expect(page.getByRole('alert')).toHaveCount(0)
   })
 }

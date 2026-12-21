@@ -102,7 +102,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
           const { A, B } = asignarSlots(conFoto, estado.outcome.extraction.products)
           return <AccionesResultado key={estado.outcome.extraction.products.map((p) => p.product_name).join('|')} a={A ?? null} b={B ?? null} datos={datos} outcome={estado.outcome} conFoto={conFoto} />
         })()}
-        <AvisosLectura avisos={avisos} conFoto={conFoto} onRepetir={(slot) => { elegirFoto(slot, null); enfocarFoto(slot) }} />
+        <AvisosLectura juntos={modo === 'juntos'} avisos={avisos} conFoto={conFoto} onRepetir={(slot) => { elegirFoto(slot, null); enfocarFoto(slot) }} />
       </div>
       {(estado.fase === 'resultado' || estado.fase === 'fallo') && (
         <div className={`grid gap-2 ${estado.fase === 'resultado' && onAjusteManual ? 'grid-cols-2' : ''}`}>

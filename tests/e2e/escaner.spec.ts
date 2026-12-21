@@ -124,3 +124,17 @@ test('con 3x2 el titular y el ganador del Escáner cambian: no quedan dos veredi
   await expect(resultado.getByText(/lleva 3 unidades de A y paga/)).toBeVisible()
   await expect(resultado.getByText('Conviene B', { exact: true })).toHaveCount(0)
 })
+
+test('si solo se lee A en la foto conjunta se puede repetir la foto de ambos', async ({ page }) => {
+  await simularGemini(page, [producto('Arroz Prueba', 2, 500, 'g')])
+  const imagen = await fotoFicticia(page)
+  await page.goto('/app/')
+  const foto = page.getByLabel('Tomar foto de los dos productos juntos')
+  await foto.setInputFiles({ name: 'ab.png', mimeType: 'image/png', buffer: imagen })
+  const comparar = page.getByRole('button', { name: 'Comparar', exact: true })
+  await comparar.click()
+  await expect(page.getByText(/Producto B: no se pudo leer/)).toBeVisible()
+  await page.getByRole('button', { name: 'Repetir foto conjunta' }).click()
+  await expect(comparar).toBeDisabled()
+  await expect(foto).toBeFocused()
+})

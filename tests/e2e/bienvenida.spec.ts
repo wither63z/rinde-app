@@ -6,7 +6,7 @@ test.use({ storageState: { cookies: [], origins: [] } })
 test('bienvenida de 3 pasos descartable y entrada directa al Escáner sin cuenta', async ({ page }) => {
   await page.goto('/app/')
   const dialogo = page.getByRole('dialog')
-  await expect(dialogo.getByRole('heading', { name: 'Toma dos fotos' })).toBeVisible()
+  await expect(dialogo.getByRole('heading', { name: 'Fotografía ambos productos' })).toBeVisible()
   await dialogo.getByRole('button', { name: 'Siguiente' }).click()
   await expect(dialogo.getByRole('heading', { name: 'Mira cuál rinde más' })).toBeVisible()
   await dialogo.getByRole('button', { name: 'Siguiente' }).click()
