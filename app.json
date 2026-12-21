@@ -7,10 +7,18 @@
     "icon": "./public/icons/icono-1024.png",
     "orientation": "portrait",
     "android": {
-      "package": "app.rinde.scanner"
+      "package": "app.rinde.scanner",
+      "versionCode": 1
     },
     "ios": {
-      "bundleIdentifier": "app.rinde.scanner"
+      "bundleIdentifier": "app.rinde.scanner",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Rinde usa la cámara para leer etiquetas de precio y códigos de barras.",
+        "NSPhotoLibraryUsageDescription": "Rinde abre las fotos que elijas para leer etiquetas y códigos."
+      }
     },
     "web": {
       "bundler": "metro",
@@ -24,7 +32,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Rinde necesita la cámara para leer etiquetas.",
+          "cameraPermission": "Rinde usa la cámara para leer etiquetas de precio y códigos de barras.",
+          "photosPermission": "Rinde abre las fotos que elijas para leer etiquetas y códigos.",
           "microphonePermission": false
         }
       ],
