@@ -50,6 +50,14 @@ describe('handleScan', () => {
     expect(r.headers.get('access-control-allow-headers')).toContain('Authorization')
   })
 
+  it('todas las respuestas llevan cabeceras de seguridad', async () => {
+    const casos = [req(valido), req(null, {}, 'OPTIONS'), req(null, {}, 'GET'), req('{malo'), req(valido, { Origin: 'https://evil.example' })]
+    for (const c of casos) {
+      const r = await handleScan(c, deps(), CFG)
+      expect([r.headers.get('x-content-type-options'), r.headers.get('referrer-policy')]).toEqual(['nosniff', 'no-referrer'])
+    }
+  })
+
   it('exige sesión válida de Supabase', async () => {
     const sinToken = await handleScan(req(valido, { Authorization: '' }), deps(), CFG)
     const tokenMalo = await handleScan(req(valido, { Authorization: 'Bearer malo' }), deps(), CFG)

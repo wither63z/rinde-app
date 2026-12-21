@@ -1,5 +1,6 @@
 import { leerCantidadTexto, normalizarCantidad } from '../lib/cantidadNeta'
 import { CAMPOS_OFF, fichaOffSchema, respuestaOffSchema, type FichaOff, type ProductoOff } from '../schemas/openFoodFacts.schemas'
+import { fichaOffEnCache, guardarFichaOff } from './cacheFichasOff'
 import { fetchRinde } from './transporte'
 
 export const ORIGEN_OFF = 'https://world.openfoodfacts.org'
@@ -28,11 +29,13 @@ export function fichaDesdeProducto(p: ProductoOff): FichaOff | null {
 }
 
 /**
- * Entrada: código EAN/UPC/GTIN · Proceso: GET a Open Food Facts con límite de 4 s
+ * Entrada: código EAN/UPC/GTIN · Proceso: ficha guardada (30 días) o GET a Open Food Facts con límite de 4 s
  * Salida: nombre y cantidad neta, o null en silencio (sin red, 404, lento, datos incompletos).
  */
 export async function buscarEnOpenFoodFacts(codigo: string, espera = ESPERA_OFF_MS): Promise<FichaOff | null> {
   if (!/^\d{8,14}$/.test(codigo)) return null
+  const guardada = fichaOffEnCache(codigo)
+  if (guardada) return guardada
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return null
   const control = new AbortController()
   const reloj = setTimeout(() => control.abort(), espera)
@@ -40,7 +43,9 @@ export async function buscarEnOpenFoodFacts(codigo: string, espera = ESPERA_OFF_
     const r = await fetchRinde(urlOpenFoodFacts(codigo), { method: 'GET', signal: control.signal })
     if (!r.ok) return null
     const datos = respuestaOffSchema.safeParse(await r.json())
-    return datos.success && datos.data.status === 1 && datos.data.product ? fichaDesdeProducto(datos.data.product) : null
+    const ficha = datos.success && datos.data.status === 1 && datos.data.product ? fichaDesdeProducto(datos.data.product) : null
+    if (ficha) guardarFichaOff(codigo, ficha)
+    return ficha
   } catch {
     return null
   } finally {

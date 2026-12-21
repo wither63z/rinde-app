@@ -39,3 +39,24 @@ Pendientes de copiar a la Bitácora de MASTER_SPEC_RINDE. Autor: Claude (pedido 
 - `boletinSchema.notas` pasa de `.max(5)` a `.max(8)`. **Desplegar primero el frontend**: un frontend anterior rechaza un boletín de 6 a 8 notas y muestra consejos locales.
 - Worker: `BOLETIN_TTL_S = 2 * 60 * 60`; descarta titulares del mismo tema (≥ 50 % de palabras significativas en común); máximo 3 por medio.
 - Nuevas claves locales (Zod): `rinde:boletin_vistos:v1` (máx. 50), `rinde:alertas_descartadas:v1`, `rinde:borrador_manual:v1`.
+
+## 6. Fichas de Open Food Facts en el dispositivo (21/12/2026)
+
+- **Archivos:** `src/schemas/openFoodFacts.schemas.ts` (`fichaOffGuardadaSchema`), `src/services/cacheFichasOff.ts`.
+- **Clave local:** `rinde:off:v1`, lista de `{ codigo, fecha, ficha }`. Máximo 200 fichas, 30 días. Se borra con «Limpiar caché» de Cuenta. No toca Supabase ni SQL.
+- **Uso:** `buscarEnOpenFoodFacts` y `useFichaOff` miran primero la caché; solo se guardan fichas completas.
+
+## 7. Resumen del Radar: ahorro de la semana (21/12/2026)
+
+- **Archivo:** `src/lib/radar.ts`. `ResumenRadar` suma `ahorroSemana: number` (dólares, 7 días) y `mejorAhorro: { product_name, ahorroPercent } | null`.
+- **Pendiente de la UI:** `src/components/RadarSummary.tsx` ya los recibe en `summary`, pero todavía no los muestra.
+
+## 8. Clerk y Supabase en el paquete inicial (21/12/2026)
+
+- **Clerk bajo demanda:** `ProveedorSesion` descarga `ClerkSesion.tsx` si hay sesión guardada o al abrir Cuenta. En `src/pages` y `src/components`, `@clerk/react` se resuelve a `src/features/sesion/clerkDiferido.tsx` (`metro.config.js`, `vite.config.ts`): solo exporta `SignIn`, `UserButton` y `SignOutButton`. Un widget nuevo se agrega ahí.
+- **Supabase:** `supabaseClient.ts` usa `@supabase/postgrest-js`. En ejecución solo existen `from()` y `rpc()`, sin `storage`, `auth` ni `realtime`.
+
+## 9. Worker: errores y registros (21/12/2026)
+
+- Un fallo inesperado (p. ej. Supabase caído) responde 503 `{ error }` con CORS; antes salía el error de Cloudflare. La ruta desconocida responde 404 en JSON.
+- Cada petición deja un registro `{ evento: 'peticion', ruta, metodo, estado, ms }`, sin cuerpos, tokens ni datos de usuarios.

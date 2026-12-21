@@ -27,3 +27,11 @@ export const fichaOffSchema = z.object({
   unidad: z.enum(['g', 'ml', 'unidades']),
 })
 export type FichaOff = z.infer<typeof fichaOffSchema>
+
+/** Ficha guardada en el dispositivo (rinde:off:v1). `fecha` en milisegundos. */
+export const fichaOffGuardadaSchema = z.object({
+  codigo: z.string().regex(/^\d{8,14}$/),
+  fecha: z.number().finite().nonnegative(),
+  ficha: fichaOffSchema,
+})
+export type FichaOffGuardada = z.infer<typeof fichaOffGuardadaSchema>

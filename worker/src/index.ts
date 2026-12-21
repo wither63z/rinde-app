@@ -4,6 +4,7 @@ import { cacheBoletin, handleBoletin, type BoletinDeps } from './boletinHandler.
 import { PROMPT_BOLETIN } from './boletinNoticias.ts'
 import { leerFeeds } from './boletinRss.ts'
 import { ESQUEMA_GUIA, SISTEMA_GUIA, handleGuia } from './guiaHandler.ts'
+import { CABECERAS_SEGURIDAD, atender, corsHeaders, json } from './respuestas.ts'
 import { handleScan, type ScanDeps } from './scanHandler.ts'
 
 /**
@@ -103,35 +104,40 @@ async function responderGuia(env: Env, mensaje: string, signal: AbortSignal): Pr
 /** GET cacheado con la Cache API: el boletín se regenera como mucho una vez cada 2 h por centro de datos. */
 async function boletinCacheado(request: Request, env: Env, allowedOrigins: string[]): Promise<Response> {
   if (request.method !== 'GET') return handleBoletin(request, boletinDeps(env), { allowedOrigins })
+  const origen = request.headers.get('origin')
+  // Antes de leer la caché o los RSS: un origen ajeno no debe gastar nada.
+  if (origen && !allowedOrigins.includes(origen)) return json(403, { error: 'Origen no permitido.' })
   const cache = (caches as unknown as { default: Cache }).default
   const clave = new Request(new URL('/api/gemini/boletin', request.url).toString())
   const guardado = await cache.match(clave)
   console.log(JSON.stringify({ evento: 'boletin_cache', acierto: Boolean(guardado) }))
   const base = guardado ?? (await handleBoletin(new Request(clave), boletinDeps(env), { allowedOrigins }))
   if (!guardado && base.status === 200) await cache.put(clave, base.clone())
-  const origen = request.headers.get('origin')
   const r = new Response(base.body, base)
-  if (origen && allowedOrigins.includes(origen)) {
+  if (origen) {
     r.headers.set('Access-Control-Allow-Origin', origen)
     r.headers.set('Vary', 'Origin')
-  } else if (origen) return new Response(JSON.stringify({ error: 'Origen no permitido.' }), { status: 403 })
+  }
+  // También aquí: una copia guardada por una versión anterior no las trae.
+  for (const [nombre, valor] of Object.entries(CABECERAS_SEGURIDAD)) r.headers.set(nombre, valor)
   r.headers.set('Cache-Control', cacheBoletin(r.status))
   return r
 }
 
+const RUTAS = ['/api/gemini/scan', '/api/gemini/boletin', '/api/gemini/guia']
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url)
-    if (!['/api/gemini/scan', '/api/gemini/boletin', '/api/gemini/guia'].includes(pathname)) return new Response('No encontrado', { status: 404 })
-    if (!env.GEMINI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
-      return new Response(JSON.stringify({ error: 'Servicio no configurado.' }), {
-        status: 503,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      })
-    }
-    const allowedOrigins = env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
-    if (pathname === '/api/gemini/boletin') return boletinCacheado(request, env, allowedOrigins)
-    if (pathname === '/api/gemini/guia') return handleGuia(request, { ...createDeps(env), responder: (m, signal) => responderGuia(env, m, signal) }, { allowedOrigins })
-    return handleScan(request, createDeps(env), { allowedOrigins })
+    if (!RUTAS.includes(pathname)) return json(404, { error: 'No encontrado.' })
+    const cfg = { allowedOrigins: (env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean) }
+    return atender(request, cfg, async () => {
+      if (!env.GEMINI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
+        return json(503, { error: 'Servicio no configurado.' }, corsHeaders(request.headers.get('origin'), cfg))
+      }
+      if (pathname === '/api/gemini/boletin') return boletinCacheado(request, env, cfg.allowedOrigins)
+      if (pathname === '/api/gemini/guia') return handleGuia(request, { ...createDeps(env), responder: (m, signal) => responderGuia(env, m, signal) }, cfg)
+      return handleScan(request, createDeps(env), cfg)
+    })
   },
 }

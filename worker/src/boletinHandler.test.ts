@@ -34,6 +34,14 @@ describe('handleBoletin', () => {
     expect(r.headers.get('Cache-Control')).toContain('max-age=7200')
     expect(await r.json()).toMatchObject({ origen: 'ia', notas: [{ fecha: '2026-03-10' }] })
   })
+  it('todas las respuestas llevan cabeceras de seguridad y OPTIONS anuncia GET', async () => {
+    const casos = [req(), req('OPTIONS'), req('POST'), req('GET', 'https://otro.example')]
+    for (const c of casos) {
+      const r = await handleBoletin(c, deps(), CFG)
+      expect([r.headers.get('x-content-type-options'), r.headers.get('referrer-policy')]).toEqual(['nosniff', 'no-referrer'])
+    }
+    expect((await handleBoletin(req('OPTIONS'), deps(), CFG)).headers.get('Access-Control-Allow-Methods')).toBe('GET, OPTIONS')
+  })
   it('502 si no queda ninguna noticia verificable o Gemini falla', async () => {
     expect((await handleBoletin(req(), deps(inv([nota('otro.ec')])), CFG)).status).toBe(502)
     const d: BoletinDeps = { investigar: vi.fn(async () => { throw new Error('caído') }), ahora: () => AHORA }

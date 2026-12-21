@@ -20,6 +20,15 @@ export default defineConfig(({ command, mode, isPreview }) => {
     define: { ...publicEnv, __RINDE_GEMINI_ENABLED__: JSON.stringify(localGemini && Boolean(apiKey)) },
     plugins: [
       react(),
+      {
+        // Igual que metro.config.js: en las pantallas, Clerk se resuelve a sus huecos diferidos.
+        name: 'rinde-clerk-diferido',
+        enforce: 'pre',
+        resolveId(id, origen) {
+          const pantalla = origen && /\/src\/(pages|components)\//.test(origen.replaceAll('\\', '/'))
+          return id === '@clerk/react' && pantalla ? resolve(import.meta.dirname, 'src/features/sesion/clerkDiferido.tsx') : null
+        },
+      },
       tailwindcss(),
       {
         name: 'rinde-local-gemini',
