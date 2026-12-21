@@ -1,3 +1,4 @@
+import { DocumentosCuenta } from '../features/legal/Terminos'
 import { SignIn } from '@clerk/react'
 import { leerCodigos } from '../services/codigosLocales'
 import { useState } from 'react'
@@ -89,6 +90,7 @@ export function AccountPage({ conectado, online, iaLista, onAbrirRindi, repetir 
         <div className="order-5 min-w-0"><EstadoServicio comparaciones={comparaciones} codigos={leerCodigos().length} online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} /></div>
       </div>
       <div className="order-6 lg:col-span-2"><TarjetaDatos prefs={prefs} onCambio={cambiar} onExportar={(f) => void exportar(f)} onLimpiar={limpiar} mensaje={mensaje} /></div>
+      <DocumentosCuenta />
     </div>
   )
 }

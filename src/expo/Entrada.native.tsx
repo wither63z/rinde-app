@@ -29,6 +29,8 @@ function SesionNativa() {
   const { user } = useUser()
   const red = useNetworkState()
   const conectado = red.isConnected ?? true
+  const [aceptado, setAceptado] = useState(false)
+  const alAceptar = useCallback(async () => setAceptado(true), [])
   const [ingreso, setIngreso] = useState(true)
 
   const obtenerToken = useCallback(() => getToken(), [getToken])
@@ -39,14 +41,14 @@ function SesionNativa() {
     [user],
   )
   const cargando = conectado && !isLoaded
-  const pideIngreso = conectado && isLoaded && !user && ingreso
+  const pideIngreso = aceptado && conectado && isLoaded && !user && ingreso
   // Montar la vista web cuando red y sesión ya se conocen: si cambian sus props antes de que iOS
   // registre la vista, Expo falla con «Unable to find the 'DomWebView' view». La portada cubre la espera.
   const montar = useMontajeEstable(red.isConnected !== undefined && (!conectado || isLoaded))
 
   return (
     <View style={styles.lleno}>
-      {montar && <ContenidoNativo usaClerk online={conectado} usuario={usuario} obtenerToken={obtenerToken}
+      {montar && <ContenidoNativo alAceptar={alAceptar} usaClerk online={conectado} usuario={usuario} obtenerToken={obtenerToken}
         ingresar={ingresar} salir={salir} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />}
       {cargando && (
         <View style={[StyleSheet.absoluteFill, styles.capa]}>

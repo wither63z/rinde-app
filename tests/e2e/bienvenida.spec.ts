@@ -3,8 +3,13 @@ import { expect, test } from '@playwright/test'
 // Primera visita: sin estado guardado, la bienvenida aparece, se recorre y no vuelve a salir.
 test.use({ storageState: { cookies: [], origins: [] } })
 
-test('bienvenida de 3 pasos descartable y entrada directa al Escáner sin cuenta', async ({ page }) => {
+test.beforeEach(async ({ page }) => {
   await page.goto('/app/')
+  await page.getByRole('checkbox', { name: /He leído y estoy de acuerdo/ }).check()
+  await page.getByRole('button', { name: 'Continuar' }).click()
+})
+
+test('bienvenida de 3 pasos descartable y entrada directa al Escáner sin cuenta', async ({ page }) => {
   const dialogo = page.getByRole('dialog')
   await expect(dialogo.getByRole('heading', { name: 'Fotografía ambos productos' })).toBeVisible()
   await dialogo.getByRole('button', { name: 'Siguiente' }).click()
@@ -18,7 +23,6 @@ test('bienvenida de 3 pasos descartable y entrada directa al Escáner sin cuenta
 })
 
 test('Saltar cierra la bienvenida desde el primer paso', async ({ page }) => {
-  await page.goto('/app/')
   await page.getByRole('dialog').getByRole('button', { name: 'Saltar' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
 })
