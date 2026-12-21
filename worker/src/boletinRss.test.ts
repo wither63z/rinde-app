@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { elegirNoticias, mismoTema, palabras, leerFeed, leerFeeds } from './boletinRss.ts'
+import { FEEDS_RSS, elegirNoticias, mismoTema, palabras, leerFeed, leerFeeds } from './boletinRss.ts'
 import { handleBoletin } from './boletinHandler.ts'
 
 const AHORA = new Date('2026-12-15T12:00:00Z')
@@ -40,7 +40,7 @@ describe('boletín por RSS', () => {
   it('un feed caído no tumba a los demás', async () => {
     let n = 0
     const fetcher = (async () => (++n === 1 ? new Response('', { status: 500 }) : new Response(xml(item('Precio del pan', 'Mon, 14 Dec 2026 10:00:00 GMT'))))) as unknown as typeof fetch
-    expect((await leerFeeds(fetcher, AbortSignal.timeout(1000))).length).toBe(3)
+    expect((await leerFeeds(fetcher, AbortSignal.timeout(1000))).length).toBe(FEEDS_RSS.length - 1)
   })
 
   it('registra por feed dominio, estado, tiempo e ítems, sin el cuerpo', async () => {
@@ -50,7 +50,7 @@ describe('boletín por RSS', () => {
     await leerFeeds(fetcher, AbortSignal.timeout(1000))
     const lineas = log.mock.calls.map((c) => JSON.parse(String(c[0])) as Record<string, unknown>)
     log.mockRestore()
-    expect(lineas).toHaveLength(4)
+    expect(lineas).toHaveLength(FEEDS_RSS.length)
     expect(lineas[0]).toMatchObject({ evento: 'boletin_feed', dominio: 'eluniverso.com', estado: 403, items: 0 })
     expect(Object.keys(lineas[1] ?? {}).sort()).toEqual(['dominio', 'estado', 'evento', 'items', 'ms'])
     expect(JSON.stringify(lineas)).not.toContain('secreto')

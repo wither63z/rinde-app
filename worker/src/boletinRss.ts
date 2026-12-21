@@ -1,3 +1,4 @@
+import { porTurno } from './turnosBoletin.ts'
 import { boletinSchema, type Boletin, type NotaBoletin } from '../../src/schemas/boletin.schemas.ts'
 
 /** Feeds probados el 15/12/2026 (HTTP 200). Solo se usan titular, entradilla del medio, fecha y enlace. */
@@ -6,12 +7,19 @@ export const FEEDS_RSS = [
   { nombre: 'elcomercio.com', url: 'https://www.elcomercio.com/feed/' },
   { nombre: 'bce.fin.ec', url: 'https://www.bce.fin.ec/feed/' },
   { nombre: 'ecuadorencifras.gob.ec', url: 'https://www.ecuadorencifras.gob.ec/feed/' },
+  // Feeds comprobados por Codex (18/12/2026): más medios y secciones de economía y sociedad.
+  { nombre: 'primicias.ec', url: 'https://www.primicias.ec/rss/economia.xml' },
+  { nombre: 'primicias.ec', url: 'https://www.primicias.ec/rss/sociedad.xml' },
+  { nombre: 'elmercurio.com.ec', url: 'https://elmercurio.com.ec/feed/' },
+  { nombre: 'elcomercio.com', url: 'https://www.elcomercio.com/categoria/actualidad/negocios/feed/' },
 ] as const
 
 export interface ItemRss { medio: string; titulo: string; enlace: string; fecha: Date; entradilla: string }
 
 const MAX_EDAD_DIAS = 7
-const PALABRAS = /\b(precios?|iva|canasta|inflaci[oó]n|combustibles?|gasolina|di[eé]sel|arancel(es)?|consumidor(es)?|supermercados?|tarifas?|subsidios?|ipc|alimentos?)\b/i
+/** Sucesos que pueden mencionar un supermercado o un precio pero no ayudan a comprar. */
+const AJENAS = /\b(drogas?|asesinato|prisi[oó]n|narcotr[aá]fico|extorsi[oó]n|robo|crimen)\b/i
+const PALABRAS = /\b(precios?|iva|canasta|inflaci[oó]n|combustibles?|gasolina|di[eé]sel|arancel(es)?|consumidor(es)?|supermercados?|tarifas?|subsidios?|ipc|alimentos?|costo de vida|descuentos?|canastas? b[áa]sicas?|salario b[áa]sico|panader[íi]as?|productos de primera necesidad|facturas? de (?:luz|agua)|horarios? de (?:atención de )?(?:los )?(?:centros comerciales|mercados)|compras? (?:de|en|por)|gastos? personales|ahorro familiar|ahorrar para|d[eé]cimo (?:tercer|cuarto) sueldo|centros comerciales|ventas? de (?:arroz|pan|leche|huevos)|pedidos de (?:pavo|cerdo)|pavo para (?:navidad|nochebuena))\b/i
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
 function texto(crudo: string): string {
@@ -56,19 +64,20 @@ const recortar = (t: string, max: number) => (t.length <= max ? t : `${t.slice(0
 export function elegirNoticias(items: readonly ItemRss[], ahora: Date): Boletin | null {
   const limite = ahora.getTime() - MAX_EDAD_DIAS * 86_400_000
   const vistos: Set<string>[] = []
-  const porMedio = new Map<string, number>()
-  const notas = [...items]
-    .filter((i) => PALABRAS.test(i.titulo) && i.fecha.getTime() >= limite && i.fecha.getTime() <= ahora.getTime() + 3_600_000)
+  const enlaces = new Set<string>()
+  const unicas = [...items]
+    .filter((i) => PALABRAS.test(i.titulo) && !AJENAS.test(i.titulo) && i.fecha.getTime() >= limite && i.fecha.getTime() <= ahora.getTime() + 3_600_000)
     .sort((a, b) => b.fecha.getTime() - a.fecha.getTime())
     .filter((i) => {
       const k = palabras(i.titulo)
-      const n = porMedio.get(i.medio) ?? 0
-      if (vistos.some((v) => mismoTema(v, k)) || n >= 3) return false
+      const enlace = i.enlace.split(/[?#]/)[0] ?? i.enlace
+      if (vistos.some((v) => mismoTema(v, k)) || enlaces.has(enlace)) return false
       vistos.push(k)
-      porMedio.set(i.medio, n + 1)
+      enlaces.add(enlace)
       return true
     })
-    .slice(0, MAX_NOTAS)
+  // Fija la más reciente y rota el resto cada 2 h, con máximo 3 notas por medio.
+  const notas = porTurno(unicas, ahora, MAX_NOTAS, 3)
     .map((i, n) => ({
       id: `r${n + 1}`,
       titulo: recortar(i.titulo, 100),
