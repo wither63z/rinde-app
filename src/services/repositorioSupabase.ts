@@ -38,6 +38,13 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
       return data as Scan[]
     },
 
+    async eliminarEscaneo(id: string) {
+      // RLS no da error al borrar una fila ajena: simplemente no borra nada. Por eso se piden las filas borradas.
+      const { data, error } = await db.from('scans').delete().eq('id', id).select('id')
+      if (error) throw error
+      if (!data.length) throw new Error('Comparación no encontrada')
+    },
+
     async reportarAlerta(alerta: PriceAlertInput) {
       await asegurarPerfil()
       const { data, error } = await db.from('price_alerts').insert(alerta).select().single()

@@ -21,7 +21,10 @@ export function esErrorDeRed(error: unknown): boolean {
   return /failed to fetch|network|fetch failed|load failed/i.test(mensaje)
 }
 
-/** Envuelve cada método: si el real falla por red, ejecuta el mismo método en el respaldo. */
+/** Sin respaldo: borrar solo en este dispositivo parecería un borrado real, y la comparación volvería al recuperar la red. */
+const SIN_RESPALDO: ReadonlySet<keyof RepositorioRinde> = new Set(['eliminarEscaneo'])
+
+/** Envuelve cada método: si el real falla por red, ejecuta el mismo método en el respaldo (salvo SIN_RESPALDO). */
 export function conRespaldo(
   real: RepositorioRinde,
   respaldo: RepositorioRinde,
@@ -36,7 +39,7 @@ export function conRespaldo(
       try {
         return await metodo(...args)
       } catch (error) {
-        if (!esErrorDeRed(error)) throw error
+        if (!esErrorDeRed(error) || SIN_RESPALDO.has(clave)) throw error
         alFallar?.(error, clave, args)
         return metodoRespaldo(...args)
       }

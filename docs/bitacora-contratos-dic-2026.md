@@ -2,6 +2,13 @@
 
 Pendientes de copiar a la Bitácora de MASTER_SPEC_RINDE. Autor: Claude (pedido de William).
 
+## Historial: `eliminarEscaneo` (21/12/2026)
+
+- **Archivo:** `src/types/repositorio.ts`, `eliminarEscaneo(id: string): Promise<void>`. Sin cambios de SQL: `0008` ya permite borrar los escaneos propios.
+- **Rechaza** si la comparación no existe o es ajena (RLS no borra ninguna fila) y si no hay red. Sin red no usa el respaldo local: parecería borrada y volvería al reconectar.
+- **Pantalla:** falta el botón en el historial del Radar (carpeta de Codex).
+- **Pruebas:** `src/services/repositorio.test.ts`, con base simulada.
+
 ## 1. Boletín del Radar: origen `rss`
 
 - **Archivo:** `src/schemas/boletin.schemas.ts` (lo usan el Worker y el frontend).

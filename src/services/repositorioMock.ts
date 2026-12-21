@@ -52,6 +52,13 @@ export function crearRepositorioMock({ persistir = true, demo = false } = {}): R
       return [...estado.scans]
     },
 
+    async eliminarEscaneo(id: string) {
+      const i = estado.scans.findIndex((s) => s.id === id)
+      if (i < 0) throw new Error('Comparación no encontrada')
+      estado.scans.splice(i, 1)
+      guardar()
+    },
+
     async reportarAlerta(alerta: PriceAlertInput) {
       const nueva: PriceAlert = {
         ...alerta,

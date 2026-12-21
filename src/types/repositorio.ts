@@ -45,6 +45,8 @@ export interface RepositorioRinde {
   readonly nombre: 'mock' | 'supabase'
   guardarEscaneo(scan: NewScan): Promise<Scan>
   listarEscaneos(): Promise<Scan[]>
+  /** Borra una comparación propia (RLS lo impone en Supabase). Rechaza si no existe, es ajena o no hay red. */
+  eliminarEscaneo(id: string): Promise<void>
   reportarAlerta(alerta: PriceAlertInput): Promise<PriceAlert>
   listarAlertas(filtros?: AlertFilters): Promise<PriceAlert[]>
   /** Solo inspectores (RLS lo impone en Supabase). */

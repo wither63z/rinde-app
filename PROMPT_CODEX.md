@@ -17,28 +17,30 @@ ESTRUCTURA
 - src/services → adapters: repositorio (mock/Supabase por obtenerRepositorio()), geminiRinde.ts, tokenSesion.ts, supabaseClient.ts.
 - src/features/scanner (escáner con fotos), src/features/sesion (Clerk), src/features/shell; src/components (solo props), src/pages, src/App.tsx.
 - server/ → contrato del endpoint de escaneo y servidor local de Vite. worker/ → Worker rinde-gemini (verifica la sesión con Supabase, cupo de 30 lecturas/hora, llama a Gemini).
-- supabase/migrations 0001–0008 (ya aplicadas en la base real). android/ → generado con Expo prebuild.
+- supabase/migrations 0001–0009 (0001–0008 aplicadas en la base real; confirma 0009 antes de depender de ella). android/ → generado con Expo prebuild.
 
 REGLAS
 - Dependencias solo hacia abajo: schemas/types → lib → services → components → pages → App. La UI usa obtenerRepositorio(), nunca supabase directo.
 - Toda salida de Gemini pasa por aiScanResponseSchema.safeParse().
-- Máx. 150 líneas por archivo en src/. Comentario «Entrada · Proceso · Salida» en funciones importantes. LF.
+- Máx. 150 líneas por archivo en todo el repositorio (npm run verificar). Comentario «Entrada · Proceso · Salida» en funciones importantes. LF.
 - Solo claves publicables en el front (.env.production está en git solo con claves públicas; .env.local nunca). GEMINI_API_KEY vive solo como secreto del Worker.
-- Antes de cada commit: npm run check (typecheck + verificar + test + build). Si tocas UI: npm run test:e2e (con .env.local apartado, para usar el modo mock).
+- Antes de cada commit: npm run check (typecheck + verificar + test + build). Si tocas UI: npm run test:e2e (usa el modo mock por sí solo). El CI repite ambos y el lint en cada PR.
 - Trabaja en una rama corta desde main y abre un PR; nunca push --force. Declara «probado» solo lo que ejecutaste de verdad.
 - Registra en la bitácora del Doc MASTER_SPEC_RINDE: herramienta · prompt sin datos privados · qué devolvió · qué se aceptó · cómo se verificó.
 
 COMANDOS
-npm run dev · npm run check · npm run test:e2e · npm run worker:dev · npm run deploy:web (web en Cloudflare) · npm run apk:preparar y luego android/gradlew assembleRelease · tag v* → GitHub Actions publica Rinde.apk en Releases.
+npm run dev · npm run check · npm run test:e2e · npm run worker:dev · npm run deploy:web (web en Cloudflare) · npm run apk:preparar y luego npm run apk:compilar · tag v* → GitHub Actions publica Rinde.apk en Releases.
 
 ESTADO (diciembre 2026)
-Publicado: web https://rinde.rinde-ec.workers.dev (landing → /app/ con inicio de sesión Clerk), Worker de Gemini, Release v1.0.1 con Rinde.apk.
+Publicado: web https://rinde.rinde-ec.workers.dev (landing → /app/ con inicio de sesión Clerk), Worker de Gemini, Release v2.2.0 con Rinde.apk.
+Pruebas del 21/12: 283 unitarias y 54 E2E en verde.
 Probado de verdad: guardar escaneos en Supabase con token Clerk y RLS; lectura real de etiquetas ficticias con Gemini por el Worker; APK abierta en emulador.
 No probado: APK en un celular real e inicio de sesión dentro de la APK con internet. Clerk sigue en instancia de desarrollo (producción requiere dominio propio).
 
 IDEAS DE TRABAJO PENDIENTE
 1. Probar la APK en un celular real (inicio de sesión, cámara, lectura con Gemini) y corregir lo que falle.
-2. Dividir el chunk principal (>500 kB) con import() dinámico.
+2. Integrar feat/claude-rendimiento-worker (Clerk bajo demanda; el chunk del framework sigue en 1,13 MB).
 3. Subida de fotos a Storage (subirFotoEtiqueta sigue como NoImplementadoError).
-4. Firmar la APK de release y preparar Clerk de producción cuando haya dominio.
+4. Botón para borrar una comparación propia: usar eliminarEscaneo(id) de obtenerRepositorio(). Rechaza sin red; hay que mostrar el aviso.
+5. Firmar la APK de release y preparar Clerk de producción cuando haya dominio.
 ```

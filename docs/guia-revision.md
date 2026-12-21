@@ -15,14 +15,14 @@
 ## 2. Dónde está la clave de Gemini
 
 - Desarrollo: `GEMINI_API_KEY` en `.env.local` (ignorado por git), leída solo por el servidor de Vite.
-- Producción: secreto del Worker (`wrangler secret put GEMINI_API_KEY`). Exige sesión de Supabase y un cupo de 30 lecturas por hora.
+- Producción: secreto del Worker (`wrangler secret put GEMINI_API_KEY`). Exige sesión de Clerk y un cupo de 30 lecturas por hora.
 - El navegador y el APK nunca la reciben. Codex comprobó que no aparece en `dist/` ni en los recursos del APK.
 
 ## 3. Ejemplo calculado a mano (caso «Detergente», datos ficticios)
 
 - A: $4,50 / 20 lavadas = **$0,225 por lavada**
 - B («formato ahorro»): $8,75 / 35 lavadas = **$0,250 por lavada**
-- Ahorro = (0,250 − 0,225) / 0,250 = **10 %** → «Compra A: te ahorras 10% real por cada uso».
+- Ahorro = (0,250 − 0,225) / 0,250 = **10 %** → «Conviene A · Te ahorras 10 % en cada uso».
 - Coincide con la app, la landing y `casosLectura.test.ts`.
 
 ## 4. Demo sin internet
@@ -34,14 +34,18 @@
 
 ## 5. Qué se prueba dónde
 
-| Comando | Qué cubre | Resultado del 06/12 |
+| Comando | Qué cubre | Resultado del 21/12 |
 | --- | --- | --- |
-| `npm run check` | typecheck, ≤ 150 líneas, 69 pruebas Vitest (cálculo, lectura, Worker, contrato de fotos, formato) y build | ✓ |
-| `npm run lint` | oxlint | ✓ sin avisos |
-| `npm run test:e2e` | Playwright, Chrome con Gemini simulado: flujo hasta el Radar, solo B, respuesta parcial, cámara cancelada, 429/503/sin red con reintento, respuesta tardía, teclado y anuncios del escáner, 320 px y zoom 200 %, fotos rechazadas 400/413, 5 tamaños de pantalla | ✓ 19/19 (`RINDE_E2E_BROWSER=chrome`) |
+| `npm run check` | typecheck, ≤ 150 líneas, 283 pruebas Vitest en 45 archivos (cálculo, lectura, repositorio, Radar, lista, Worker, contrato de fotos, formato) y build | ✓ |
+| `npm run lint` | oxlint | ✓ sin errores (8 avisos) |
+| `npm run test:e2e` | Playwright con Gemini simulado, 20 archivos: escáner y errores de red, código de barras, lista, Radar, noticias, Rindi, tarjeta compartida, tema oscuro, accesibilidad y tamaños de pantalla | ✓ 54/54 (Chromium) |
 | `npm run worker:check` | empaquetado del Worker (dry-run) | ✓ |
-| Android | Cámara real, modo avión real y permisos | Emulador ✓ (Codex). **Teléfono físico: pendiente.** |
+| Android | Cámara real, modo avión real y permisos | No se repitió el 21/12. Emulador ✓ el 06/12 (Codex). **Teléfono físico: pendiente.** |
 
-**No probado:** Gemini con fotos reales en producción, el Worker desplegado y Supabase real (migraciones 0001–0004, RLS, Storage, hook de correos).
+En los PR hacia `main`, `.github/workflows/ci.yml` ejecuta `npm run check`, `npm run lint` y Playwright.
 
-Nota: con el servidor de vista previa de Vite abierto en el mismo proyecto, `npm run test:e2e` no arranca, porque Vite impide dos servidores a la vez. Ciérralo antes de correr las pruebas.
+**Probado antes contra los servicios reales** (según `PROMPT_CODEX.md`): guardar escaneos en Supabase con token de Clerk y RLS, y leer etiquetas ficticias con Gemini por el Worker.
+
+**No probado:** `eliminarEscaneo` contra Supabase real (la política «scans: borrar propios» está en `0008`; sus pruebas usan una base simulada), Storage y el hook de correos.
+
+Nota: `npm run test:e2e` exporta su propia copia a `dist-expo/` y la sirve en el puerto 4175. Si ese puerto está ocupado, no arranca.
