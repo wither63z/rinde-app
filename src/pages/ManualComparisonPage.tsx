@@ -3,7 +3,8 @@ import { calculateRealCost } from '../lib/calculateRealCost'
 import type { Category, ManualCompareInput, ProductInput } from '../schemas/rinde.schemas'
 import { obtenerRepositorio } from '../services/repositorio'
 
-export function ManualComparisonPage({ initialProducts }: {
+export function ManualComparisonPage({ initialProducts, initialCategory }: {
+  initialCategory?: Category
   initialProducts?: readonly Partial<ProductInput>[]
 }) {
   async function save({ productA, productB }: ManualCompareInput, category: Category) {
@@ -20,9 +21,9 @@ export function ManualComparisonPage({ initialProducts }: {
         category,
       })
     } catch {
-      throw new Error('No se pudo guardar la comparación. Si usas Supabase, comprueba que tu sesión esté activa.')
+      throw new Error('No se pudo guardar la comparación. Revisa tu conexión y vuelve a intentarlo.')
     }
   }
 
-  return <ManualCompareForm initialProducts={initialProducts} onSave={save} />
+  return <ManualCompareForm initialProducts={initialProducts} initialCategory={initialCategory} onSave={save} />
 }

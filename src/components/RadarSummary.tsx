@@ -16,9 +16,11 @@ export function RadarSummary({ summary, hasAlerts, hasScans }: {
       {hasAlerts && (
         <section className="space-y-2" aria-labelledby="radar-weekly">
           <h3 className="titular text-lg" id="radar-weekly">Top de la semana</h3>
-          <p className="text-sm text-gris">
-            Últimos 7 días · Engaños y cobros: {conteoSemana.oferta_falsa + conteoSemana.cobro_irregular} · Trae menos: {conteoSemana.reduflacion} · Ofertas reales: {conteoSemana.oferta_real}
-          </p>
+          <dl className="grid grid-cols-3 gap-2 text-sm text-gris" aria-label="Avisos de los últimos 7 días">
+            <div className="grid grid-rows-[1fr_auto]"><dt>Engaños y cobros</dt><dd className="precio text-2xl text-tinta">{conteoSemana.oferta_falsa + conteoSemana.cobro_irregular}</dd></div>
+            <div className="grid grid-rows-[1fr_auto]"><dt>Traen menos</dt><dd className="precio text-2xl text-tinta">{conteoSemana.reduflacion}</dd></div>
+            <div className="grid grid-rows-[1fr_auto]"><dt>Ofertas reales</dt><dd className="precio text-2xl text-tinta">{conteoSemana.oferta_real}</dd></div>
+          </dl>
           {topSemana.length === 0 ? (
             <div className="panel-rinde flex items-center gap-4"><FakeOfferAlertIllustration size={88} className="shrink-0" /><p className="text-gris">No se verificaron alertas esta semana.</p></div>
           ) : (
@@ -27,7 +29,7 @@ export function RadarSummary({ summary, hasAlerts, hasScans }: {
                 <li className="p-3" key={alert.id}>
                   <p className="font-medium">{alert.product_name}</p>
                   <p className="text-sm text-gris">
-                    {TIPO_ALERTA[alert.alert_type]} · {alert.description}
+                    {TIPO_ALERTA[alert.alert_type]}. {alert.description}
                   </p>
                 </li>
               ))}

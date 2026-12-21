@@ -35,7 +35,14 @@ test('del escaneo al Radar y a la verificación sin conexión', async ({ page, c
 
   await context.setOffline(true)
   const weekly = page.getByRole('region', { name: 'Top de la semana' })
-  await expect(weekly.getByText(/Engaños y cobros: 2 · Trae menos: 2/)).toBeVisible()
+  const conteo = (etiqueta: string) => weekly.locator('dl > div').filter({ hasText: etiqueta }).locator('dd')
+  const comprobarAvisos = async (enganos: string) => {
+    await expect(conteo('Engaños y cobros')).toBeVisible()
+    await expect(conteo('Engaños y cobros')).toHaveText(enganos)
+    await expect(conteo('Traen menos')).toBeVisible()
+    await expect(conteo('Traen menos')).toHaveText('2')
+  }
+  await comprobarAvisos('2')
   await page.getByLabel('Producto', { exact: true }).fill('Galletas Prueba')
   await page.getByLabel('Descripción').fill('El tamaño familiar sale más caro por gramo.')
   await page.getByRole('button', { name: 'Enviar reporte' }).click()
@@ -45,7 +52,7 @@ test('del escaneo al Radar y a la verificación sin conexión', async ({ page, c
   await page.getByRole('checkbox', { name: 'Simular vista de inspector' }).check()
   await page.getByRole('button', { name: 'Verificar reporte' }).click()
   await expect(weekly.getByText('Galletas Prueba', { exact: true })).toBeVisible()
-  await expect(weekly.getByText(/Engaños y cobros: 3 · Trae menos: 2/)).toBeVisible()
+  await comprobarAvisos('3')
   await page.getByRole('button', { name: 'Escáner', exact: true }).click()
   await page.getByRole('button', { name: 'Radar', exact: true }).click()
   await expect(weekly.getByText('Galletas Prueba', { exact: true })).toBeVisible()

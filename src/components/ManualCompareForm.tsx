@@ -24,17 +24,22 @@ type Par = { A: AjustesProducto; B: AjustesProducto }
 const conNombres = z.preprocess(rellenarNombres, manualCompareSchema) as unknown as typeof manualCompareSchema
 
 interface Props {
+  initialCategory?: Category
   initialProducts?: readonly Partial<ProductInput>[]
   onSave?: (products: ManualCompareInput, category: Category) => Promise<void>
 }
 
 // Entrada: productos manuales o extraídos. Proceso: validar y evaluar con unidad local, IVA y promo. Salida: veredicto y guardado opcional.
-export function ManualCompareForm({ initialProducts, onSave }: Props) {
+export function ManualCompareForm({ initialProducts, initialCategory, onSave }: Props) {
   // Lo que viene del Escáner manda; si no, se recupera el borrador del pasillo.
   const [inicial] = useState(() => (initialProducts?.length ? initialProducts : (() => { const b = leerBorrador(); return b ? [b.productA, b.productB] : undefined })()))
-  const [category, setCategory] = useState<Category>('otro')
+  const [category, setCategory] = useState<Category>(initialCategory ?? 'otro')
   const [deshacer, setDeshacer] = useState<{ valores: ManualCompareInput; ajustes: Par } | null>(null)
-  const [ajustes, setAjustes] = useState<Par>({ A: ajustesDesde(inicial?.[0]?.unit, ivaPreferido()), B: ajustesDesde(inicial?.[1]?.unit, ivaPreferido()) })
+  const [ajustes, setAjustes] = useState<Par>(() => {
+    // El historial guarda precios finales. Evitar que se vuelva a sumar el IVA.
+    const iva = initialCategory ? undefined : ivaPreferido()
+    return { A: ajustesDesde(inicial?.[0]?.unit, iva), B: ajustesDesde(inicial?.[1]?.unit, iva) }
+  })
   const { register, control, handleSubmit, formState, setError, clearErrors, getValues, reset, setValue } = useForm<ManualCompareInput>({
     resolver: zodResolver(conNombres),
     defaultValues: {
@@ -56,6 +61,12 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
   const cambiarAjustes = (lado: 'A' | 'B', nuevo: AjustesProducto) => {
     setAjustes((previo) => ({ ...previo, [lado]: nuevo }))
     setValue(lado === 'A' ? 'productA.unit' : 'productB.unit', unidadBase(nuevo.unidad), { shouldValidate: true })
+  }
+
+  function sumarPrecio(clave: Clave, centavos: number) {
+    const precio = getValues(clave).price
+    const base = Number.isFinite(precio) ? Math.round(precio * 100) : 0
+    setValue(`${clave}.price`, (base + centavos) / 100, { shouldValidate: true, shouldDirty: true })
   }
 
   const intercambiar = () => {
@@ -98,9 +109,9 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
       <BarraDeshacer mensaje={deshacer ? 'Borraste los dos productos.' : null} onCerrar={cerrarDeshacer}
         onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores); setAjustes(deshacer.ajustes); setDeshacer(null) }} />
       <div className="grid gap-4 md:grid-cols-2">
-        <CampoProductoManual clave="productA" register={register} errores={errores('productA')} ajustes={ajustes.A}
+        <CampoProductoManual clave="productA" register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}
           onAjustes={(n) => cambiarAjustes('A', n)} costo={costo('a')} />
-        <CampoProductoManual clave="productB" register={register} errores={errores('productB')} ajustes={ajustes.B}
+        <CampoProductoManual clave="productB" register={register} onSumar={sumarPrecio} errores={errores('productB')} ajustes={ajustes.B}
           onAjustes={(n) => cambiarAjustes('B', n)} costo={costo('b')} />
       </div>
       <div aria-live="polite" className="space-y-2">

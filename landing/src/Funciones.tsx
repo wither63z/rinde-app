@@ -1,3 +1,4 @@
+import Check from 'lucide-react/icons/check'
 import { CompareDuelIllustration, FakeOfferAlertIllustration, SmartSavingsIllustration } from '../../src/components/illustrations'
 import { Encabezado } from './ComoFunciona'
 
@@ -11,13 +12,13 @@ const FUNCIONES = [
     Ilustracion: FakeOfferAlertIllustration,
     titulo: 'Te avisa si trae menos que antes',
     texto:
-      'Si el paquete ahora trae menos por el mismo precio, o la «oferta» en realidad sale más cara, Rinde te lo dice con palabras claras.',
+      'Compara con el paquete anterior para ver si ahora pagas lo mismo por menos producto.',
   },
   {
     Ilustracion: SmartSavingsIllustration,
     titulo: 'Compara a mano',
     texto:
-      '¿Etiqueta borrosa? Escribe el precio y la cantidad. Entiende kilos, libras, litros y promociones como 2x1.',
+      'Escribe el precio y la cantidad en kilos, libras o litros. También puedes incluir promociones como el 2x1.',
   },
 ]
 
@@ -30,17 +31,17 @@ const ALERTAS = [
 
 export function Funciones() {
   return (
-    <section aria-labelledby="funciones" className="py-20">
+    <section aria-labelledby="funciones" className="py-12 md:py-20">
       <div className="mx-auto max-w-6xl px-5">
-        <Encabezado titulo="Lo que hace por ti" bajada="Todo pensado para decidir rápido, con el producto en la mano." id="funciones" />
+        <Encabezado titulo="Compara tamaños y ofertas" bajada="Revisa cuánto cuesta la misma cantidad en cada presentación." id="funciones" />
 
-        <div className="mt-12 grid gap-12 md:grid-cols-[1fr_minmax(0,26rem)] md:gap-16">
+        <div className="mt-8 md:mt-12 grid gap-12 md:grid-cols-[1fr_minmax(0,26rem)] md:gap-16">
           <dl className="divide-y-2 divide-niebla">
             {FUNCIONES.map((f) => (
-              <div key={f.titulo} className="flex items-start gap-5 py-6 first:pt-0">
-                <f.Ilustracion size={96} className="shrink-0" />
+              <div key={f.titulo} className="flex items-start gap-3 sm:gap-5 py-6 first:pt-0">
+                <f.Ilustracion size={96} className="size-16 shrink-0 sm:size-24" />
                 <div>
-                  <dt className="text-2xl font-bold">{f.titulo}</dt>
+                  <dt className="text-xl sm:text-2xl font-bold">{f.titulo}</dt>
                   <dd className="mt-2 max-w-[52ch] text-gris">{f.texto}</dd>
                 </div>
               </div>
@@ -50,28 +51,25 @@ export function Funciones() {
           <aside aria-labelledby="radar-titulo" className="self-start rounded-sm bg-white p-6 shadow-[0_1px_0_#d5dbd7,0_12px_30px_-12px_rgba(19,35,63,.35)] [mask-image:linear-gradient(#000_96%,transparent)]">
             <h3 id="radar-titulo" className="titular text-3xl">Avisos de otros compradores</h3>
             <p className="mt-1 text-sm text-gris">
-              Lo que otras personas reportaron. Alguien del equipo revisa cada aviso antes de publicarlo.
+              Ejemplos ficticios de reportes del Radar.
             </p>
             <ul className="mt-5 border-t-2 border-dashed border-tinta/30">
               {ALERTAS.map((a) => (
-                <li key={a.producto} className="flex items-start justify-between gap-3 border-b-2 border-dashed border-tinta/30 py-3">
+                <li key={a.producto} className="flex flex-col sm:flex-row items-start justify-between gap-2 border-b-2 border-dashed border-tinta/30 py-3">
                   <div>
                     <p className="font-semibold">{a.producto}</p>
                     <p className="text-sm text-gris">{a.detalle}</p>
                   </div>
-                  <div className="shrink-0 text-right">
+                  <div className="sm:text-right">
                     <p className="text-sm font-bold text-oferta">{a.tipo}</p>
-                    <p className="flex items-center justify-end gap-1 text-xs font-semibold text-rinde">
-                      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="currentColor">
-                        <path d="M6.5 11.3 3.2 8l1.1-1.1 2.2 2.2 5.2-5.2 1.1 1.1z" />
-                      </svg>
+                    <p className="flex items-center sm:justify-end gap-1 text-xs font-semibold text-rinde">
+                      <Check aria-hidden="true" size={16} />
                       Verificada
                     </p>
                   </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-gris">Ejemplos ficticios para mostrar el formato.</p>
           </aside>
         </div>
       </div>

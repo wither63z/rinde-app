@@ -61,7 +61,7 @@ export function ResultadoComparacion({ estado }: { estado: EstadoResultado }) {
           const comp = costoComparable(costo.unitCost, c.unit)
           return (
             <li key={letra} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 py-3">
-              <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-percha font-black text-tinta">{letra}</span>
+              <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-percha font-extrabold text-tinta">{letra}</span>
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{costo.product_name}</span>
                 <span className={`text-sm font-semibold ${gana ? 'text-rinde' : 'text-gris'}`}>

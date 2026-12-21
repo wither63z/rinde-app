@@ -54,12 +54,12 @@ export function MuroRadar({ alertas, boletin, vistoAntes = null, moderar, ocupad
         <div className="panel-rinde flex items-start gap-3">
           <SearchX aria-hidden="true" size={22} className="mt-0.5 shrink-0 text-gris" />
           <div>
-            <p className="font-semibold">Nada con este filtro todavía.</p>
-            <p className="text-sm text-gris">Prueba con «Todas» o aporta un reporte cuando veas algo en la percha.</p>
+            <p className="font-semibold">No hay avisos con este filtro.</p>
+            <p className="text-sm text-gris">Elige «Todas» para ver el resto de avisos.</p>
           </div>
         </div>
       )}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="divide-y divide-borde">
         {visibles.map((i) => i.tipo === 'boletin'
           ? <TarjetaBoletin key={i.nota.id} nota={i.nota} origen={boletin?.origen ?? 'local'} />
           : <TarjetaAlerta key={i.alerta.id} alerta={i.alerta} nueva={esAlertaNueva(i.alerta, vistoAntes)} moderar={moderar} ocupado={ocupado} onVerificar={onVerificar}

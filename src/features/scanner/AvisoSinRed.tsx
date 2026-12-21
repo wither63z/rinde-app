@@ -30,7 +30,7 @@ export function AvisoSinRed({ onManual, durante = false }: { onManual?: () => vo
         <WifiOff aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
         {durante ? 'Se perdió la conexión mientras se leían las etiquetas.' : 'Sin internet no se pueden leer las etiquetas.'}
       </p>
-      <p className="text-sm text-gris">Tu foto se queda aquí. Escribe los precios y la cantidad; el resultado sale al instante.</p>
+      <p className="text-sm text-gris">Tu foto se queda aquí. Puedes comparar a mano con los precios y las cantidades.</p>
       {onManual && (
         <button type="button" onClick={onManual}
           className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-tinta px-3 font-semibold text-white">

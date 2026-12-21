@@ -59,10 +59,10 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
       : []
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-6">
       <div>
         <h2 className="titular text-3xl">Duelo en pasillo</h2>
-        <p className="mt-1 text-gris">Encuadra los dos productos con sus etiquetas de precio en una sola foto.</p>
+        <p className="mt-1 text-gris">{modo === 'juntos' ? 'Incluye los dos productos y sus precios en la misma foto.' : 'Toma una foto de cada producto con su precio.'}</p>
       </div>
 
       <div className="relative">
@@ -107,11 +107,11 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
         <div className={`grid gap-2 ${estado.fase === 'resultado' && onAjusteManual ? 'grid-cols-2' : ''}`}>
           {estado.fase === 'resultado' && onAjusteManual && (
             <button type="button" onClick={() => onAjusteManual(paraAjusteManual(porSlot))}
-              className="min-h-11 rounded-xl bg-white font-semibold shadow-[0_0_0_1px_var(--color-borde)]">
+              className="min-h-11 rounded-xl border border-borde-control font-semibold">
               Corregir a mano
             </button>
           )}
-          <button type="button" onClick={nuevo} className="min-h-11 rounded-xl bg-white font-semibold shadow-[0_0_0_1px_var(--color-borde)]">
+          <button type="button" onClick={nuevo} className="min-h-11 rounded-xl border border-borde-control font-semibold">
             Nuevo duelo
           </button>
         </div>

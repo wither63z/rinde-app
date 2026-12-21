@@ -1,12 +1,12 @@
 import Activity from 'lucide-react/icons/activity'
 import Database from 'lucide-react/icons/database'
 import ShieldCheck from 'lucide-react/icons/shield-check'
-import Sparkles from 'lucide-react/icons/sparkles'
+import ScanLine from 'lucide-react/icons/scan-line'
 import Wifi from 'lucide-react/icons/wifi'
 import type { LucideIcon } from 'lucide-react'
 
 type Tono = 'ok' | 'aviso' | 'neutro'
-const PUNTO: Record<Tono, string> = { ok: 'bg-rinde', aviso: 'bg-aviso', neutro: 'bg-gris/50' }
+const TONO: Record<Tono, string> = { ok: 'text-tinta', aviso: 'text-aviso', neutro: 'text-gris' }
 
 function Fila({ Icono, nombre, valor, tono }: { Icono: LucideIcon; nombre: string; valor: string; tono: Tono }) {
   return (
@@ -14,9 +14,7 @@ function Fila({ Icono, nombre, valor, tono }: { Icono: LucideIcon; nombre: strin
       <dt className="flex items-center gap-2.5 font-medium">
         <Icono aria-hidden="true" size={18} className="text-gris" /> {nombre}
       </dt>
-      <dd className="flex items-center gap-2 text-sm font-semibold">
-        <span aria-hidden="true" className={`size-2 rounded-full ${PUNTO[tono]}`} /> {valor}
-      </dd>
+      <dd className={`text-sm font-semibold ${TONO[tono]}`}>{valor}</dd>
     </div>
   )
 }
@@ -30,7 +28,7 @@ export function EstadoServicio({ online, conectado, clerk, iaLista }: { online: 
         <Fila Icono={Wifi} nombre="Conexión" valor={online ? 'En línea' : 'Sin conexión'} tono={online ? 'ok' : 'aviso'} />
         <Fila Icono={Database} nombre="Supabase" valor={conectado ? 'Configurado' : 'Modo demo'} tono={conectado ? 'ok' : 'neutro'} />
         <Fila Icono={ShieldCheck} nombre="Inicio de sesión" valor={clerk ? 'Clerk' : 'Invitado'} tono={clerk ? 'ok' : 'neutro'} />
-        <Fila Icono={Sparkles} nombre="Lectura con IA" valor={iaLista ? (online ? 'Disponible' : 'Sin conexión') : 'Solo manual'} tono={iaLista && online ? 'ok' : 'neutro'} />
+        <Fila Icono={ScanLine} nombre="Lectura con IA" valor={iaLista ? (online ? 'Disponible' : 'Sin conexión') : 'Solo manual'} tono={iaLista && online ? 'ok' : 'neutro'} />
       </dl>
     </section>
   )
