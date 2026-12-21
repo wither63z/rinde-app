@@ -15,6 +15,7 @@ import { CATEGORIES, categorySchema, manualCompareSchema, type Category, type Ma
 import { BarraDeshacer } from './BarraDeshacer'
 import { CampoProductoManual, inputManual } from './CampoProductoManual'
 import { ResultadoComparacion } from './ResultadoComparacion'
+import { vibrar } from '../services/vibracion'
 import { CATEGORY_LABEL } from './categoryLabels'
 
 type Clave = 'productA' | 'productB'
@@ -78,7 +79,9 @@ export function ManualCompareForm({ initialProducts, onSave }: Props) {
     try {
       await onSave?.({ productA: ev.a.compra, productB: ev.b.compra }, category)
       borrarBorrador()
+      vibrar('exito')
     } catch (e) {
+      vibrar('aviso')
       setError('root.save', { message: e instanceof Error ? e.message : 'No se pudo guardar la comparación.' })
     }
   })

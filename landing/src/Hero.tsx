@@ -1,5 +1,6 @@
 import { ENLACES, MOTIVO_SIN_APK } from './config'
 import { PhoneDuel } from './PhoneDuel'
+import { BotonIphone } from './BotonIphone'
 
 export function Marca() {
   return (
@@ -13,15 +14,15 @@ export function Marca() {
 export function Descargas({ claro = false }: { claro?: boolean }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-3">
+      <div className="grid gap-3 sm:flex sm:flex-wrap">
         <a
           href={ENLACES.app}
-          className={`inline-flex min-h-12 items-center rounded-lg px-5 font-semibold ${claro ? 'bg-percha text-tinta hover:bg-[#ffe27a] focus-visible:outline-percha' : 'bg-tinta text-white hover:bg-[#1f3560]'}`}
+          className={`inline-flex min-h-12 items-center justify-center rounded-lg px-5 font-semibold ${claro ? 'bg-percha text-tinta hover:bg-[#ffe27a] focus-visible:outline-percha' : 'bg-tinta text-white hover:bg-[#1f3560]'}`}
         >
           Probar en el navegador
         </a>
         {ENLACES.apk ? (
-          <a href={ENLACES.apk} className="inline-flex min-h-12 items-center rounded-lg bg-percha px-5 font-semibold text-tinta">
+          <a href={ENLACES.apk} className="inline-flex min-h-12 items-center justify-center rounded-lg bg-percha px-5 font-semibold text-tinta">
             Descargar para Android (APK)
           </a>
         ) : (
@@ -34,6 +35,7 @@ export function Descargas({ claro = false }: { claro?: boolean }) {
             APK para Android: pronto
           </button>
         )}
+        <BotonIphone claro={claro} />
       </div>
       {!ENLACES.apk && (
         <p id="motivo-apk" className={`text-sm ${claro ? 'text-white/80' : 'text-gris'}`}>{MOTIVO_SIN_APK}</p>

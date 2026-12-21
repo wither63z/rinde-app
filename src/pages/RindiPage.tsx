@@ -8,9 +8,6 @@ import { SaludoRindi } from '../components/rindi/SaludoRindi'
 import { vibrar } from '../services/vibracion'
 import { preguntarRindi } from '../services/guiaRindi'
 
-/** Un toque leve cada dos letras mientras Rindi escribe (respeta «Vibración al tocar»). */
-let letras = 0
-const vibrarLetra = (letra: string) => { if (letra.trim() && ++letras % 2 === 0) vibrar('leve') }
 
 /** Rindi: asistente de Rinde. Preguntas rápidas locales y consulta corta protegida en el Worker. */
 export function RindiPage({ onIr, onRecorrido, preguntaInicial = '' }: { onIr: (d: DestinoGuia) => void; onRecorrido?: () => void; preguntaInicial?: string }) {
@@ -35,8 +32,8 @@ export function RindiPage({ onIr, onRecorrido, preguntaInicial = '' }: { onIr: (
     setRespuesta(null)
     const r = await preguntarRindi(texto, control.current.signal)
     setOcupado(false)
-    if (r.ok) { setRespuesta(r.datos); alegrar() }
-    else setError(r.mensaje)
+    if (r.ok) { setRespuesta(r.datos); alegrar(); vibrar('exito') }
+    else { setError(r.mensaje); vibrar('aviso') }
   }
 
   return (
@@ -45,7 +42,7 @@ export function RindiPage({ onIr, onRecorrido, preguntaInicial = '' }: { onIr: (
         <AvatarRindi feliz={feliz} pensando={ocupado} />
         <div>
           <h2 className="titular text-2xl">Rindi</h2>
-          <SaludoRindi alEscribir={vibrarLetra} />
+          <SaludoRindi />
         </div>
       </header>
       {onRecorrido && <InvitacionRecorrido onEmpezar={onRecorrido} />}

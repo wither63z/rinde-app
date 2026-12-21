@@ -6,6 +6,7 @@ import { UNIT_LABEL } from '../../lib/veredicto'
 import { UNITS, type Unit } from '../../schemas/rinde.schemas'
 import { guardarCodigo } from '../../services/codigosLocales'
 import { useFichaOff } from './useFichaOff'
+import { vibrar } from '../../services/vibracion'
 
 const aNumero = (t: string) => Number(t.replace(',', '.'))
 
@@ -30,6 +31,7 @@ export function PrecioCodigo({ codigo, anterior }: { codigo: string; anterior: P
     const p = aNumero(precio), q = aNumero(cantidad)
     const guardado = guardarCodigo({ codigo, nombre, ultimoPrecio: p, cantidad: q, unidad })
     if (!guardado) return
+    vibrar('exito')
     setListo(anterior && anterior.unidad === unidad ? cambioFrenteAnterior(anterior, p, q) : 'nuevo')
   }
 

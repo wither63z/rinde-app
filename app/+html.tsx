@@ -8,6 +8,8 @@ export default function Html({ children }: { children: ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="apple-mobile-web-app-title" content="Rinde" />
+        <meta name="mobile-web-app-capable" content="yes" />
         <meta name="theme-color" content="#13233f" />
         <meta name="description" content="Compara productos y descubre cuál cuesta menos por gramo, mililitro o lavada." />
         <link rel="apple-touch-icon" href="/icons/icono-180.png" />

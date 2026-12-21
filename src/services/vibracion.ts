@@ -1,10 +1,20 @@
 import { leerPreferencias } from './preferenciasLocal'
 
-export type Toque = 'leve' | 'exito' | 'error'
+/**
+ * Vocabulario háptico de Rinde (igual en iOS, Android y web):
+ * seleccion = pestaña o interruptor · leve = abrir, cambiar A y B · medio = tomar la foto
+ * exito = código leído, comparación lista, guardado · aviso = unidad por confirmar, lectura fallida · error = fallo grave
+ */
+export type Toque = 'seleccion' | 'leve' | 'medio' | 'exito' | 'aviso' | 'error'
 type Vibrador = (toque: Toque) => Promise<void>
 
-/** Patrones en ms para la web (Vibration API): leve = un pulso, error = dos pulsos. */
-const PATRONES: Record<Toque, number[]> = { leve: [15], exito: [20, 60, 20], error: [40, 80, 40] }
+/** Patrones en ms para la web (Vibration API). En iOS Safari solo existe un toque único. */
+const PATRONES: Record<Toque, number[]> = {
+  seleccion: [8], leve: [15], medio: [25], exito: [20, 60, 20], aviso: [30, 90, 30], error: [40, 80, 40],
+}
+/** Un toque con significado (éxito, aviso…) tapa al toque genérico del mismo clic. */
+const PAUSA_MS = 180
+let ultimo = 0
 
 let interruptorIos: HTMLLabelElement | null = null
 
@@ -40,5 +50,8 @@ export function registrarVibrador(fn?: Vibrador): void {
 /** Entrada: tipo de toque · Proceso: respeta la preferencia «Vibración al tocar» · Salida: vibración o nada. */
 export function vibrar(toque: Toque = 'leve'): void {
   if (!leerPreferencias().vibracion) return
+  const ahora = Date.now()
+  if (ahora - ultimo < PAUSA_MS && (toque === 'leve' || toque === 'seleccion')) return
+  ultimo = ahora
   void vibrador(toque).catch(() => {})
 }

@@ -18,6 +18,7 @@ import { FrenteAHistorial } from './FrenteAHistorial'
 import { BotonCompartir } from './BotonCompartir'
 import { contenidoDuelo } from '../../lib/tarjetaCompartir'
 import type { DatosInicio } from './useDatosInicio'
+import { vibrar } from '../../services/vibracion'
 
 interface Props {
   a: AiProductExtraction | null
@@ -73,6 +74,7 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
         savings_percent: ev.ahorroPercent, source: 'ia', category,
       })
       setEstado('guardado')
+      vibrar('exito')
       await datos.recargar()
     } catch (e) {
       setEstado('listo')

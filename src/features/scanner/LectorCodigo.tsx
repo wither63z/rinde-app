@@ -5,6 +5,7 @@ import { leerCodigos } from '../../services/codigosLocales'
 import type { Scan } from '../../types/repositorio'
 import { FotoCodigo } from './FotoCodigo'
 import { PrecioCodigo } from './PrecioCodigo'
+import { vibrar } from '../../services/vibracion'
 
 /** Lectura rápida de código de barras contra lo guardado en este teléfono: sin IA ni cupo. */
 /** `esquina`: botón compacto sobre la esquina del visor de foto (el padre debe ser `relative`). */
@@ -17,7 +18,7 @@ export function LectorCodigo({ scans, esquina = false }: { scans: readonly Scan[
   function buscar(codigo: string) {
     const limpio = codigo.replace(/\D/g, '')
     setTexto(limpio)
-    if (!codigoValido(limpio)) { setError('Revisa el código: deben ser 8, 12 o 13 dígitos y el último no coincide.'); setConsulta(null); return }
+    if (!codigoValido(limpio)) { vibrar('aviso'); setError('Revisa el código: deben ser 8, 12 o 13 dígitos y el último no coincide.'); setConsulta(null); return }
     setError('')
     setConsulta({ codigo: limpio, anterior: buscarPorCodigo(limpio, scans, leerCodigos()) })
   }

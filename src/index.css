@@ -128,3 +128,17 @@ body {
 
 /* Recorrido guiado: resalta el elemento del paso actual. */
 .tour-foco { outline: 4px solid var(--color-percha); outline-offset: 4px; box-shadow: 0 0 0 9999px rgb(19 35 63 / .35); border-radius: 12px; position: relative; z-index: 30; }
+
+/* Safari en vertical y horizontal (iPhone con muesca). Reservar espacio para el Escáner elevado. */
+@media (max-width: 63.99rem) {
+  html { scroll-padding-block: 1rem calc(7rem + env(safe-area-inset-bottom, 0px)); }
+  .marco-rinde {
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+    padding-inline: calc(1rem + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
+  }
+  .marco-rinde nav[aria-label="Secciones de Rinde"] {
+    padding-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+  /* 16 px evita que Safari haga zoom al tocar un campo. */
+  .marco-rinde :is(input, select, textarea) { font-size: max(1rem, 16px); }
+}

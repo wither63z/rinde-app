@@ -4,6 +4,8 @@ export const ENLACES = {
   app: '/app/',
   /** APK de Android. La copia `npm run deploy:web`; también sale en GitHub Releases (Rinde.apk). */
   apk: '/descargas/Rinde.apk' as string | null,
+  /** Enlace de TestFlight o App Store cuando exista. Mientras sea null, «Instalar en iPhone» abre la guía de Safari. */
+  iphone: null as string | null,
   repo: 'https://github.com/wither63z/rinde-app',
 }
 

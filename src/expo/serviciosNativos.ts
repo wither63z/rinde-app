@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics'
+import type { Toque } from '../services/vibracion'
 import { fetch } from 'expo/fetch'
 import * as ImagePicker from 'expo-image-picker'
 import { configuracionPublica } from '../services/configPublica'
@@ -50,9 +51,16 @@ export async function tomarFotoExpo(origen: 'camara' | 'galeria' = 'camara') {
   return imagen?.base64 ? { base64: imagen.base64, mimeType: imagen.mimeType ?? 'image/jpeg' } : null
 }
 
-/** Entrada: tipo de toque · Proceso: expo-haptics nativo · Salida: vibración corta (errores ignorados). */
-export async function vibrarNativo(toque: 'leve' | 'exito' | 'error'): Promise<void> {
-  if (toque === 'leve') return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})
-  const tipo = toque === 'exito' ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error
-  return Haptics.notificationAsync(tipo).catch(() => {})
+/** Entrada: tipo de toque · Proceso: expo-haptics nativo (Taptic Engine en iPhone) · Salida: toque corto (errores ignorados). */
+export async function vibrarNativo(toque: Toque): Promise<void> {
+  const H = Haptics
+  const accion = {
+    seleccion: () => H.selectionAsync(),
+    leve: () => H.impactAsync(H.ImpactFeedbackStyle.Light),
+    medio: () => H.impactAsync(H.ImpactFeedbackStyle.Medium),
+    exito: () => H.notificationAsync(H.NotificationFeedbackType.Success),
+    aviso: () => H.notificationAsync(H.NotificationFeedbackType.Warning),
+    error: () => H.notificationAsync(H.NotificationFeedbackType.Error),
+  }[toque]
+  return accion().catch(() => {})
 }
