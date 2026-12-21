@@ -1,4 +1,6 @@
 import { TecladoDecimal } from './Decimal'
+import { CompararRendimiento } from './CompararRendimiento'
+import { requiereRendimiento, SIN_RENDIMIENTO } from './rendimiento'
 import ArrowLeftRight from 'lucide-react/icons/arrow-left-right'
 import Eraser from 'lucide-react/icons/eraser'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -54,11 +56,15 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
   })
   const valores = useWatch({ control })
   useEffect(() => { guardarManual(valores, ajustes) }, [valores, ajustes])
+  const [rendimiento, cambiar] = useState(SIN_RENDIMIENTO)
+  const a = valores.productA ?? {}
+  const b = valores.productB ?? {}
+  const estimado = rendimiento.base !== 'contenido' || requiereRendimiento(a, b, ajustes)
   const validado = conNombres.safeParse(valores)
-  const ev = validado.success ? evaluarAfiliacion({ A: validado.data.productA, B: validado.data.productB }, ajustes) : null
+  const ev = !estimado && validado.success ? evaluarAfiliacion({ A: validado.data.productA, B: validado.data.productB }, ajustes) : null
   const errores = (k: Clave) => {
     const e = formState.errors[k]
-    return { product_name: e?.product_name?.message, price: e?.price?.message, quantity: e?.quantity?.message, unit: e?.unit?.message }
+    return { product_name: e?.product_name?.message, price: e?.price?.message, quantity: e?.quantity?.message, unit: estimado ? undefined : e?.unit?.message }
   }
   const costo = (lado: 'a' | 'b') => (ev?.ok ? { valor: costoUnitario(ev[lado].costoUnitario), unidad: UNIDAD_SINGULAR[ev.unit] } : null)
 
@@ -74,6 +80,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
   }
 
   const intercambiar = () => {
+    cambiar(r => ({ ...r, A: r.B, B: r.A }))
     const v = getValues()
     reset({ productA: v.productB, productB: v.productA }, { keepDefaultValues: true })
     setAjustes(({ A, B }) => ({ A: B, B: A }))
@@ -81,6 +88,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
 
   const limpiar = () => {
     setDeshacer({ valores: getValues(), ajustes })
+    cambiar(SIN_RENDIMIENTO)
     borrarBorrador()
     reset({ productA: { unit: 'g' }, productB: { unit: 'g' } })
     setAjustes({ A: ajustesDesde('g', ivaPreferido()), B: ajustesDesde('g', ivaPreferido()) })
@@ -102,7 +110,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
   })
 
   return (
-    <form noValidate onSubmit={save} className="space-y-4">
+    <form noValidate onSubmit={estimado ? e => e.preventDefault() : save} className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="titular text-2xl">Comparar productos</h2>
         <div className="flex gap-2">
@@ -119,6 +127,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
         <CampoProductoManual clave="productB" onCantidad={n => setValue('productB.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productB')} ajustes={ajustes.B}
           onAjustes={(n) => cambiarAjustes('B', n)} costo={costo('b')} />
       </div>
+      <CompararRendimiento a={a} b={b} ajustes={ajustes} valor={rendimiento} cambiar={cambiar} />
       <div aria-live="polite" className="space-y-2">
         {ev?.ok && <ResultadoComparacion estado={{ tipo: 'listo', comparacion: ev.comparacion, lados: ev }} />}
         {ev?.ok && ev.proyeccion4Compras > 0 && (
@@ -128,9 +137,9 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
         )}
         {ev && !ev.ok && <ResultadoComparacion estado={{ tipo: 'invalido', mensaje: ev.mensaje }} />}
       </div>
-      {onSave && <GuardarManual category={category} setCategory={setCategory} valido={!!ev?.ok} guardando={formState.isSubmitting} />}
+      {!estimado && onSave && <GuardarManual category={category} setCategory={setCategory} valido={!!ev?.ok} guardando={formState.isSubmitting} />}
       {formState.errors.root?.save?.message && <p role="alert" className="text-oferta">{formState.errors.root.save.message}</p>}
-      {formState.isSubmitSuccessful && <p role="status" className="text-rinde">Comparación guardada.</p>}
+      {!estimado && formState.isSubmitSuccessful && <p role="status" className="text-rinde">Comparación guardada.</p>}
       </TecladoDecimal>
     </form>
   )

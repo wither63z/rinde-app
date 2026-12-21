@@ -1,3 +1,6 @@
+import { CompararRendimiento } from '../../components/CompararRendimiento'
+import { requiereRendimiento, SIN_RENDIMIENTO } from '../../components/rendimiento'
+import { verdictText } from '../../lib/veredicto'
 import Check from 'lucide-react/icons/check'
 import ListPlus from 'lucide-react/icons/list-plus'
 import Save from 'lucide-react/icons/save'
@@ -43,7 +46,9 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
   // Se compara contra lo cargado antes de guardar este duelo (no contra sí mismo).
   const [base] = useState(() => ({ scans: datos.scans, alertas: datos.alertas }))
 
-  const ev = a && b
+  const [rendimiento, cambiarBase] = useState(SIN_RENDIMIENTO)
+  const estimado = !!(a && b && (rendimiento.base !== 'contenido' || requiereRendimiento(a, b, ajustes)))
+  const ev = a && b && !estimado
     ? evaluarAfiliacion({ A: a, B: b }, ajustes, base, { A: a.is_fake_offer_suspect, B: b.is_fake_offer_suspect })
     : null
   const ajustado = Boolean(ajustes.A.descuento || ajustes.B.descuento || (a && hayAjustes(ajustes.A, a.unit, ivaPreferido())) || (b && hayAjustes(ajustes.B, b.unit, ivaPreferido())))
@@ -86,7 +91,9 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
 
   return (
     <div className="space-y-3">
-      <DuelResult outcome={outcome} conFoto={conFoto} ajuste={ajustado && ev?.ok ? ev : undefined}
+      {a && b && <CompararRendimiento a={a} b={b} ajustes={ajustes} valor={rendimiento} cambiar={cambiarBase} />}
+      {ev?.ok && <p role="status" className="sr-only">{verdictText(ev.comparacion)}</p>}
+      <DuelResult ocultarVeredicto={estimado || ev?.ok === false} outcome={outcome} conFoto={conFoto} ajuste={ajustado && ev?.ok ? ev : undefined}
         ajustes={a && b ? <EvaluacionAjustada ajustes={ajustes} onCambio={cambiar} ev={ev} ajustado={ajustado} /> : null} />
       {frente && <FrenteAHistorial frente={frente} />}
       {ev?.ok && (
@@ -112,7 +119,7 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
         </button>
       )}
       {ev?.ok && <BotonCompartir contenido={contenidoDuelo(ev.a.compra.product_name, ev.b.compra.product_name, ev.ganador, ev.ahorroPercent)} />}
-      {estado === 'guardado' && <p role="status" className="text-sm font-medium text-rinde">Comparación guardada en tu historial.</p>}
+      {!estimado && estado === 'guardado' && <p role="status" className="text-sm font-medium text-rinde">Comparación guardada en tu historial.</p>}
       {error && <p role="alert" className="text-sm font-medium text-oferta">{error}</p>}
       {reduflacion && <AvisoReduflacion r={reduflacion} precio={precioReducido} category={category} />}
     </div>

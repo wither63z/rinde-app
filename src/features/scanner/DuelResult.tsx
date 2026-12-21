@@ -41,18 +41,18 @@ function ProductoLeido({ letra, p }: { letra: string; p: AiProductExtraction }) 
  * Con ajustes (promo, IVA o unidad) el titular y el ganador salen del duelo ajustado, para no
  * mostrar dos veredictos distintos en la misma pantalla.
  */
-export function DuelResult({ outcome, conFoto, ajuste, ajustes }: { outcome: Outcome; conFoto: { A: boolean; B: boolean }; ajuste?: DueloEvaluado; ajustes?: ReactNode }) {
+export function DuelResult({ ocultarVeredicto, outcome, conFoto, ajuste, ajustes }: { ocultarVeredicto: boolean; outcome: Outcome; conFoto: { A: boolean; B: boolean }; ajuste?: DueloEvaluado; ajustes?: ReactNode }) {
   const { A: a, B: b } = asignarSlots(conFoto, outcome.extraction.products)
   const c = ajuste ? ajuste.comparacion : outcome.comparison
   const oferta = a && b ? verificarOferta(a, b, { A: a.is_fake_offer_suspect, B: b.is_fake_offer_suspect }) : null
 
   return (
     <section className="space-y-3">
-      <ResultadoComparacion estado={
+      {!ocultarVeredicto && <ResultadoComparacion estado={
         c === null ? { tipo: 'incompleto', mensaje: 'Solo se leyó un producto. Toma la foto del otro o escríbelo en Manual.' }
           : !c.ok ? { tipo: 'invalido', mensaje: c.message }
-            : { tipo: 'listo', comparacion: c, lados: ajuste, ajustado: Boolean(ajuste) }} />
-      {oferta && (
+            : { tipo: 'listo', comparacion: c, lados: ajuste, ajustado: Boolean(ajuste) }} />}
+      {!ocultarVeredicto && oferta && (
         <p className="flex items-start gap-2 rounded-xl border-l-[6px] border-oferta bg-white p-3 font-semibold text-oferta">
           <TriangleAlert aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
           <span>

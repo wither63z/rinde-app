@@ -5,7 +5,6 @@ import { ControlesDuelo } from '../../components/ControlesDuelo'
 import type { Ajuste as Ajustes } from '../../components/afiliacion'
 import type { DueloEvaluado, DueloInvalido } from '../../lib/evaluarDuelo'
 import { dinero } from '../../lib/formato'
-import { verdictText } from '../../lib/veredicto'
 
 interface Props {
   ajustes: { A: Ajustes; B: Ajustes }
@@ -36,10 +35,6 @@ export function EvaluacionAjustada({ ajustes, onCambio, ev, ajustado }: Props) {
         </div>
       )}
       <div aria-live="polite" className="space-y-1 empty:hidden [&:not(:empty)]:mt-3">
-        {ajustado && ev?.ok && (
-          // El veredicto visible está arriba (DuelResult); aquí solo se anuncia el cambio.
-          <p className="sr-only">Con tus ajustes: {verdictText(ev.comparacion)}</p>
-        )}
         {ev?.ok && ev.proyeccion4Compras > 0 && (
           <p className="text-sm text-tinta">
             En 4 compras ahorras <strong className="precio text-rinde">{dinero(ev.proyeccion4Compras)}</strong> con el producto {ev.ganador}.

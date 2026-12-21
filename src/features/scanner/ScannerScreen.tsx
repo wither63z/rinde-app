@@ -8,7 +8,6 @@ import { EstadoLectura } from './EstadoLectura'
 import { SelectorFotos, type ModoFotos } from './SelectorFotos'
 import { useEffect, useRef, useState } from 'react'
 import { enfocarFoto } from './focoFoto'
-import { verdictText } from '../../lib/calculateRealCost'
 import { useDuelScan } from './useDuelScan'
 import { SkeletonResultado } from '../shell/Skeleton'
 import { AccionesResultado } from './AccionesResultado'
@@ -43,7 +42,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
 
   const anuncio =
     estado.fase === 'analizando' ? 'Leyendo etiquetas…'
-    : estado.fase === 'resultado' ? (estado.outcome.comparison?.ok ? verdictText(estado.outcome.comparison) : 'Lectura terminada. Revisa los avisos.')
+    : estado.fase === 'resultado' && !estado.outcome.comparison ? 'Lectura terminada. Revisa los avisos.'
     : ''
   const nuevo = () => { reiniciar(); enfocarFoto('A') }
   const conFoto = { A: fotos.A !== null, B: fotos.B !== null }
@@ -56,7 +55,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
   const porSlot = asignarSlots(conFoto, leidos)
   const avisos =
     estado.fase === 'resultado' || (estado.fase === 'fallo' && leidos.length > 0)
-      ? revisarLectura(porSlot, estado.fase === 'resultado' ? estado.outcome.comparison : null)
+      ? revisarLectura(porSlot)
       : []
 
   return (
