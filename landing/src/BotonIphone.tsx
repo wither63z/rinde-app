@@ -16,8 +16,8 @@ const PASOS = [
 export function BotonIphone({ claro = false }: { claro?: boolean }) {
   const guia = useRef<HTMLDialogElement>(null)
   const titulo = useId()
-  const etiqueta = claro ? "Instalar en iPhone (pie de página)" : undefined
-  const clase = `inline-flex min-h-12 items-center justify-center rounded-lg border-2 px-5 font-semibold ${claro ? 'border-white text-white hover:bg-white/10 focus-visible:outline-percha' : 'border-tinta text-tinta hover:bg-niebla'}`
+  const etiqueta = claro ? 'Instalar en iPhone (pie de página)' : undefined
+  const clase = `inline-flex min-h-12 items-center justify-center rounded-lg border-2 px-4 font-semibold whitespace-nowrap ${claro ? 'border-white text-white hover:bg-white/10 focus-visible:outline-percha' : 'border-tinta text-tinta hover:bg-niebla'}`
   if (ENLACES.iphone) return <a href={ENLACES.iphone} aria-label={etiqueta} className={clase}>Instalar en iPhone</a>
   return (
     <>
