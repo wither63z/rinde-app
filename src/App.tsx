@@ -9,6 +9,7 @@ import { BienvenidaInicial } from './features/tour/BienvenidaInicial'
 import { SkeletonPantalla } from './features/shell/SkeletonPantallas'
 import { useEntornoExpo } from './expo/entorno'
 import { supabase } from './services/supabaseClient'
+import { AvisoGirar } from './features/shell/AvisoGirar'
 import { BarraInferior, type Destino } from './features/shell/BarraInferior'
 import { CasosOffline } from './features/shell/CasosOffline'
 import { moduloActivo } from './features/shell/featureRegistry'
@@ -71,6 +72,7 @@ export default function App() {
 
   return (
     <div className="marco-rinde mx-auto flex min-h-screen w-full min-w-0 max-w-md flex-col gap-5 px-4 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:max-w-6xl lg:pb-10 lg:pl-64 lg:pr-8 lg:pt-6">
+      <AvisoGirar />
       <header className="flex items-center justify-between">
         <h1 className="flex items-center gap-2">
           {entorno ? <span aria-hidden="true" className="icono-rinde-nativo size-9 rounded-lg" /> :

@@ -11,7 +11,7 @@ export function Interruptor({ id, etiqueta, ayuda, activo, onCambio }: {
       <button id={id} type="button" role="switch" aria-checked={activo} aria-labelledby={`${id}-et`}
         aria-describedby={ayuda ? `${id}-ay` : undefined} onClick={() => onCambio(!activo)}
         className={`relative h-7 w-12 shrink-0 rounded-full border-2 transition-colors ${activo ? 'border-rinde bg-rinde' : 'border-borde-control bg-niebla'}`}>
-        <span aria-hidden="true" className={`absolute top-0.5 size-5 rounded-full shadow transition-all ${activo ? 'left-[1.35rem] bg-white' : 'left-0.5 bg-gris'}`} />
+        <span aria-hidden="true" className={`absolute top-0.5 size-5 rounded-full shadow left-0.5 transition-transform ${activo ? 'translate-x-5 bg-white' : 'bg-gris'}`} />
         <span className="sr-only">{activo ? 'Activado' : 'Desactivado'}</span>
       </button>
     </div>

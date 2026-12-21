@@ -3,6 +3,7 @@ import { AuthView } from '@clerk/expo/native-components'
 import { tokenCache } from '@clerk/expo/token-cache'
 import Constants, { ExecutionEnvironment } from 'expo-constants'
 import { useNetworkState } from 'expo-network'
+import * as ScreenOrientation from 'expo-screen-orientation'
 import { useCallback, useMemo, useState } from 'react'
 import { useMontajeEstable } from './useMontajeEstable'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
@@ -12,6 +13,9 @@ import ContenidoNativo from './ContenidoNativo'
 import { IngresoCodigo } from './IngresoCodigo'
 import { PortadaRinde, ocultarPortada } from './PortadaRinde'
 import { solicitarNativo, tomarFotoExpo, vibrarNativo } from './serviciosNativos'
+
+// Refuerza en ejecución el «portrait» de app.json; si el sistema no lo admite, la app sigue.
+void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {})
 
 const clave = configuracionPublica.clerk
 const anonimo = async () => null

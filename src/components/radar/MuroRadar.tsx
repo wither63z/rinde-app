@@ -74,7 +74,7 @@ export function MuroRadar({ alertas, boletin, vistoAntes = null, moderar, ocupad
       <p role="status" aria-live="polite" className="text-sm font-medium text-rinde">{aviso}</p>
       {deshacer && <BarraDeshacer mensaje="Ocultaste un reporte." onDeshacer={() => { fijar(deshacer); setDeshacer(null) }} onCerrar={() => setDeshacer(null)} />}
       {error && (
-        <p role="alert" className="flex items-start gap-2 rounded-xl bg-[#fff4d6] p-3 font-semibold text-aviso">
+        <p role="alert" className="flex items-start gap-2 rounded-xl bg-aviso-fondo p-3 font-semibold text-aviso">
           <WifiOff aria-hidden="true" size={18} className="mt-0.5 shrink-0" /> {error}
         </p>
       )}

@@ -1,9 +1,9 @@
 /** Clases compartidas (DESIGN.md) para que formularios y tarjetas se vean y midan igual en todas las pantallas. */
 export const ui = {
   campo:
-    'block h-12 w-full min-w-0 rounded-xl border border-borde bg-white px-3.5 text-base text-tinta placeholder:text-gris/70 transition-shadow focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15 aria-[invalid=true]:border-oferta aria-[invalid=true]:ring-oferta/15',
+    'block h-12 w-full min-w-0 rounded-xl border border-borde-control bg-white px-3.5 text-base text-tinta placeholder:text-gris transition-shadow focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15 aria-[invalid=true]:border-oferta aria-[invalid=true]:ring-oferta/15',
   area:
-    'block min-h-28 w-full min-w-0 rounded-xl border border-borde bg-white p-3.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15 aria-[invalid=true]:border-oferta',
+    'block min-h-28 w-full min-w-0 rounded-xl border border-borde-control bg-white p-3.5 text-base text-tinta focus:border-tinta focus:outline-none focus:ring-3 focus:ring-tinta/15 aria-[invalid=true]:border-oferta',
   etiqueta: 'block space-y-1.5 text-sm font-semibold text-tinta',
   ayuda: 'block text-sm font-normal text-gris',
   error: 'block text-sm font-medium text-oferta',

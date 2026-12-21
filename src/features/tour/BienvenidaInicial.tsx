@@ -25,7 +25,7 @@ export function BienvenidaInicial() {
   if (!abierta || !actual) return null
   const ultimo = paso === PASOS.length - 1
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-tinta/40 p-4 sm:place-items-center" onKeyDown={(e) => { if (e.key === 'Escape') cerrar() }}>
+    <div className="fixed inset-0 z-50 grid place-items-end bg-velo p-4 sm:place-items-center" onKeyDown={(e) => { if (e.key === 'Escape') cerrar() }}>
       <section role="dialog" aria-modal="true" aria-labelledby="bienvenida-titulo" className="panel-rinde w-full max-w-sm space-y-4">
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm font-semibold text-gris">Paso {paso + 1} de {PASOS.length}</p>
