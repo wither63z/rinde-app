@@ -33,10 +33,12 @@ describe('formato es-EC', () => {
 
   it('la demo de la landing muestra los mismos formatos', () => {
     const textos = CASOS_DEMO.flatMap((c) => c.lados.map((l) => `${limpio(dinero(l.precio))} · ${limpio(costoUnitario(l.porUnidad))} por ${c.unidad}`))
-    expect(textos).toEqual([
+    // Los dos primeros casos son fijos; la landing puede sumar otros, siempre con el mismo formato.
+    expect(textos.slice(0, 4)).toEqual([
       '$4,50 · $0,225 por lavada', '$8,75 · $0,250 por lavada',
       '$2,10 · $0,467 por cada 100 g', '$2,10 · $0,525 por cada 100 g',
     ])
+    for (const t of textos) expect(t).toMatch(/^\$\d+,\d{2} · \$\d+,\d{3} por /)
     expect(CASOS_DEMO.map((c) => `${c.titular} ${c.motivo}`).join(' ')).not.toMatch(/\d\.\d/)
   })
 })
