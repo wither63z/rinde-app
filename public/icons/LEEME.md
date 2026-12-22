@@ -1,6 +1,6 @@
 # Ícono de Rinde
 
-Logo definitivo: «R» amarilla `percha` con regla a la izquierda, barra blanca y check verde `rinde`, sobre fondo `tinta` #13233f. Generado desde la imagen entregada por el equipo; el motivo está centrado y ocupa el 56 % del ancho (dentro del círculo del 80 % que exige el ícono web «maskable»).
+Logo definitivo: «R» amarilla `percha` con regla a la izquierda, barra blanca y check verde `rinde`, sobre fondo `tinta` #13233f. Generado desde la imagen entregada por el equipo; el motivo está centrado por su peso visual (la «R» pesa más que la barra, así que queda 24 px a la derecha del centro geométrico) y ocupa el 56 % del ancho (dentro del círculo del 80 % que exige el ícono web «maskable»).
 
 - `icono-1024.png`: con fondo tinta; base para Android, Expo (`app.json`) y la tienda.
 - `marca-1024.png`: solo el motivo con fondo transparente (portada de Expo).

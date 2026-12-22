@@ -80,3 +80,28 @@ test('en PC las preguntas siguen por categoría con título, sin selector', asyn
   await expect(atajos.getByRole('heading', { name: 'Cuenta y datos' })).toBeVisible()
   await expect(atajos.getByRole('list')).toHaveCount(5)
 })
+
+test('Rindi flota a la derecha, encima de la barra, y no mueve Cuenta', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/app/')
+  const rindi = await page.getByRole('button', { name: 'Abrir Rindi, tu ayudante' }).boundingBox()
+  const nav = page.getByRole('navigation', { name: 'Secciones de Rinde' })
+  const barra = await nav.boundingBox()
+  const cuenta = await nav.getByRole('button', { name: 'Cuenta', exact: true }).boundingBox()
+  const radar = await nav.getByRole('button', { name: 'Radar', exact: true }).boundingBox()
+  if (!rindi || !barra || !cuenta || !radar) throw new Error('Falta un botón')
+  expect(rindi.y + rindi.height).toBeLessThanOrEqual(barra.y)
+  expect(rindi.x + rindi.width).toBeCloseTo(390 - 16, 0)
+  expect(cuenta.width).toBeCloseTo(radar.width, 0)
+})
+
+test('el punto de estado cambia de color al perder y recuperar la conexión', async ({ page, context }) => {
+  await page.goto('/app/')
+  const estado = page.getByRole('banner').getByRole('status').first()
+  await expect(estado.locator('[data-estado="conectado"]')).toBeVisible()
+  await context.setOffline(true)
+  await expect(estado).toContainText('Sin conexión')
+  await expect(estado.locator('[data-estado="sin-red"]')).toHaveClass(/bg-amber-500/)
+  await context.setOffline(false)
+  await expect(estado.locator('[data-estado="conectado"]')).toBeVisible()
+})

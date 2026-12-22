@@ -74,13 +74,14 @@ export default function App() {
     setTab('manual')
   }
 
+  const rindiFlota = !prefs.rindiEnBarra && tab !== 'rindi'
   const historial = useQuitar()
   const cola = useColaSincronizacion(online)
   // Solo la web publicada: la app Android ya lleva sus archivos dentro.
   useEffect(() => { if (!entorno) registrarServiceWorker() }, [entorno])
 
   return (
-    <div className="marco-rinde mx-auto flex min-h-screen w-full min-w-0 max-w-md flex-col gap-5 px-4 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:max-w-6xl lg:pb-10 lg:pl-64 lg:pr-8 lg:pt-6">
+    <div className={`marco-rinde mx-auto flex min-h-screen w-full min-w-0 max-w-md flex-col gap-5 px-4 pt-4 lg:max-w-6xl lg:pl-64 lg:pr-8 lg:pt-6 ${rindiFlota ? 'pb-[calc(11rem+env(safe-area-inset-bottom,0px))] lg:pb-24' : 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-10'}`}>
       <AvisoGirar />
       <header className="flex items-center justify-between">
         <h1 className="flex items-center gap-2">
@@ -116,11 +117,11 @@ export default function App() {
         </Suspense>
         </LimitePestana>
       </main>
-      {!prefs.rindiEnBarra && tab !== 'rindi' && <RindiFlotante onAbrir={() => setTab('rindi')} />}
+      {rindiFlota && <RindiFlotante onAbrir={() => setTab('rindi')} />}
       {recorrido === null && <BienvenidaInicial key={bienvenida} />}
       {recorrido !== null && <RecorridoGuiado paso={recorrido} onPaso={setRecorrido} onSalir={salirRecorrido} onIr={setTab} />}
       {historial.barra.mensaje && (
-        <div className="fixed inset-x-4 bottom-28 z-40 mx-auto max-w-sm lg:bottom-6">
+        <div className="fixed inset-x-4 bottom-[calc(10.75rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto max-w-sm lg:bottom-6">
           <BarraDeshacer {...historial.barra} />
         </div>
       )}
