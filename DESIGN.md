@@ -27,7 +27,7 @@ motion: { rápida: 150ms, normal: 220ms, curva: "cubic-bezier(.2,.8,.2,1)", redu
 
 # Rinde — sistema visual
 
-La app y la landing comparten esta marca. Fuente de verdad de los tokens: `src/index.css` (`@theme`) y `landing/src/landing.css`. Si cambian aquí, se cambian allí.
+La app y la landing comparten esta marca. Fuente de verdad de los tokens: `src/index.css` (`@theme`) y `landing/src/landing.css`. Si cambian aquí, se cambian allí. La landing solo cambia el fondo de portada y la tinta (ver «Color en la landing»).
 
 ## Principios
 1. **Número primero.** El veredicto y el costo por unidad son lo más grande de la pantalla; siempre `precio` (tabular).
@@ -54,6 +54,16 @@ Una etiqueta de percha que habla claro. Se conserva la identidad: tinta, amarill
 - **Espaciado:** 16 px dentro de tarjetas, 24 px entre bloques, filas de tabla de 12 px arriba y abajo. Una tarjeta por idea, no tarjetas dentro de tarjetas.
 - **Estados:** listo (verde + check), empate (tinta + `=`), por revisar (ámbar + alerta), error de red (ámbar + qué hacer y salida a Manual). Siempre icono + texto.
 - **Ilustraciones:** solo en estados vacíos y en la landing, nunca junto a un número que hay que leer. Productos de demostración ficticios (nada de marcas reales ni fotos de tiendas).
+
+## Color en la landing (dic. 2026)
+Amarillo a toda página con azul marino recuerda al Banco Pichincha; verde solo, a la Cooperativa JEP o Produbanco. La landing usa la mezcla propia de Rinde: papel de etiqueta, verde y cartel amarillo.
+| Color | Qué transmite | Dónde |
+| --- | --- | --- |
+| `portada` #fff1bd | cercanía, papel de etiqueta | portada y cierre |
+| `rinde` #0a7a3d y `letra` #0b5a30 | confianza, frescura, «adelante» | titulares, acciones, veredicto |
+| `percha` #ffd43b | atención: mira aquí | cartel del titular, precios, letras A/B |
+| `oferta` #c21f2f | alarma; en tiendas significa rebaja | solo ofertas engañosas, nunca botones |
+| `tinta` #10291c | seriedad sin azul de banco | textos y contornos |
 
 ## No hacer
 Degradados morados, sombras grandes en todo, emojis como iconos, píldoras técnicas, texto gris claro sobre blanco, animaciones que no respeten `prefers-reduced-motion`.

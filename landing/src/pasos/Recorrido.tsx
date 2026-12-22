@@ -9,7 +9,7 @@ const PASOS = [
 
 function Telefono({ children }: { children: ReactNode }) {
   return (
-    <div aria-hidden="true" className="mx-auto w-full max-w-[340px] rounded-[2.6rem] bg-tinta p-2.5 shadow-[0_32px_64px_-24px_rgb(19_35_63/.55)]">
+    <div aria-hidden="true" className="mx-auto w-full max-w-[340px] rounded-[2.6rem] bg-tinta p-2.5 shadow-[0_32px_64px_-24px_rgb(16_41_28/.55)]">
       <div className="relative h-[29.5rem] lg:h-[37rem] lg:max-h-[78svh] lg:min-h-[33rem] overflow-hidden rounded-[2rem]">{children}</div>
     </div>
   )

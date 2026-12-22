@@ -2,7 +2,9 @@
 
 @theme {
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
-  --color-tinta: #13233f;
+  --color-tinta: #10291c;       /* verde casi negro: contraste 14:1 sobre la portada */
+  --color-portada: #fff1bd;     /* papel de etiqueta */
+  --color-letra: #0b5a30;       /* titulares sobre la portada, 7,5:1 */
   --color-percha: #ffd43b;
   --color-rinde: #0a7a3d;
   --color-oferta: #c21f2f;
@@ -33,11 +35,21 @@
 }
 
 /* Etiqueta de percha: la forma propia de Rinde. El borde inferior es el grosor del cartón. */
+@utility cartel {
+  display: inline-block;
+  padding: .06em .16em .1em;
+  background: var(--color-percha);
+  color: var(--color-tinta);
+  border-radius: .08em;
+  box-shadow: 0 .05em 0 #c99b00;
+  margin-block: .05em;
+  transform: rotate(-1.5deg);
+}
 
 /* Recibo de compra: papel blanco con el borde inferior dentado. */
 @utility recibo {
   background: #fff;
-  filter: drop-shadow(0 10px 18px rgb(19 35 63 / .16));
+  filter: drop-shadow(0 10px 18px rgb(16 41 28 / .16));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 95% 100%, 90% calc(100% - 12px), 85% 100%, 80% calc(100% - 12px), 75% 100%, 70% calc(100% - 12px), 65% 100%, 60% calc(100% - 12px), 55% 100%, 50% calc(100% - 12px), 45% 100%, 40% calc(100% - 12px), 35% 100%, 30% calc(100% - 12px), 25% 100%, 20% calc(100% - 12px), 15% 100%, 10% calc(100% - 12px), 5% 100%, 0 calc(100% - 12px));
 }
 

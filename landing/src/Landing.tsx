@@ -21,10 +21,10 @@ export function Landing() {
         <ComoFunciona />
         <Funciones />
         <Seguridad />
-        <section aria-labelledby="cierre" className="bg-rinde pt-16 text-white md:pt-28">
+        <section aria-labelledby="cierre" className="bg-portada pt-16 md:pt-28">
           <div className="mx-auto max-w-7xl px-5">
-            <h2 id="cierre" className="titular max-w-[16ch] text-[clamp(2.75rem,7vw,5.75rem)] text-balance">
-              La próxima vez que veas «oferta», compara primero.
+            <h2 id="cierre" className="titular max-w-[16ch] text-letra text-[clamp(2.75rem,7vw,5.75rem)] text-balance">
+              La próxima vez que veas <span className="cartel">«oferta»,</span> compara primero.
             </h2>
             <div className="mt-8">
               <Descargas pie />

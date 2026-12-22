@@ -11,7 +11,7 @@ export function ComoFunciona() {
 
         <Recorrido />
 
-        <div className="mt-12 grid gap-6 rounded-2xl bg-rinde p-6 text-white md:mt-16 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-8 md:p-10">
+        <div className="mt-12 grid gap-6 rounded-2xl bg-letra p-6 text-white md:mt-16 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-8 md:p-10">
           <WifiOff aria-hidden="true" size={56} className="text-white" />
           <div>
             <h3 className="titular text-3xl md:text-4xl">¿Sin señal? Compara igual</h3>

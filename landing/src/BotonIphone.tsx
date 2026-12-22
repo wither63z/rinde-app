@@ -17,7 +17,7 @@ export function BotonIphone({ pie = false }: { pie?: boolean }) {
   const guia = useRef<HTMLDialogElement>(null)
   const titulo = useId()
   const etiqueta = pie ? 'Instalar en iPhone (pie de página)' : undefined
-  const clase = 'inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-white px-4 font-semibold whitespace-nowrap text-white hover:bg-white/15 focus-visible:outline-white'
+  const clase = 'inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-letra px-4 font-semibold whitespace-nowrap text-letra hover:bg-white/70'
   if (ENLACES.iphone) return <a href={ENLACES.iphone} aria-label={etiqueta} className={clase}>Instalar en iPhone</a>
   return (
     <>
