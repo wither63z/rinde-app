@@ -22,7 +22,7 @@ export function Refrigerador({ className = '' }: { className?: string }) {
       <path d="M470 62L600 84V700L470 712Z" fill="var(--color-niebla)" />
       <rect x="66" y="738" width="52" height="16" rx="4" fill={TINTA} /><rect x="352" y="738" width="52" height="16" rx="4" fill={TINTA} />
       <rect x="18" y="16" width="436" height="728" rx="30" fill="#fff" stroke={TINTA} strokeWidth="5" />
-      <rect x="42" y="40" width="388" height="672" rx="14" fill="#dff0ea" />
+      <rect x="42" y="40" width="388" height="672" rx="14" fill="var(--color-interior, #d9e8fb)" />
       <rect x="176" y="40" width="120" height="12" rx="6" fill="#fff" />
       <path d="M176 52H296L388 712H84Z" fill="#fff" opacity=".45" />
       {[196, 392, 566].map((y) => <rect key={y} x="42" y={y} width="388" height="10" fill="#fff" stroke={TINTA} strokeWidth="3" />)}
@@ -33,7 +33,7 @@ export function Refrigerador({ className = '' }: { className?: string }) {
       <rect x="196" y="612" width="80" height="9" rx="4.5" fill={TINTA} />
       {[[236, 40], [452, 40], [664, 40]].map(([y, alto]) => <rect key={y} x="470" y={(y ?? 0) - 24} width="130" height={alto} rx="6" fill="#fff" fillOpacity=".78" stroke={TINTA} strokeWidth="3" />)}
       <g transform="translate(0 394)"><Etiqueta x={137} precio={JUGOS.A.price} /><Etiqueta x={299} precio={JUGOS.B.price} /></g>
-      <path d="M72 252V226H98M400 252V226H374M72 354V380H92M400 354V380H380" stroke="var(--color-rinde)" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M72 252V226H98M400 252V226H374M72 354V380H92M400 354V380H380" stroke="var(--color-principal)" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

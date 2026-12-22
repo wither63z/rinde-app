@@ -8,9 +8,9 @@ export function Jugo({ peso, grande = false }: { peso: string; grande?: boolean 
       <Cuerpo w={82} h={132} color="#f08a24" d="M0-10Q0 0 10 0H72Q82 0 82-10V-78C82-100 56-100 56-116H26C26-100 0-100 0-78Z">
         <rect y="-74" width="82" height="50" fill="#fff" />
         <Letras x={41} y={-49} t={23}>Jugo</Letras>
-        <Letras x={41} y={-31} t={16} color="var(--color-rinde)">{peso}</Letras>
+        <Letras x={41} y={-31} t={16} color="var(--color-principal)">{peso}</Letras>
       </Cuerpo>
-      <rect x="22" y="-132" width="38" height="18" rx="4" fill="var(--color-rinde)" stroke={TINTA} strokeWidth="3" />
+      <rect x="22" y="-132" width="38" height="18" rx="4" fill="var(--color-principal)" stroke={TINTA} strokeWidth="3" />
     </g>
   )
 }

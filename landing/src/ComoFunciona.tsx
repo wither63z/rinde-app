@@ -11,15 +11,15 @@ export function ComoFunciona() {
 
         <Recorrido />
 
-        <div className="mt-12 grid gap-6 rounded-2xl bg-letra p-6 text-white md:mt-16 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-8 md:p-10">
-          <WifiOff aria-hidden="true" size={56} className="text-white" />
+        <div data-aparece="" className="mt-12 grid gap-6 rounded-2xl bg-cielo p-6 md:mt-16 md:grid-cols-[auto_1fr_auto] md:items-center md:gap-8 md:p-10">
+          <WifiOff aria-hidden="true" size={56} className="text-principal" />
           <div>
             <h3 className="titular text-3xl md:text-4xl">¿Sin señal? Compara igual</h3>
-            <p className="mt-3 max-w-[58ch] text-white">
+            <p className="mt-3 max-w-[58ch]">
               Escribe precio y cantidad a mano. Solo la foto necesita internet.
             </p>
           </div>
-          <a href={ENLACES.app} className="inline-flex min-h-12 items-center justify-center rounded-lg bg-white px-5 font-semibold text-tinta hover:bg-niebla focus-visible:outline-white">
+          <a href={ENLACES.app} className="inline-flex min-h-12 items-center justify-center rounded-lg bg-principal px-5 font-semibold text-white hover:bg-tinta">
             Probar el modo manual
           </a>
         </div>

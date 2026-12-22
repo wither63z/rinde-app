@@ -3,7 +3,6 @@ import { VistaCodigo } from './vistas/VistaCodigo'
 import { VistaDuelo } from './vistas/VistaDuelo'
 import { VistaLista } from './vistas/VistaLista'
 import { VistaRadar } from './vistas/VistaRadar'
-import { VistaRindi } from './vistas/VistaRindi'
 
 export interface Capacidad {
   id: string
@@ -30,9 +29,5 @@ export const CAPACIDADES: readonly Capacidad[] = [
   {
     id: 'radar', pestana: 'Radar', Vista: VistaRadar, titulo: 'Lo que otros ya notaron',
     texto: 'La comunidad reporta envases que traen menos y ofertas engañosas. Un inspector los verifica.',
-  },
-  {
-    id: 'rindi', pestana: 'Rindi', Vista: VistaRindi, titulo: 'Rindi te explica la cuenta',
-    texto: 'Resuelve tus dudas sobre precios, IVA y promociones.',
   },
 ]

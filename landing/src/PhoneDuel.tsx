@@ -33,12 +33,12 @@ export function PhoneDuel() {
       <div role="group" aria-label="Elegir ejemplo" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-niebla p-1">
         {CASOS_DEMO.map((c) => (
           <button key={c.id} type="button" aria-pressed={c.id === caso.id} onClick={() => elegir(c)}
-            className={`min-h-12 rounded-lg px-1.5 text-sm leading-tight font-semibold transition-colors motion-reduce:transition-none ${c.id === caso.id ? 'bg-rinde text-white' : 'text-tinta hover:bg-white'}`}>
+            className={`min-h-12 rounded-lg px-1.5 text-sm leading-tight font-semibold transition-colors motion-reduce:transition-none ${c.id === caso.id ? 'bg-principal text-white' : 'text-tinta hover:bg-white'}`}>
             {c.boton}
           </button>
         ))}
       </div>
-      <div className="mx-auto max-w-[390px] rounded-[2.2rem] bg-tinta p-2.5 shadow-[0_24px_48px_-16px_rgb(16_41_28/.45)]">
+      <div className="mx-auto max-w-[390px] rounded-[2.2rem] bg-tinta p-2.5 shadow-[0_24px_48px_-16px_rgb(19_35_63/.45)]">
         <div key={vuelta} className={`relative flex min-h-[23.5rem] flex-col overflow-hidden rounded-[1.7rem] bg-niebla px-4 pt-6 pb-5 ${vuelta > 0 ? 'duel-rapido' : ''}`}>
           <p className="titular text-2xl text-tinta">Duelo en pasillo</p>
           <div className="relative mt-6 grid grid-cols-2 gap-3">

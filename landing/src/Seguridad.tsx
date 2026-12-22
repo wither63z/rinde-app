@@ -21,8 +21,8 @@ export function Seguridad() {
         <Encabezado titulo="Una cuenta en la que puedes confiar" id="seguridad" />
 
         <ul className="mt-10 grid gap-8 md:mt-14 md:grid-cols-3 md:gap-10">
-          {GARANTIAS.map(([titulo, texto]) => (
-            <li key={titulo} className="border-t-4 border-rinde pt-4">
+          {GARANTIAS.map(([titulo, texto], i) => (
+            <li key={titulo} data-aparece="" style={{ transitionDelay: `${i * 110}ms` }} className="border-t-4 border-principal pt-4">
               <h3 className="text-2xl leading-tight font-bold">{titulo}</h3>
               <p className="mt-2 text-gris">{texto}</p>
             </li>
@@ -30,12 +30,12 @@ export function Seguridad() {
         </ul>
 
         <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-2 md:gap-16">
-          <div>
+          <div data-aparece="">
             <h3 className="titular text-3xl md:text-4xl">El equipo</h3>
             <ul className="mt-6 space-y-5">
               {EQUIPO.map((p) => (
                 <li key={p.nombre} className="flex items-center gap-4">
-                  <span aria-hidden="true" className="precio grid size-16 shrink-0 place-items-center rounded-full bg-rinde text-4xl text-white">{p.nombre[0]}</span>
+                  <span aria-hidden="true" className="precio grid size-16 shrink-0 place-items-center rounded-full bg-principal text-4xl text-white">{p.nombre[0]}</span>
                   <div>
                     <p className="text-xl font-bold">{p.nombre}</p>
                     <p className="text-gris">{p.rol}</p>
@@ -44,7 +44,7 @@ export function Seguridad() {
               ))}
             </ul>
           </div>
-          <div>
+          <div data-aparece="">
             <h3 className="titular text-3xl md:text-4xl">Instalar el APK en Android</h3>
             <ol className="mt-6 divide-y divide-[#76828f]/50 border-y border-[#76828f]/50">
               {INSTALAR.map((paso, i) => (

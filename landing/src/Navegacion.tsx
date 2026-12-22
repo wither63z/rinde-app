@@ -3,6 +3,7 @@ import { ENLACES } from './config'
 const SECCIONES = [
   ['#como-funciona', 'Cómo funciona'],
   ['#problema', 'El problema'],
+  ['#rindi', 'Rindi'],
   ['#ecosistema', 'Funciones'],
   ['#seguridad', 'Confianza'],
 ] as const
@@ -28,7 +29,7 @@ export function Navegacion() {
           </li>
         ))}
       </ul>
-      <a href={ENLACES.app} className="inline-flex min-h-11 items-center rounded-lg bg-rinde px-4 font-semibold text-white hover:bg-letra">
+      <a href={ENLACES.app} className="inline-flex min-h-11 items-center rounded-lg bg-principal px-4 font-semibold text-white hover:bg-tinta">
         Abrir Rinde
       </a>
     </nav>

@@ -43,18 +43,41 @@ test('el teléfono muestra el veredicto de cada caso', async ({ page }) => {
   await expect(telefono.getByText(/11 % menos galletas/)).toBeVisible()
 })
 
-test('ecosistema: cinco pestañas con flechas, Inicio y Fin', async ({ page }) => {
+test('ecosistema: cuatro pestañas con flechas, Inicio y Fin', async ({ page }) => {
   await page.goto('/')
   const activa = page.getByRole('tab', { selected: true })
   const panel = page.getByRole('tabpanel')
-  await expect(page.getByRole('tab')).toHaveCount(5)
+  await expect(page.getByRole('tab')).toHaveCount(4)
   await activa.focus()
   await page.keyboard.press('ArrowLeft')
-  await expect(activa).toHaveText('Rindi')
+  await expect(activa).toHaveText('Radar')
   await expect(activa).toBeFocused()
   await page.keyboard.press('Home')
   await page.keyboard.press('ArrowRight')
   await expect(activa).toHaveText('Código de barras')
   await expect(panel.getByRole('img')).toBeVisible()
   await expect(panel).toHaveAccessibleName('Código de barras')
+})
+
+test('Rindi contesta la pregunta que se toca', async ({ page }) => {
+  await page.goto('/')
+  const rindi = page.getByRole('region', { name: '¿Dudas? Pregúntale a Rindi' })
+  await expect(rindi.getByText(/suele incluir el IVA del 15 %/)).toBeVisible()
+  await rindi.getByRole('button', { name: '¿Puedo usar libras u onzas?' }).click()
+  await expect(rindi.getByText(/Rinde las convierte a gramos/)).toBeVisible()
+})
+
+test('al bajar, cada bloque entra una vez y nada queda oculto', async ({ page }) => {
+  await page.goto('/')
+  const enEspera = page.locator('[data-espera]')
+  await expect.poll(() => enEspera.count()).toBeGreaterThan(5)
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }))
+  await expect(enEspera).toHaveCount(0)
+})
+
+test('con movimiento reducido todo se ve desde el inicio', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.locator('[data-espera]')).toHaveCount(0)
 })

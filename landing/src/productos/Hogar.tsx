@@ -7,12 +7,12 @@ export function Detergente({ peso, grande = false }: { peso: string; grande?: bo
   return (
     <Cuerpo w={w} h={h} color={TINTA} d={`M8-${h}H${w - 8}L${w}-${h - 12}V-8Q${c} 4 0-8V-${h - 12}Z`}>
       <path d={`M0-${h - 18}H${w}`} stroke="#fff" strokeWidth="2.5" strokeDasharray="6 4" />
-      <circle cx={c} cy={-h * 0.44} r={w * 0.37} fill="var(--color-rinde)" />
+      <circle cx={c} cy={-h * 0.44} r={w * 0.37} fill="var(--color-principal)" />
       <circle cx={c - w * 0.22} cy={-h * 0.65} r={w * 0.07} fill="#fff" />
       <circle cx={c + w * 0.3} cy={-h * 0.64} r={w * 0.05} fill="#fff" />
       <circle cx={c + w * 0.18} cy={-h * 0.74} r={w * 0.035} fill="#fff" />
       <Letras x={c} y={-h * 0.41} t={w * 0.185} color="#fff">Detergente</Letras>
-      <Letras x={c} y={-h * 0.09} t={w * 0.2} color="var(--color-percha)">{peso}</Letras>
+      <Letras x={c} y={-h * 0.09} t={w * 0.2} color="#fff">{peso}</Letras>
     </Cuerpo>
   )
 }
@@ -33,7 +33,7 @@ export function Champu() {
 export function Jabon() {
   return (
     <g>
-      <Cuerpo w={88} h={150} color="var(--color-rinde)" d="M0-8Q0 0 8 0H80Q88 0 88-8V-86Q88-112 58-114H30Q0-112 0-86Z">
+      <Cuerpo w={88} h={150} color="var(--color-principal)" d="M0-8Q0 0 8 0H80Q88 0 88-8V-86Q88-112 58-114H30Q0-112 0-86Z">
         <rect x="0" y="-78" width="88" height="50" fill="#fff" />
         <Letras x={44} y={-53} t={24}>Jabón</Letras>
         <Letras x={44} y={-35} t={15}>500 ml</Letras>

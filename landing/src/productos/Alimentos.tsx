@@ -1,10 +1,10 @@
 import { Cuerpo, Letras, TINTA } from './Cuerpo'
 
 /** Envases ficticios de comida. Cada uno se apoya en y=0 y crece hacia arriba. */
-export function Arroz({ peso, verde = false }: { peso: string; verde?: boolean }) {
-  const tono = verde ? '#fff' : TINTA
+export function Arroz({ peso, destacado = false }: { peso: string; destacado?: boolean }) {
+  const tono = destacado ? '#fff' : TINTA
   return (
-    <Cuerpo w={112} h={158} color={verde ? 'var(--color-rinde)' : '#fff'} d="M10-154H102L106-140C114-96 114-44 106-6Q56 4 6-6C-2-44-2-96 6-140Z">
+    <Cuerpo w={112} h={158} color={destacado ? 'var(--color-principal)' : '#fff'} d="M10-154H102L106-140C114-96 114-44 106-6Q56 4 6-6C-2-44-2-96 6-140Z">
       <path d="M0-138H112" stroke={tono} strokeWidth="2.5" strokeDasharray="5 4" />
       <Letras x={56} y={-98} t={30} color={tono}>Arroz</Letras>
       <circle cx="56" cy="-62" r="22" fill="var(--color-percha)" />
@@ -37,9 +37,9 @@ export function Aceite() {
       <Cuerpo w={76} h={200} color="#e9b400" d="M0-8Q0 0 8 0H68Q76 0 76-8V-112C76-140 52-142 52-168V-184H24V-168C24-142 0-140 0-112Z">
         <rect y="-104" width="76" height="70" fill="#fff" />
         <Letras x={38} y={-68} t={23}>Aceite</Letras>
-        <Letras x={38} y={-45} t={18} color="var(--color-rinde)">900 ml</Letras>
+        <Letras x={38} y={-45} t={18} color="var(--color-principal)">900 ml</Letras>
       </Cuerpo>
-      <rect x="20" y="-204" width="36" height="22" rx="4" fill="var(--color-rinde)" stroke={TINTA} strokeWidth="3" />
+      <rect x="20" y="-204" width="36" height="22" rx="4" fill="var(--color-principal)" stroke={TINTA} strokeWidth="3" />
     </g>
   )
 }
@@ -79,7 +79,7 @@ export function Atun() {
       {[0, -50].map((y) => (
         <g key={y} transform={`translate(0 ${y})`}>
           <Cuerpo w={104} h={50} color="#cfd8e3" d="M0-42V-6Q52 6 104-6V-42Q52-52 0-42Z">
-            <rect y="-37" width="104" height="30" fill="var(--color-rinde)" />
+            <rect y="-37" width="104" height="30" fill="var(--color-principal)" />
             <Letras x={52} y={-14} t={21} color="#fff">Atún</Letras>
           </Cuerpo>
         </g>

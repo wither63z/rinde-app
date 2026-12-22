@@ -19,12 +19,12 @@ export function EcosistemaTabs() {
   }
 
   return (
-    <div className="mt-10 md:mt-12">
+    <div data-aparece="" className="mt-10 md:mt-12">
       <div role="tablist" aria-label="Funciones de Rinde" onKeyDown={mover} className="flex flex-wrap gap-2 border-b-4 border-tinta pb-4">
         {CAPACIDADES.map((f, i) => (
           <button key={f.id} ref={(el) => { botones.current[i] = el }} type="button" role="tab" id={`tab-${f.id}`} aria-controls="panel-ecosistema"
             aria-selected={i === activa} tabIndex={i === activa ? 0 : -1} onClick={() => setActiva(i)}
-            className={`min-h-12 rounded-lg px-4 font-semibold transition-colors motion-reduce:transition-none md:text-lg ${i === activa ? 'bg-rinde text-white' : 'bg-white text-tinta hover:bg-borde'}`}>
+            className={`min-h-12 rounded-lg px-4 font-semibold transition-colors motion-reduce:transition-none md:text-lg ${i === activa ? 'bg-principal text-white' : 'bg-cielo text-tinta hover:bg-borde'}`}>
             {f.pestana}
           </button>
         ))}

@@ -6,7 +6,7 @@ import { Champu, Detergente, Jabon } from './Hogar'
 
 /** Posición, precio ficticio y ancho de cada envase en la percha de 1600 unidades. El centro es lo que se ve en el teléfono. */
 const FILA: readonly (readonly [x: number, ancho: number, precio: number, Envase: ReactNode])[] = [
-  [24, 84, 1.05, <Leche />], [140, 112, 3.2, <Arroz peso="5 lb" verde />], [286, 172, 2.1, <Galletas />], [492, 90, 4.35, <Cafe />],
+  [24, 84, 1.05, <Leche />], [140, 112, 3.2, <Arroz peso="5 lb" destacado />], [286, 172, 2.1, <Galletas />], [492, 90, 4.35, <Cafe />],
   [614, 112, 4.5, <Detergente peso="1 kg" />], [752, 150, 8.75, <Detergente peso="2 kg" grande />], [934, 78, 3.3, <Champu />],
   [1048, 104, 1.4, <Atun />], [1186, 76, 2.99, <Aceite />], [1296, 112, 3, <Arroz peso="2 kg" />], [1446, 88, 2.6, <Jabon />],
 ]

@@ -29,7 +29,7 @@ function Datos() {
           </div>
         </div>
       ))}
-      <p className="mt-5 rounded-xl bg-tinta py-3.5 text-center font-semibold text-white">Comparar</p>
+      <p className="mt-5 rounded-xl bg-principal py-3.5 text-center font-semibold text-white">Comparar</p>
     </div>
   )
 }
@@ -39,11 +39,11 @@ function Veredicto() {
   if (!duelo.ok) return null
   const mayor = Math.max(duelo.a.costoUnitario, duelo.b.costoUnitario)
   return (
-    <div className="flex h-full flex-col bg-rinde px-5 pt-8 text-white">
-      <CircleCheckBig className="size-12" />
-      <p className="veredicto mt-3 text-7xl">Conviene {duelo.ganador}</p>
+    <div className="flex h-full flex-col bg-niebla px-5 pt-8 text-tinta">
+      <CircleCheckBig className="size-12 text-rinde" />
+      <p className="veredicto mt-3 text-7xl text-rinde">Conviene {duelo.ganador}</p>
       <p className="mt-3 text-xl font-semibold">Ahorras {Math.round(duelo.ahorroPercent)} % en cada 100 g</p>
-      <svg viewBox="-44 -179 200 200" className="mx-auto mt-4 hidden min-h-0 flex-1 lg:block"><circle cx="56" cy="-79" r="98" fill="var(--color-percha)" /><Arroz peso={duelo.ganador === 'A' ? '5 lb' : '2 kg'} verde={duelo.ganador === 'A'} /></svg>
+      <svg viewBox="-44 -179 200 200" className="mx-auto mt-4 hidden min-h-0 flex-1 lg:block"><circle cx="56" cy="-79" r="98" fill="#fff" /><Arroz peso={duelo.ganador === 'A' ? '5 lb' : '2 kg'} destacado={duelo.ganador === 'A'} /></svg>
       <div className="mt-auto mb-5 space-y-3 rounded-2xl bg-white p-4 text-tinta">
         {LADOS.map((l) => {
           const lado = l === 'A' ? duelo.a : duelo.b
