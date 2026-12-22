@@ -93,7 +93,8 @@ body { @apply bg-niebla font-sans text-tinta antialiased; }
 .marco-rinde :is(input, textarea) { min-width: 0; }
 .marco-rinde :is(input, textarea)::placeholder { color: var(--color-gris); }
 .aviso-giro { display: none; }
-@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+/* El ancho mínimo evita avisos falsos si el teclado acorta una pantalla vertical. */
+@media (max-height: 500px) and (min-width: 480px) and (max-width: 1023px) and (orientation: landscape) and (pointer: coarse) {
   .aviso-giro { display: block; }
 }
 /* Rindi: flota de arriba abajo y parpadea (prefers-reduced-motion ya apaga las animaciones arriba). */

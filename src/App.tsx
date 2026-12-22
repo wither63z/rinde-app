@@ -80,7 +80,7 @@ export default function App() {
 
   return (
     <div className="marco-rinde mx-auto flex min-h-screen w-full min-w-0 max-w-md flex-col gap-5 px-4 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:max-w-6xl lg:pb-10 lg:pl-64 lg:pr-8 lg:pt-6">
-      <p className="aviso-giro rounded-xl bg-papel-aviso p-3 font-semibold text-aviso">Gira el teléfono en vertical para ver mejor los controles.</p>
+      {!entorno && <p className="aviso-giro rounded-xl bg-papel-aviso p-3 font-semibold text-aviso">Pon el teléfono en vertical. Si prefieres, puedes seguir usando Rinde así.</p>}
       <header className="flex items-center justify-between">
         <h1 className="flex items-center gap-2">
           {entorno ? <span aria-hidden="true" className="icono-rinde-nativo size-9 rounded-lg" /> :

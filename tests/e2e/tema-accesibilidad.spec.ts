@@ -37,13 +37,33 @@ for (const width of [375, 1440]) {
   })
 }
 
-test('aviso de orientación solo en teléfono horizontal', async ({ page }) => {
-  await page.setViewportSize({ width: 812, height: 375 })
-  await page.goto('/app/')
-  const aviso = page.getByText(/Gira el teléfono en vertical/)
-  await expect(aviso).toBeVisible()
-  await page.setViewportSize({ width: 375, height: 812 })
-  await expect(aviso).toBeHidden()
+test.describe('Orientación en un teléfono', () => {
+  test.use({ isMobile: true, hasTouch: true })
+  test('el aviso aparece en horizontal sin bloquear la app ni borrar el estado', async ({ page }) => {
+    await page.setViewportSize({ width: 812, height: 375 })
+    await page.goto('/app/')
+    const aviso = page.getByText('Pon el teléfono en vertical.', { exact: false })
+    await expect(aviso).toBeVisible()
+    await page.getByRole('button', { name: /usar dos fotos/i }).click()
+    const fotoB = page.getByLabel('Tomar foto del producto B', { exact: true })
+    await expect(fotoB).toBeAttached()
+    await page.setViewportSize({ width: 375, height: 812 })
+    await expect(aviso).toBeHidden()
+    await expect(fotoB).toBeAttached()
+    // El teclado puede dejar el área visible más ancha que alta.
+    await page.setViewportSize({ width: 375, height: 330 })
+    await expect(aviso).toBeHidden()
+  })
+})
+
+test.describe('Orientación en una ventana de escritorio', () => {
+  test.use({ isMobile: false, hasTouch: false })
+  test('no se muestra el aviso aun con una ventana horizontal baja', async ({ page }) => {
+    await page.setViewportSize({ width: 812, height: 375 })
+    await page.goto('/app/')
+    await expect(page.getByRole('main')).toBeVisible()
+    await expect(page.getByText('Pon el teléfono en vertical.', { exact: false })).toBeHidden()
+  })
 })
 
 test('Cuenta muestra las comparaciones y códigos locales y actualiza al limpiar', async ({ page }) => {

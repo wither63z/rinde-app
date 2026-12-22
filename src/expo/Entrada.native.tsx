@@ -3,7 +3,8 @@ import { AuthView } from '@clerk/expo/native-components'
 import { tokenCache } from '@clerk/expo/token-cache'
 import Constants, { ExecutionEnvironment } from 'expo-constants'
 import { useNetworkState } from 'expo-network'
-import { useCallback, useMemo, useState } from 'react'
+import * as ScreenOrientation from 'expo-screen-orientation'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useMontajeEstable } from './useMontajeEstable'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -75,6 +76,10 @@ function Contenido() {
 }
 
 export default function Entrada() {
+  useEffect(() => {
+    // Refuerza el ajuste nativo; no bloquees la app si el sistema no admite el giro fijo.
+    void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => undefined)
+  }, [])
   return (
     <View style={styles.lleno}>
       <SafeAreaView style={styles.fondo}><Contenido /></SafeAreaView>
