@@ -27,6 +27,6 @@ Notas:
 
 ## Configuración lista
 
-- `app.json`: `ios.bundleIdentifier = app.rinde.scanner`, `buildNumber = 1`, textos de permiso de cámara y fotos, `ITSAppUsesNonExemptEncryption = false`; `android.versionCode = 1`.
+- `app.json`: `ios.bundleIdentifier = app.rinde.scanner`, `buildNumber = 1`, textos de permiso de cámara y fotos, `ITSAppUsesNonExemptEncryption = false`; `android.versionCode = 2`.
 - `eas.json`: perfiles `development` (cliente de desarrollo, APK), `preview` (interna: APK e IPA ad hoc), `production` (AAB y App Store).
 - Landing: `ENLACES.iphone` en `landing/src/config.ts`. Al tener un enlace de TestFlight o App Store, ponerlo ahí y el botón lleva directo, sin rediseñar.

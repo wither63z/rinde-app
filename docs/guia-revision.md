@@ -34,20 +34,22 @@
 
 ## 5. Qué se prueba dónde
 
-| Comando | Qué cubre | Resultado del 21/12 |
+| Comando | Qué cubre | Resultado del 22/12 |
 | --- | --- | --- |
-| `npm run check` | typecheck, ≤ 150 líneas, 441 pruebas Vitest en 60 archivos (cálculo, lectura, repositorio, Radar, lista, memoria de precios, cupo de IA, vuelto, Worker, service worker, formato) y build | ✓ |
-| `npm run lint` | oxlint | ✓ sin errores (8 avisos) |
-| `npm run test:e2e` | Playwright con Gemini simulado, 20 archivos: escáner y errores de red, código de barras, lista, Radar, noticias, Rindi, tarjeta compartida, tema oscuro, accesibilidad y tamaños de pantalla | ✓ 54/54 (Chromium) |
+| `npm run check` | typecheck, ≤ 150 líneas, 497 pruebas Vitest en 67 archivos (cálculo, lectura, repositorio, Radar, lista, memoria de precios, cupo de IA, vuelto, Worker, service worker, formato) y build | ✓ |
+| `npm run lint` | oxlint | ✓ sin errores (35 avisos) |
+| `npm run test:e2e` | Playwright con Gemini simulado, 37 archivos: escáner y errores de red, código de barras, lista, Radar, noticias, Rindi, tarjeta compartida, tema oscuro, accesibilidad y tamaños de pantalla | ✓ 110/110 (Chromium) |
 | `npm run worker:check` | empaquetado del Worker (dry-run) | ✓ |
 | `bash supabase/pruebas/ejecutar.sh` | migraciones y permisos en PostgreSQL local, con un `auth.jwt()` simulado | ✓ 22 comprobaciones |
 | Android | Cámara real, modo avión real y permisos | No se repitió el 21/12. Emulador ✓ el 06/12 (Codex). **Teléfono físico: pendiente.** |
 
-En los PR hacia `main`, `.github/workflows/ci.yml` ejecuta `npm run check`, `npm run lint` y Playwright.
+En los PR hacia `main` y en cada cambio a `main`, `.github/workflows/ci.yml` ejecuta `npm run check`, `npm run lint` y Playwright.
 
 **Probado antes contra los servicios reales** (según `PROMPT_CODEX.md`): guardar escaneos en Supabase con token de Clerk y RLS, y leer etiquetas ficticias con Gemini por el Worker.
 
-**No probado:** la migración `0010` en la base real (no está aplicada: hasta entonces el Worker no envía el cupo restante y nadie puede retirar un reporte propio), `eliminarEscaneo` y `eliminarAlertaPropia` contra Supabase real, Storage y el hook de correos.
+La migración `0010` está aplicada en la base real desde el 22/12/2026; se comprobaron la política y los permisos.
+
+**No probado:** `eliminarEscaneo` y `eliminarAlertaPropia` contra Supabase real, Storage y el hook de correos.
 
 **Uso sin conexión:** el `sw.js` generado se instaló en Chromium (42 recursos) y `/app/` abrió con el servidor apagado.
 

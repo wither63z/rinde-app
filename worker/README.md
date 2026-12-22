@@ -26,7 +26,7 @@ No hace falta el Worker: `npm run dev` usa el servidor local de Vite (`server/ge
 
 ## Desplegar
 
-Requisitos: cuenta gratuita de Cloudflare y el proyecto Supabase con las migraciones 0001–0003 aplicadas.
+Requisitos: cuenta gratuita de Cloudflare y el proyecto Supabase con todas las migraciones de `supabase/migrations` aplicadas.
 
 1. En `worker/wrangler.toml`, completar `SUPABASE_URL` y añadir a `ALLOWED_ORIGINS` el dominio de la web publicada.
 2. Desde `worker/`:
@@ -41,10 +41,10 @@ Requisitos: cuenta gratuita de Cloudflare y el proyecto Supabase con las migraci
 3. En el `.env.production` de la app (solo valores publicables), poner la URL que imprime `wrangler deploy`:
 
    ```
-   VITE_GEMINI_ENDPOINT=https://rinde-gemini.<cuenta>.workers.dev/api/gemini/scan
+   EXPO_PUBLIC_GEMINI_ENDPOINT=https://rinde-gemini.<cuenta>.workers.dev/api/gemini/scan
    ```
 
-4. `npm run build` y, para el APK, `npm run cap:sync`.
+4. Publicar la web y la APK: ver [docs/publicar.md](../docs/publicar.md).
 
 ## Orígenes del APK
 

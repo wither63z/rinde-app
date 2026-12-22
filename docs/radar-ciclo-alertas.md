@@ -11,10 +11,10 @@ Guía: `docs/piloto-radar.md`. **Base local: no disponible** (sin Docker, `supab
 | Moderación en mock | `SavingsRadar.tsx` | El botón solo aparece con `isInspector` o el modo demo del mock; el mock no comprueba rol (el rol real lo hace RLS). |
 | Duplicados | `src/lib/deduplicarAlertas.test.ts` | **Resuelto en v2, en el dispositivo:** una sola tarjeta «Confirmado por N personas». |
 | Reportes equivocados («Ya no es así») | `tests/e2e/radar-duplicado.spec.ts` | **Resuelto en v2, en el dispositivo:** oculta la alerta solo para quien la descarta. |
-| Retirar un reporte propio pendiente | `eliminarAlertaPropia.test.ts` y SQL local | **Nuevo** en `0010` y en el repositorio. Falta el botón. |
+| Retirar un reporte propio pendiente | `eliminarAlertaPropia.test.ts` y SQL local | En `0010`, en el repositorio y en la app («Mis reportes»). |
 
 ## Bloqueos (al 21/12/2026)
 
-1. **Verificar vencidos en el servidor:** resuelto en `0010` (la política de update rechaza pendientes de más de 16 días). **Falta aplicar `0010` en la base real**; hasta entonces solo lo frena el cliente.
+1. **Verificar vencidos en el servidor:** resuelto en `0010` (la política de update rechaza pendientes de más de 16 días). Aplicada en la base real el 22/12/2026.
 2. **«Ya no es así» compartido entre personas:** necesita una tabla o contador nuevo → contrato SQL y tipos.
 3. **Probar RLS:** resuelto en local sin Docker con `supabase/pruebas/ejecutar.sh`. Falta repetirlo en una rama de Supabase autorizada.

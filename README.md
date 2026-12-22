@@ -49,7 +49,7 @@ La v1.0.0 fue el primer avance con las pantallas principales. La **v2.0.0** une 
 | useState / useEffect | Estado de pantallas y formularios; efectos para sesión, red y carga del Radar |
 | Releases | Etiquetas de `v1.0.0` a `v2.2.0`; las APK están en GitHub Releases |
 
-Probado el 21/12/2026: 441 tests unitarios, build, 54 pruebas en navegador con Playwright y 22 comprobaciones de permisos en una base PostgreSQL local. Pendiente de probar en un celular real: Expo Go con IA y el APK. Pendiente de aplicar en la base real: la migración `0010`.
+Probado el 22/12/2026: 497 tests unitarios, build, 110 pruebas en navegador con Playwright y 22 comprobaciones de permisos en una base PostgreSQL local. Pendiente de probar en un celular real: Expo Go con IA y el APK. La versión 2.3.0 está en `main` y falta publicarla: ver [docs/publicar.md](docs/publicar.md).
 
 ## ¿Cómo ejecutar el proyecto?
 
