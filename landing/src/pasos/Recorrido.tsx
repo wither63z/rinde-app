@@ -35,7 +35,7 @@ export function Recorrido() {
           const Pantalla = PANTALLAS[i]
           return (
             <li key={titulo} ref={(el) => { pasos.current[i] = el }} className="flex flex-col justify-center lg:min-h-[78vh]">
-              <span aria-hidden="true" className={`etiqueta-percha precio grid size-20 place-items-center text-6xl transition-transform duration-300 motion-reduce:transition-none lg:size-28 lg:text-8xl ${i === activo ? 'lg:-rotate-3' : 'lg:scale-75'}`}>{i + 1}</span>
+              <span aria-hidden="true" className={`precio grid size-20 place-items-center rounded-2xl bg-rinde text-6xl text-white transition-transform duration-300 motion-reduce:transition-none lg:size-28 lg:text-8xl ${i === activo ? 'lg:-rotate-3' : 'lg:scale-75'}`}>{i + 1}</span>
               <h3 className="titular mt-6 text-5xl text-balance lg:text-7xl">{titulo}</h3>
               <p className="mt-4 max-w-[30ch] text-xl text-gris">{texto}</p>
               {Pantalla && <div className="mt-7 lg:hidden"><Telefono><Pantalla /></Telefono></div>}

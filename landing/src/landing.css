@@ -33,11 +33,12 @@
 }
 
 /* Etiqueta de percha: la forma propia de Rinde. El borde inferior es el grosor del cartón. */
-@utility etiqueta-percha {
-  background: var(--color-percha);
-  color: var(--color-tinta);
-  border-radius: 6px;
-  box-shadow: 0 3px 0 #c9a300;
+
+/* Recibo de compra: papel blanco con el borde inferior dentado. */
+@utility recibo {
+  background: #fff;
+  filter: drop-shadow(0 10px 18px rgb(19 35 63 / .16));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 95% 100%, 90% calc(100% - 12px), 85% 100%, 80% calc(100% - 12px), 75% 100%, 70% calc(100% - 12px), 65% 100%, 60% calc(100% - 12px), 55% 100%, 50% calc(100% - 12px), 45% 100%, 40% calc(100% - 12px), 35% 100%, 30% calc(100% - 12px), 25% 100%, 20% calc(100% - 12px), 15% 100%, 10% calc(100% - 12px), 5% 100%, 0 calc(100% - 12px));
 }
 
 @utility precio {

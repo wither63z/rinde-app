@@ -7,6 +7,7 @@ import { Marca } from './Navegacion'
 import { Percha } from './productos/Percha'
 import { OportunidadEcuador } from './OportunidadEcuador'
 import { Seguridad } from './Seguridad'
+import { Trampas } from './Trampas'
 
 const PIE = [['#seguridad', 'Privacidad'], [`${ENLACES.repo}/issues`, 'Soporte'], [ENLACES.repo, 'Código en GitHub']] as const
 
@@ -15,11 +16,12 @@ export function Landing() {
     <>
       <Hero />
       <main id="contenido">
+        <Trampas />
         <OportunidadEcuador />
         <ComoFunciona />
         <Funciones />
         <Seguridad />
-        <section aria-labelledby="cierre" className="bg-percha pt-16 md:pt-28">
+        <section aria-labelledby="cierre" className="bg-rinde pt-16 text-white md:pt-28">
           <div className="mx-auto max-w-7xl px-5">
             <h2 id="cierre" className="titular max-w-[16ch] text-[clamp(2.75rem,7vw,5.75rem)] text-balance">
               La próxima vez que veas «oferta», compara primero.

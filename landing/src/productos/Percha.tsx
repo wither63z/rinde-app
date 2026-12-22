@@ -14,7 +14,7 @@ const FILA: readonly (readonly [x: number, ancho: number, precio: number, Envase
 export function Etiqueta({ x, precio }: { x: number; precio: number }) {
   return (
     <g transform={`translate(${x} 0)`}>
-      <rect x="-42" y="4" width="84" height="38" rx="4" fill="var(--color-percha)" stroke="#fff" strokeWidth="2" />
+      <rect x="-42" y="4" width="84" height="38" rx="4" fill="var(--color-percha)" stroke={TINTA} strokeWidth="2" />
       <Letras x={0} y={32} t={25}>{dinero(precio)}</Letras>
     </g>
   )
@@ -27,8 +27,8 @@ export function Percha({ className = '' }: { className?: string }) {
       {FILA.map(([x, , , Envase], i) => (
         <g key={x} transform={`translate(${x} 0)`}><g className="envase" style={{ animationDelay: `${i * 55}ms` }}>{Envase}</g></g>
       ))}
-      <rect y="-1" width="1600" height="52" fill={TINTA} />
-      <rect y="-1" width="1600" height="4" fill="#fff" opacity=".25" />
+      <rect y="-1" width="1600" height="54" fill="#fff" />
+      <path d="M0 0H1600" stroke={TINTA} strokeWidth="4" />
       {FILA.map(([x, ancho, precio]) => <Etiqueta key={x} x={x + ancho / 2} precio={precio} />)}
     </svg>
   )

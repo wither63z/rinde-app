@@ -3,7 +3,7 @@ import { Encabezado } from './Encabezado'
 
 export function Funciones() {
   return (
-    <section aria-labelledby="ecosistema" className="bg-white py-14 md:py-24">
+    <section aria-labelledby="ecosistema" className="bg-niebla py-14 md:py-24">
       <div className="mx-auto max-w-7xl px-5">
         <Encabezado titulo="Toda la compra en una sola app" id="ecosistema" />
         <EcosistemaTabs />

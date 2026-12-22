@@ -12,3 +12,15 @@ export const DUELO = evaluarDuelo({
   promo: { A: SIN_PROMO, B: SIN_PROMO }, iva: { A: IVA_INCLUIDO, B: IVA_INCLUIDO },
   historial: { scans: [], alertas: [] },
 })
+
+/** Dos jugos ficticios de la portada: el envase grande cuesta más por la misma cantidad. */
+export const JUGOS = {
+  A: { product_name: 'Jugo 1 L', price: 1.8, quantity: 1, unidad: 'l' },
+  B: { product_name: 'Jugo 2 L', price: 3.9, quantity: 2, unidad: 'l' },
+} as const
+
+export const DUELO_JUGOS = evaluarDuelo({
+  productoA: JUGOS.A, productoB: JUGOS.B,
+  promo: { A: SIN_PROMO, B: SIN_PROMO }, iva: { A: IVA_INCLUIDO, B: IVA_INCLUIDO },
+  historial: { scans: [], alertas: [] },
+})

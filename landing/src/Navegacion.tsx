@@ -24,11 +24,11 @@ export function Navegacion() {
       <ul className="hidden gap-1 md:flex">
         {SECCIONES.map(([href, texto]) => (
           <li key={href}>
-            <a href={href} className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-white/50">{texto}</a>
+            <a href={href} className="inline-flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-white/15 focus-visible:outline-white">{texto}</a>
           </li>
         ))}
       </ul>
-      <a href={ENLACES.app} className="inline-flex min-h-11 items-center rounded-lg bg-tinta px-4 font-semibold text-white hover:bg-[#1f3560]">
+      <a href={ENLACES.app} className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold text-tinta hover:bg-niebla focus-visible:outline-white">
         Abrir Rinde
       </a>
     </nav>

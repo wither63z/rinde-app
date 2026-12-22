@@ -10,16 +10,16 @@ export function Descargas({ pie = false }: { pie?: boolean }) {
     <div className="flex flex-col gap-2">
       <div data-accesos className="grid gap-3 sm:flex">
         <a href={ENLACES.app} aria-label={pie ? 'Probar en el navegador (pie de página)' : undefined}
-          className={`${BASE} bg-tinta text-white hover:bg-[#1f3560]`}>
+          className={`${BASE} bg-white text-tinta hover:bg-niebla focus-visible:outline-white`}>
           Probar en el navegador
         </a>
         {ENLACES.apk ? (
-          <a href={ENLACES.apk} aria-label={pie ? 'Descargar APK Android (pie de página)' : undefined} className={`${BASE} border-2 border-tinta text-tinta hover:bg-white/60`}>
+          <a href={ENLACES.apk} aria-label={pie ? 'Descargar APK Android (pie de página)' : undefined} className={`${BASE} border-2 border-white text-white hover:bg-white/15 focus-visible:outline-white`}>
             Descargar APK Android
           </a>
         ) : (
           <button type="button" disabled aria-describedby={motivo}
-            className={`${BASE} cursor-not-allowed border-2 border-dashed border-tinta text-tinta`}>
+            className={`${BASE} cursor-not-allowed border-2 border-dashed border-white text-white`}>
             APK Android: pronto
           </button>
         )}

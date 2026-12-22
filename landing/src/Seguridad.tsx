@@ -16,7 +16,7 @@ const INSTALAR = [
 
 export function Seguridad() {
   return (
-    <section aria-labelledby="seguridad" className="bg-niebla py-14 md:py-24">
+    <section aria-labelledby="seguridad" className="bg-white py-14 md:py-24">
       <div className="mx-auto max-w-7xl px-5">
         <Encabezado titulo="Una cuenta en la que puedes confiar" id="seguridad" />
 
@@ -35,7 +35,7 @@ export function Seguridad() {
             <ul className="mt-6 space-y-5">
               {EQUIPO.map((p) => (
                 <li key={p.nombre} className="flex items-center gap-4">
-                  <span aria-hidden="true" className="etiqueta-percha precio grid size-16 shrink-0 place-items-center text-4xl">{p.nombre[0]}</span>
+                  <span aria-hidden="true" className="precio grid size-16 shrink-0 place-items-center rounded-full bg-rinde text-4xl text-white">{p.nombre[0]}</span>
                   <div>
                     <p className="text-xl font-bold">{p.nombre}</p>
                     <p className="text-gris">{p.rol}</p>

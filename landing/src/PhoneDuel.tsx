@@ -30,10 +30,10 @@ export function PhoneDuel() {
 
   return (
     <figure className="mx-auto w-full max-w-[420px]">
-      <div role="group" aria-label="Elegir ejemplo" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-white p-1">
+      <div role="group" aria-label="Elegir ejemplo" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-niebla p-1">
         {CASOS_DEMO.map((c) => (
           <button key={c.id} type="button" aria-pressed={c.id === caso.id} onClick={() => elegir(c)}
-            className={`min-h-12 rounded-lg px-1.5 text-sm leading-tight font-semibold transition-colors motion-reduce:transition-none ${c.id === caso.id ? 'bg-tinta text-white' : 'text-tinta hover:bg-niebla'}`}>
+            className={`min-h-12 rounded-lg px-1.5 text-sm leading-tight font-semibold transition-colors motion-reduce:transition-none ${c.id === caso.id ? 'bg-tinta text-white' : 'text-tinta hover:bg-white'}`}>
             {c.boton}
           </button>
         ))}
