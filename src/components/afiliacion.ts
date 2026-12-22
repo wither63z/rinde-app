@@ -1,4 +1,5 @@
 import { ajustesDesde, evaluarConAjustes, type AjustesProducto } from '../lib/ajustesProducto'
+import { TASAS_IVA, TIPOS_PROMO, type ConfigIva, type Promo } from '../lib/promosIva'
 import { esUnidadLocal } from '../lib/unidadesEcuador'
 import { CLAVE_BORRADOR, guardarBorrador } from '../services/borradorManual'
 
@@ -24,24 +25,57 @@ export function evaluarAfiliacion(datos: Entrada[0], par: Par, historial?: Entra
   return evaluarConAjustes({ A: a.producto, B: b.producto }, { A: a.ajuste, B: b.ajuste }, historial, marcas)
 }
 
-// El borrador base solo conserva unidades normalizadas. Guardar la presentación en la misma clave.
+function esRegistro(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === 'object' && valor !== null && !Array.isArray(valor)
+}
+
+function ivaDelBorrador(valor: unknown, base: ConfigIva): ConfigIva {
+  if (!esRegistro(valor)) return base
+  const tasa = TASAS_IVA.find(t => t === valor.tasa)
+  return tasa !== undefined && typeof valor.incluido === 'boolean' ? { tasa, incluido: valor.incluido } : base
+}
+
+function cantidadDelPaquete(n: unknown) {
+  return typeof n === 'number' && Number.isSafeInteger(n) && n >= 1 ? n : Number.NaN
+}
+
+function totalDelPaquete(total: unknown) {
+  return typeof total === 'number' && Number.isFinite(total) && total > 0 ? total : Number.NaN
+}
+
+function promoDelBorrador(valor: unknown, base: Promo): Promo {
+  if (!esRegistro(valor)) return base
+  const tipo = TIPOS_PROMO.find(t => t === valor.tipo)
+  if (tipo === undefined) return base
+  if (tipo !== 'lleva_n_por_x') return { tipo }
+  // Mantén seleccionada una oferta incompleta, pero el comparador no puede usarla.
+  return { tipo, n: cantidadDelPaquete(valor.n), precioTotal: totalDelPaquete(valor.precioTotal) }
+}
+
+function extraDelBorrador({ unidad, descuento, promo, iva }: Ajuste) {
+  const p = promoDelBorrador(promo, { tipo: 'ninguna' })
+  const datos = p.tipo === 'lleva_n_por_x'
+    ? { tipo: p.tipo, n: Number.isFinite(p.n) ? p.n : null, precioTotal: Number.isFinite(p.precioTotal) ? p.precioTotal : null }
+    : p
+  return { unidad, descuento: descuentos.find(d => d === descuento), iva: ivaDelBorrador(iva, ajustesDesde(undefined).iva), promo: datos }
+}
+
+/** Un solo guardado: el formulario y sus ajustes no pueden quedar desincronizados. */
 export function guardarManual(valores: unknown, par: Par) {
-  guardarBorrador(valores)
-  try {
-    const raw = localStorage.getItem(CLAVE_BORRADOR)
-    if (!raw) return
-    const extra = ({ unidad, descuento }: Ajuste) => ({ unidad, descuento })
-    localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ ...JSON.parse(raw), A: extra(par.A), B: extra(par.B) }))
-  } catch { /* El almacenamiento puede estar desactivado. */ }
+  guardarBorrador(valores, { A: extraDelBorrador(par.A), B: extraDelBorrador(par.B) })
 }
 
 export function recuperar(lado: keyof Par, base: ReturnType<typeof ajustesDesde>): Ajuste {
   try {
-    const valor: unknown = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) ?? '{}')[lado]
-    if (valor && typeof valor === 'object' && 'unidad' in valor && typeof valor.unidad === 'string' && esUnidadLocal(valor.unidad)) {
-      const descuento = descuentos.find(d => 'descuento' in valor && valor.descuento === d)
-      return { ...base, unidad: valor.unidad, descuento }
+    const datos: unknown = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) ?? '{}')
+    if (!esRegistro(datos) || !esRegistro(datos[lado])) return base
+    const valor = datos[lado]
+    return {
+      ...base,
+      unidad: typeof valor.unidad === 'string' && esUnidadLocal(valor.unidad) ? valor.unidad : base.unidad,
+      descuento: descuentos.find(d => valor.descuento === d),
+      iva: ivaDelBorrador(valor.iva, base.iva),
+      promo: promoDelBorrador(valor.promo, base.promo),
     }
-  } catch { /* Sin borrador válido. */ }
-  return base
+  } catch { return base }
 }
