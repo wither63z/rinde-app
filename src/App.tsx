@@ -13,7 +13,7 @@ import { SkeletonPantalla } from './features/shell/SkeletonPantallas'
 import { useEntornoExpo } from './expo/entorno'
 import { supabase } from './services/supabaseClient'
 import { BarraInferior, type Destino } from './features/shell/BarraInferior'
-import { CasosOffline } from './features/shell/CasosOffline'
+import { CasosOffline, type PlantillaManual } from './features/shell/CasosOffline'
 import { moduloActivo } from './features/shell/featureRegistry'
 import { EstadoApp } from './features/shell/EstadoApp'
 import { useAplicarPreferencias } from './features/shell/useAplicarPreferencias'
@@ -48,7 +48,7 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0) }, [tab])
   const [preguntaRindi, setPreguntaRindi] = useState('')
   useEffect(() => alPedirRindi((p) => { setPreguntaRindi(p); setTab('rindi') }), [])
-  const [draft, setDraft] = useState<{ products: readonly Partial<ProductInput>[]; category?: Category }>({ products: [] })
+  const [draft, setDraft] = useState<{ products: readonly Partial<ProductInput>[]; category?: Category; plantilla?: PlantillaManual }>({ products: [] })
   useAplicarPreferencias()
   useVibracionToques()
   const onlineWeb = useOnline()
@@ -99,13 +99,13 @@ export default function App() {
         {tab === 'escaner' && (
           <div className="space-y-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 lg:space-y-0">
             <ScannerScreen onAjusteManual={openManual} onSignIn={() => setTab('cuenta')} onAbrirRadar={() => setTab('radar')} />
-            {moduloActivo('casos_sin_internet') && <CasosOffline onProbar={openManual} />}
+            {moduloActivo('casos_sin_internet') && <CasosOffline onAbrir={plantilla => { setDraft({ products: [], plantilla }); setTab('manual') }} />}
           </div>
         )}
         {tab === 'manual' && (
           <div className="space-y-4">
             <button type="button" onClick={() => setTab('escaner')} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Volver al Escáner</button>
-            <ManualComparisonPage initialProducts={draft.products} initialCategory={draft.category} />
+            <ManualComparisonPage initialProducts={draft.products} initialCategory={draft.category} initialTemplate={draft.plantilla} />
           </div>
         )}
         {tab === 'radar' && <SavingsRadar historial={historial} key={user?.id ?? 'guest'} isInspector={isInspector}

@@ -21,6 +21,7 @@ import { CampoProductoManual } from './CampoProductoManual'
 import { ResultadoComparacion } from './ResultadoComparacion'
 import { vibrar } from '../services/vibracion'
 import { GuardarManual } from './GuardarManual'
+import type { PlantillaManual } from '../features/shell/CasosOffline'
 
 type Clave = 'productA' | 'productB'
 
@@ -29,12 +30,13 @@ const conNombres = z.preprocess(rellenarNombres, manualCompareSchema) as unknown
 
 interface Props {
   initialCategory?: Category
+  initialTemplate?: PlantillaManual
   initialProducts?: readonly Partial<ProductInput>[]
   onSave?: (products: ManualCompareInput, category: Category) => Promise<void>
 }
 
 // Entrada: productos manuales o extraídos. Proceso: validar y evaluar con unidad local, IVA y promo. Salida: veredicto y guardado opcional.
-export function ManualCompareForm({ initialProducts, initialCategory, onSave }: Props) {
+export function ManualCompareForm({ initialProducts, initialCategory, initialTemplate, onSave }: Props) {
   // Lo que viene del Escáner manda; si no, se recupera el borrador del pasillo.
   const [inicial] = useState(() => (initialProducts?.length ? initialProducts : (() => { const b = leerBorrador(); return b ? [b.productA, b.productB] : undefined })()))
   const [category, setCategory] = useState<Category>(initialCategory ?? 'otro')
@@ -44,7 +46,9 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
     const iva = initialCategory ? undefined : ivaPreferido()
     const A = ajustesDesde(inicial?.[0]?.unit, iva)
     const B = ajustesDesde(inicial?.[1]?.unit, iva)
-    return initialProducts?.length ? { A, B } : { A: recuperar('A', A), B: recuperar('B', B) }
+    if (initialProducts?.length) return { A, B }
+    const a = recuperar('A', A)
+    return { A: initialTemplate === '3x2' ? { ...a, promo: { tipo: '3x2' } } : a, B: recuperar('B', B) }
   })
   const { register, control, handleSubmit, formState, setError, clearErrors, getValues, reset, setValue } = useForm<ManualCompareInput>({
     resolver: zodResolver(conNombres),
@@ -56,7 +60,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
   })
   const valores = useWatch({ control })
   useEffect(() => { guardarManual(valores, ajustes) }, [valores, ajustes])
-  const [rendimiento, cambiar] = useState(SIN_RENDIMIENTO)
+  const [rendimiento, cambiar] = useState(() => initialTemplate === 'usos' ? { ...SIN_RENDIMIENTO, base: 'usos' as const } : SIN_RENDIMIENTO)
   const a = valores.productA ?? {}
   const b = valores.productB ?? {}
   const estimado = rendimiento.base !== 'contenido' || requiereRendimiento(a, b, ajustes)

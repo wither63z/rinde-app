@@ -1,12 +1,26 @@
+import { useEffect, useRef } from 'react'
+import type { PlantillaManual } from '../features/shell/CasosOffline'
 import { ManualCompareForm } from '../components/ManualCompareForm'
 import { calculateRealCost } from '../lib/calculateRealCost'
 import type { Category, ManualCompareInput, ProductInput } from '../schemas/rinde.schemas'
 import { obtenerRepositorio } from '../features/radar/repositorioRadar'
 
-export function ManualComparisonPage({ initialProducts, initialCategory }: {
+export function ManualComparisonPage({ initialProducts, initialCategory, initialTemplate }: {
   initialCategory?: Category
+  initialTemplate?: PlantillaManual
   initialProducts?: readonly Partial<ProductInput>[]
 }) {
+  const caja = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!initialTemplate) return
+    // Enfocar después de que la navegación vuelva al inicio de la pantalla.
+    const cuadro = requestAnimationFrame(() => {
+      const selector = initialTemplate === 'usos' ? 'select[aria-label="Comparar por"]'
+        : initialTemplate === '3x2' ? 'select[aria-label="¿Tiene promoción? Producto A"]' : 'input[name="productA.price"]'
+      caja.current?.querySelector<HTMLElement>(selector)?.focus()
+    })
+    return () => cancelAnimationFrame(cuadro)
+  }, [initialTemplate])
   async function save({ productA, productB }: ManualCompareInput, category: Category) {
     const result = calculateRealCost(productA, productB)
     if (!result.ok) throw new Error(result.message)
@@ -25,5 +39,6 @@ export function ManualComparisonPage({ initialProducts, initialCategory }: {
     }
   }
 
-  return <ManualCompareForm initialProducts={initialProducts} initialCategory={initialCategory} onSave={save} />
+  return <div ref={caja}><ManualCompareForm initialProducts={initialProducts} initialCategory={initialCategory}
+    initialTemplate={initialTemplate} onSave={save} /></div>
 }

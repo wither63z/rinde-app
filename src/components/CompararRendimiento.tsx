@@ -73,7 +73,7 @@ export function CompararRendimiento({ a, b, ajustes, valor, cambiar }: Props) {
         <>
           <p className="text-sm text-gris">{base === 'peso'
             ? 'Usa solo el peso neto declarado. No indica cuánto dura ni la cantidad de producto activo. Usa coma o punto decimal, sin separador de miles. No convertimos mililitros a gramos.'
-            : 'Indica cuántos usos rinde cada envase según tu experiencia o la etiqueta. Una unidad física puede rendir varios usos.'}</p>
+            : 'El costo por uso es aproximado. Indica cuántos usos rinde cada envase según tu experiencia o la etiqueta.'}</p>
           <div className="grid grid-cols-2 gap-3">
             {(['A', 'B'] as const).map(lado => {
               const peso = base === 'peso' && gramos(lado === 'A' ? a : b, ajustes[lado])
