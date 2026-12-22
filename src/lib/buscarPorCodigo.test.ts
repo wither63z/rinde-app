@@ -35,6 +35,21 @@ describe('buscarPorCodigo', () => {
     const r = buscarPorCodigo(reg.codigo, [scan('2026-05-09T12:00:00Z', 2.2), scan('2026-05-01T12:00:00Z', 1.5)], [reg], AHORA)
     expect(r).toMatchObject({ precio: 2.2, fechaTexto: 'ayer', origen: 'duelo' })
   })
+  it('no mezcla dos tamaños con el mismo nombre y unidad', () => {
+    const otro = { ...reg, codigo: '96385074', cantidad: 250, ultimoPrecio: 1.2 }
+    const nuevo = scan('2026-05-09T12:00:00Z', 2.2)
+    expect(buscarPorCodigo(otro.codigo, [nuevo], [reg, otro], AHORA)).toMatchObject({
+      precio: 1.2, cantidad: 250, origen: 'codigo',
+    })
+    expect(buscarPorCodigo(reg.codigo, [nuevo], [reg, otro], AHORA)).toMatchObject({
+      precio: 2.2, cantidad: 400, origen: 'duelo',
+    })
+  })
+  it('no elige un precio arbitrario al encontrar ofertas distintas del mismo tamaño', () => {
+    const nuevo = scan('2026-05-09T12:00:00Z', 2.2)
+    nuevo.product_b = { ...nuevo.product_a, price: 1.8 }
+    expect(buscarPorCodigo(reg.codigo, [nuevo], [reg], AHORA)).toMatchObject({ precio: 2, origen: 'codigo' })
+  })
   it('código desconocido → null', () => expect(buscarPorCodigo('96385074', [], [reg], AHORA)).toBeNull())
 })
 

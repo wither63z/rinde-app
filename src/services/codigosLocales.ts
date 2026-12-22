@@ -1,3 +1,4 @@
+import { productoDePresentacion } from '../lib/buscarPorCodigo'
 import { normalizeText } from '../lib/normalizeText'
 import { registroCodigoSchema, type RegistroCodigo } from '../schemas/codigos.schemas'
 import type { NewScan } from '../types/repositorio'
@@ -30,15 +31,15 @@ export function guardarCodigo(d: Omit<RegistroCodigo, 'nombreNormalizado' | 'fec
   return r.data
 }
 
-/** Al guardar un duelo, refresca el precio de los códigos cuyo producto coincide por nombre y unidad. */
+/** Al guardar un duelo, refresca el precio de los códigos cuyo producto coincide por nombre, unidad y cantidad. */
 export function actualizarCodigosDesdeDuelo(scan: NewScan, ahora = new Date()): number {
   if (typeof localStorage === 'undefined') return 0
   let cambios = 0
   const lista = leerCodigos().map((c) => {
-    const p = [scan.product_a, scan.product_b].find((x) => normalizeText(x.product_name).trim() === c.nombreNormalizado && x.unit === c.unidad)
+    const p = productoDePresentacion(c, scan)
     if (!p) return c
     cambios++
-    return { ...c, ultimoPrecio: p.price, cantidad: p.quantity, fecha: ahora.toISOString() }
+    return { ...c, ultimoPrecio: p.price, fecha: ahora.toISOString() }
   })
   if (cambios) escribir(lista)
   return cambios

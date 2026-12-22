@@ -1,6 +1,6 @@
 import { TecladoDecimal } from './Decimal'
 import { CompararRendimiento } from './CompararRendimiento'
-import { requiereRendimiento, SIN_RENDIMIENTO } from './rendimiento'
+import { requiereRendimiento, SIN_RENDIMIENTO, type Rendimiento } from './rendimiento'
 import ArrowLeftRight from 'lucide-react/icons/arrow-left-right'
 import Eraser from 'lucide-react/icons/eraser'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -40,7 +40,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
   // Lo que viene del Escáner manda; si no, se recupera el borrador del pasillo.
   const [inicial] = useState(() => (initialProducts?.length ? initialProducts : (() => { const b = leerBorrador(); return b ? [b.productA, b.productB] : undefined })()))
   const [category, setCategory] = useState<Category>(initialCategory ?? 'otro')
-  const [deshacer, setDeshacer] = useState<{ valores: ManualCompareInput; ajustes: Par } | null>(null)
+  const [deshacer, setDeshacer] = useState<{ valores: ManualCompareInput; ajustes: Par; rendimiento: Rendimiento } | null>(null)
   const [ajustes, setAjustes] = useState<Par>(() => {
     // El historial guarda precios finales. Evitar que se vuelva a sumar el IVA.
     const iva = initialCategory ? undefined : ivaPreferido()
@@ -91,7 +91,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
   }
 
   const limpiar = () => {
-    setDeshacer({ valores: getValues(), ajustes })
+    setDeshacer({ valores: getValues(), ajustes, rendimiento })
     cambiar(SIN_RENDIMIENTO)
     borrarBorrador()
     reset({ productA: { unit: 'g' }, productB: { unit: 'g' } })
@@ -124,7 +124,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
       </div>
       <TecladoDecimal>
       <BarraDeshacer mensaje={deshacer ? 'Quitaste los dos productos del formulario.' : null} onCerrar={cerrarDeshacer}
-        onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores); setAjustes(deshacer.ajustes); setDeshacer(null) }} />
+        onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores); setAjustes(deshacer.ajustes); cambiar(deshacer.rendimiento); setDeshacer(null) }} />
       <div className="grid gap-4 md:grid-cols-2">
         <CampoProductoManual clave="productA" onCantidad={n => setValue('productA.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}
           onAjustes={(n) => cambiarAjustes('A', n)} costo={costo('a')} />
