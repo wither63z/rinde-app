@@ -70,7 +70,7 @@ export function BarraInferior({ actual, onIr, insignias = {}, conRindi = false }
           </span>
           Escáner
         </button>
-        <ul className={conRindi || actual === 'rindi' ? 'flex' : 'flex pr-14'}>
+        <ul className="flex">
           <Boton item={CUENTA} actual={actual} onIr={onIr} insignia={insignias.cuenta} />
         </ul>
       </div>

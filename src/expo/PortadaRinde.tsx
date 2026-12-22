@@ -43,5 +43,6 @@ export function PortadaRinde() {
 const estilos = StyleSheet.create({
   portada: { backgroundColor: '#13233f', alignItems: 'center', justifyContent: 'center' },
   logo: { width: 200, height: 200 },
-  indicador: { marginTop: 24 },
+  // Fuera del flujo: así el logo queda en el centro exacto y no salta al salir de la portada nativa.
+  indicador: { position: 'absolute', top: '50%', marginTop: 124, alignSelf: 'center' },
 })
