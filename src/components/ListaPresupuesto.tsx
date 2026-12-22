@@ -23,7 +23,7 @@ const boton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl
 interface Props {
   lista: ListaCompra
   onPresupuesto: (usd: number) => void
-  onAgregar: (item: NuevoItem) => void
+  onAgregar: (item: NuevoItem) => string | null
   onQuitar: (id: string) => void
   /** Corrige el previsto (pendiente) o lo pagado en caja (comprado). */
   onPrecio: (id: string, usd: number) => void

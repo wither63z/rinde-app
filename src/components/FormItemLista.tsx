@@ -9,9 +9,10 @@ const control = 'block h-11 w-full min-w-0 rounded-xl border border-borde-contro
 const etiqueta = 'block min-w-0 space-y-1 text-xs font-semibold text-gris'
 
 /** Agregar un ítem a mano con etiquetas opcionales; ciudad y local arrancan con los habituales de Cuenta. */
-export function FormItemLista({ onAgregar, habitual }: { onAgregar: (item: NuevoItem) => void; habitual?: { ciudad: string; local: TipoLocal | null } }) {
+export function FormItemLista({ onAgregar, habitual }: { onAgregar: (item: NuevoItem) => string | null; habitual?: { ciudad: string; local: TipoLocal | null } }) {
   const [nombre, setNombre] = useState('')
   const [precio, setPrecio] = useState('')
+  const [error, setError] = useState<string | null>(null)
   const [ciudad, setCiudad] = useState(habitual?.ciudad ?? '')
   const [local, setLocal] = useState<string>(habitual?.local ?? '')
   const [marca, setMarca] = useState('')
@@ -23,12 +24,14 @@ export function FormItemLista({ onAgregar, habitual }: { onAgregar: (item: Nuevo
     if (!valido) return
     const tipo = TIPOS_LOCAL.find((t) => t === local)
     const pago = MARCAS_PAGO.find((m) => m === marca)
-    onAgregar({
+    const rechazo = onAgregar({
       nombre: nombre.trim(), precio: valor, ahorro: 0,
       ...(ciudad.trim() ? { ciudad: ciudad.trim() } : {}),
       ...(tipo ? { local: tipo } : {}),
       ...(pago ? { marca: pago } : {}),
     })
+    setError(rechazo)
+    if (rechazo) return
     setNombre('')
     setPrecio('')
   }
@@ -37,7 +40,7 @@ export function FormItemLista({ onAgregar, habitual }: { onAgregar: (item: Nuevo
     <form onSubmit={enviar} className="grid grid-cols-2 gap-2">
       <label className={`${etiqueta} col-span-2`}>
         Producto
-        <input className={control} value={nombre} maxLength={120} onChange={(e) => setNombre(e.target.value)} placeholder="Ej.: Arroz 1 kg" />
+        <input className={control} value={nombre} maxLength={120} onChange={(e) => { setNombre(e.target.value); setError(null) }} placeholder="Ej.: Arroz 1 kg" />
       </label>
       <label className={etiqueta}>
         Precio (USD)
@@ -65,6 +68,7 @@ export function FormItemLista({ onAgregar, habitual }: { onAgregar: (item: Nuevo
       <button type="submit" disabled={!valido} className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-niebla font-semibold text-tinta disabled:opacity-50">
         <Plus aria-hidden="true" size={18} /> Agregar a la lista
       </button>
+      {error && <p role="alert" className="col-span-2 text-sm font-medium text-oferta">{error}</p>}
     </form>
   )
 }

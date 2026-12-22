@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ListaPresupuesto } from '../../components/ListaPresupuesto'
 import {
-  agregarItem, cambiarPrecio, desmarcarComprado, fijarPresupuesto, limpiarComprados, marcarComprado, quitarItem,
+  cambiarPrecio, desmarcarComprado, fijarPresupuesto, limpiarComprados, marcarComprado, quitarItem,
 } from '../../lib/listaCompra'
 import { exportarTexto, importarTexto } from '../../lib/listaTexto'
 import { listaCompraSchema, type ListaCompra } from '../../schemas/listaCompra.schemas'
-import { actualizarLista, EVENTO_LISTA, guardarLista, leerLista, nuevoIdItem } from '../../services/listaLocal'
+import { actualizarLista, agregarALista, EVENTO_LISTA, guardarLista, leerLista, nuevoIdItem } from '../../services/listaLocal'
 import { leerPreferencias } from '../../services/preferenciasLocal'
 
 type Eliminado = { item: ListaCompra['items'][number]; indice: number }
@@ -33,8 +33,9 @@ export function BloqueLista() {
     const nueva = f(previa)
     const restantes = new Set(nueva.items.map(i => i.id))
     const eliminados = previa.items.flatMap((item, indice) => restantes.has(item.id) ? [] : [{ item, indice }])
-    guardarLista(nueva)
-    setLista(nueva)
+    const guardado = guardarLista(nueva)
+    if (!guardado.ok) return
+    setLista(guardado.lista)
     setDeshacer(eliminados.length ? { eliminados, mensaje } : null)
   }
   const cerrar = useCallback(() => setDeshacer(null), [])
@@ -45,7 +46,12 @@ export function BloqueLista() {
       lista={lista}
       habitual={habitual}
       onPresupuesto={(usd) => cambiar((l) => fijarPresupuesto(l, usd))}
-      onAgregar={(item) => cambiar((l) => agregarItem(l, item, nuevoIdItem()))}
+      onAgregar={(item) => {
+        const resultado = agregarALista(item)
+        if (!resultado.ok) return resultado.mensaje
+        setLista(resultado.lista)
+        return null
+      }}
       onQuitar={(id) => borrar((l) => quitarItem(l, id), `Quitaste ${nombreDe(id)}.`)}
       onPrecio={(id, usd) => cambiar((l) => (l.items.find((i) => i.id === id)?.pagado === undefined
         ? cambiarPrecio(l, id, usd) : marcarComprado(l, id, usd)))}
@@ -81,8 +87,9 @@ export function BloqueLista() {
       onImportar={(texto) => {
         const r = importarTexto(texto, () => nuevoIdItem())
         if (!r.ok) return r.mensaje
-        guardarLista(r.lista)
-        setLista(r.lista)
+        const resultado = guardarLista(r.lista)
+        if (!resultado.ok) return resultado.mensaje
+        setLista(resultado.lista)
         setDeshacer(null)
         return null
       }}

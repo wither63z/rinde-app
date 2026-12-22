@@ -27,10 +27,12 @@ export const itemListaSchema = z.object({
 export type ItemLista = z.infer<typeof itemListaSchema>
 export type NuevoItem = Omit<ItemLista, 'id'>
 
+export const LIMITE_ITEMS_LISTA = 200
+
 export const listaCompraSchema = z.object({
   version: z.literal(1),
   /** Tope de presupuesto en USD (0 = sin tope). */
   presupuesto: z.number().finite().nonnegative(),
-  items: z.array(itemListaSchema).max(200),
+  items: z.array(itemListaSchema).max(LIMITE_ITEMS_LISTA),
 })
 export type ListaCompra = z.infer<typeof listaCompraSchema>

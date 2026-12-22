@@ -11,8 +11,8 @@ import { ivaPreferido } from '../../services/preferenciasLocal'
 import { conDescuento, evaluarAfiliacion, type Par, type Ajuste } from '../../components/afiliacion'
 import { aProductoDuelo, ajustesDesde, hayAjustes } from '../../lib/ajustesProducto'
 import { CATEGORIES, categorySchema, type AiProductExtraction, type Category } from '../../schemas/rinde.schemas'
-import { agregarItem, itemDesdeDuelo } from '../../lib/listaCompra'
-import { actualizarLista, nuevoIdItem } from '../../services/listaLocal'
+import { itemDesdeDuelo } from '../../lib/listaCompra'
+import { agregarALista } from '../../services/listaLocal'
 import { obtenerRepositorio } from '../radar/repositorioRadar'
 import { AvisoReduflacion } from './AvisoReduflacion'
 import { EvaluacionAjustada } from './EvaluacionAjustada'
@@ -42,6 +42,7 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
   const [estado, setEstado] = useState<'listo' | 'guardando' | 'guardado'>('listo')
   const [error, setError] = useState<string | null>(null)
   const [enLista, setEnLista] = useState(false)
+  const [errorLista, setErrorLista] = useState<string | null>(null)
   const [ajustes, setAjustes] = useState<Par>(() => ({ A: ajustesDesde(a?.unit, ivaPreferido()), B: ajustesDesde(b?.unit, ivaPreferido()) }))
   // Se compara contra lo cargado antes de guardar este duelo (no contra sí mismo).
   const [base] = useState(() => ({ scans: datos.scans, alertas: datos.alertas }))
@@ -61,8 +62,9 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
   const ganadorLista = ev?.ok ? itemDesdeDuelo(ev) : null
   const sumarGanador = () => {
     if (!ganadorLista) return
-    actualizarLista((l) => agregarItem(l, ganadorLista, nuevoIdItem()))
-    setEnLista(true)
+    const resultado = agregarALista(ganadorLista)
+    setErrorLista(resultado.ok ? null : resultado.mensaje)
+    setEnLista(resultado.ok)
   }
   const precioReducido = solo ? solo.p.price : reduflacion && b && reduflacion.product_name === b.product_name ? b.price : (a?.price ?? 0)
 
@@ -118,6 +120,7 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
           <ListPlus aria-hidden="true" size={18} /> {enLista ? 'Ganador en tu lista' : 'Sumar ganador a la lista'}
         </button>
       )}
+      {ganadorLista && errorLista && <p role="alert" className="text-sm font-medium text-oferta">{errorLista}</p>}
       {ev?.ok && <BotonCompartir contenido={contenidoDuelo(ev.a.compra.product_name, ev.b.compra.product_name, ev.ganador, ev.ahorroPercent)} />}
       {!estimado && estado === 'guardado' && <p role="status" className="text-sm font-medium text-rinde">Comparación guardada en tu historial.</p>}
       {error && <p role="alert" className="text-sm font-medium text-oferta">{error}</p>}
