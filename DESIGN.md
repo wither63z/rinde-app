@@ -28,7 +28,7 @@ motion: { rápida: 150ms, normal: 220ms, curva: "cubic-bezier(.2,.8,.2,1)", redu
 
 # Rinde — sistema visual
 
-La app y la landing comparten esta marca. Fuente de verdad de los tokens: `src/index.css` (`@theme`) y `landing/src/landing.css`. Si cambian aquí, se cambian allí.
+La app y la landing comparten esta marca. Fuente de verdad de los tokens: `src/index.css` (`@theme`) y `landing/src/landing.css`. Si cambian aquí, se cambian allí. La landing añade `principal`, `cielo` y `portada` (ver «Color en la landing»).
 
 ## Principios
 1. **Número primero.** El veredicto y el costo por unidad son lo más grande de la pantalla; siempre `precio` (tabular).
@@ -61,6 +61,23 @@ Tokens en `[data-theme='dark']` (`src/index.css`): superficie `#162232`, niebla 
 
 ## Orientación
 Solo vertical en teléfono: `app.json` y `expo-screen-orientation` en nativo, `orientation` del manifiesto en la web instalada y `AvisoGirar` (sin tapar la app) en el navegador.
+
+## Color en la landing (dic. 2026)
+Cuatro versiones (`landing/src/temas.css`): `cielo`, `blanco`, `turquesa` y `mandarina`. Cada navegador recibe una al azar y la conserva; `?tema=turquesa` muestra una concreta. No se mide cuál funciona mejor.
+
+| Color | Qué transmite | Dónde |
+| --- | --- | --- |
+| fondo claro del tema | claridad y espacio | portada, Rindi y cierre |
+| `principal`: azul #1d56e0 | confianza | acciones, pasos, Rindi y bloque del INEC |
+| `principal`: turquesa #0b6e80 | calma, frescura | igual |
+| `principal`: mandarina #c2410c | energía, comida | igual |
+| `rinde` #0a7a3d | «adelante», ahorro | solo «Conviene» y el costo ganador |
+| `percha` #ffd43b | atención: mira aquí | cartel del titular (azul en `cielo`), etiquetas de precio, letras A/B |
+| `oferta` #c21f2f | alarma; en tiendas significa rebaja | solo ofertas engañosas, nunca botones |
+
+Un tema nuevo pasa `tests/e2e/landing-temas.spec.ts` (contraste de cada texto). El amarillo a toda página con azul marino recuerda al Banco Pichincha.
+
+Movimiento: cada bloque entra una vez al llegar a la vista (`useAparecer`); con movimiento reducido o sin JavaScript todo está visible desde el inicio.
 
 ## No hacer
 Degradados morados, sombras grandes en todo, emojis como iconos, píldoras técnicas, texto gris claro sobre blanco, animaciones que no respeten `prefers-reduced-motion`.

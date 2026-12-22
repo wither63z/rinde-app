@@ -1,44 +1,45 @@
-import { ClerkProvider, useAuth, useUser } from '@clerk/react'
-import { esMX } from '@clerk/localizations/es-MX'
-import { useEffect, useMemo, type ReactNode } from 'react'
-import { supabase } from '../../services/supabaseClient'
-import { registrarToken } from '../../services/tokenSesion'
-import { aparienciaRinde } from './apariencia'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
+import { necesitaClerk } from '../../lib/sesionGuardada'
+import { almacenClerk } from './almacenClerk'
 import { CLERK_KEY, SesionContext, type EstadoSesion } from './contexto'
 
-/** Traduce la sesión de Clerk al contexto de Rinde y registra el token para Supabase y el Worker. */
-function Puente({ children }: { children: ReactNode }) {
-  const { isLoaded, user } = useUser()
-  const { getToken } = useAuth()
+type Sesion = ComponentType<{ onEstado: (estado: EstadoSesion) => void }>
+
+/**
+ * Clerk va como hermano de la app, no como envoltorio: al llegar no remonta las pantallas ni pierde fotos en curso.
+ * Se descarga al abrir solo si hay sesión guardada; si no, cuando una pantalla pide un widget (Cuenta).
+ */
+function SesionDiferida({ children }: { children: ReactNode }) {
+  const { activo, fallo } = useSyncExternalStore(almacenClerk.suscribir, almacenClerk.leer, almacenClerk.leer)
+  // Pista leída en el primer render, para mostrar «cargando» en vez de «invitado» a quien ya tiene sesión.
+  const [alAbrir] = useState(() => necesitaClerk(document.cookie, window.location))
+  const [Clerk, setClerk] = useState<Sesion | null>(null)
+  const [estado, setEstado] = useState<EstadoSesion | null>(null)
+  const pedido = activo || alAbrir
 
   useEffect(() => {
-    registrarToken(user ? () => getToken() : null)
-    return () => registrarToken(null)
-  }, [user, getToken])
+    if (!pedido) return
+    let vigente = true
+    void import('./ClerkSesion').then(
+      (m) => { if (vigente) setClerk(() => m.ClerkSesion) },
+      () => { if (vigente) almacenClerk.marcarFallo() },
+    )
+    return () => { vigente = false }
+  }, [pedido])
 
-  // Crea el perfil la primera vez (rol «usuario»; inspector solo desde el panel).
-  const userId = user?.id
-  useEffect(() => {
-    if (!userId || !supabase) return
-    void supabase.from('profiles').upsert({ id: userId }, { onConflict: 'id', ignoreDuplicates: true })
-  }, [userId])
-
-  const valor = useMemo<EstadoSesion>(() => ({
-    clerk: true,
-    cargando: !isLoaded,
-    usuario: user ? { id: user.id, email: user.primaryEmailAddress?.emailAddress ?? null, nombre: user.fullName } : null,
-  }), [isLoaded, user])
-
-  return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>
+  const valor = useMemo<EstadoSesion>(
+    () => estado ?? { clerk: true, cargando: pedido && !fallo, usuario: null },
+    [estado, pedido, fallo],
+  )
+  return (
+    <SesionContext.Provider value={valor}>
+      {children}
+      {Clerk && <Clerk onEstado={setEstado} />}
+    </SesionContext.Provider>
+  )
 }
 
-/** Entrada: la app · Proceso: Clerk si hay clave publicable; si no, invitado · Salida: contexto de sesión. */
+/** Entrada: la app · Proceso: Clerk bajo demanda si hay clave publicable; si no, invitado · Salida: contexto de sesión. */
 export function ProveedorSesion({ children }: { children: ReactNode }) {
-  if (!CLERK_KEY) return <>{children}</>
-  return (
-    <ClerkProvider publishableKey={CLERK_KEY} localization={esMX} appearance={aparienciaRinde} afterSignOutUrl="/"
-      signInFallbackRedirectUrl="/app/" signUpFallbackRedirectUrl="/app/">
-      <Puente>{children}</Puente>
-    </ClerkProvider>
-  )
+  return CLERK_KEY ? <SesionDiferida>{children}</SesionDiferida> : <>{children}</>
 }

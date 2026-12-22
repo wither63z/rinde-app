@@ -3,11 +3,13 @@ import { evaluarDuelo, type DueloEvaluado, type DueloInvalido, type EntradaDuelo
 import { IVA_INCLUIDO, SIN_PROMO, type ConfigIva, type Promo, type TipoPromo } from './promosIva'
 import { esUnidadLocal, type UnidadLocal } from './unidadesEcuador'
 
-/** Lo que el usuario ajusta de cada producto: unidad del cartel, IVA y promoción. */
+/** Lo que el usuario ajusta de cada producto: unidad del cartel, IVA, promoción y descuento de afiliado. */
 export interface AjustesProducto {
   unidad: UnidadLocal
   iva: ConfigIva
   promo: Promo
+  /** De 0 a 90 % sobre el precio de cartel, antes del IVA. Si falta, no hay descuento. */
+  descuentoPercent?: number
 }
 
 export const AJUSTES_INICIALES: AjustesProducto = { unidad: 'g', iva: IVA_INCLUIDO, promo: SIN_PROMO }
@@ -19,7 +21,8 @@ export function ajustesDesde(unit: Unit | undefined, iva: ConfigIva = IVA_INCLUI
 
 /** ¿El usuario cambió algo respecto de los valores por defecto? */
 export function hayAjustes(a: AjustesProducto, unidadOriginal: Unit, base: ConfigIva = IVA_INCLUIDO): boolean {
-  return a.unidad !== unidadOriginal || a.promo.tipo !== 'ninguna' || a.iva.tasa !== base.tasa || a.iva.incluido !== base.incluido
+  return a.unidad !== unidadOriginal || a.promo.tipo !== 'ninguna' || (a.descuentoPercent ?? 0) !== 0
+    || a.iva.tasa !== base.tasa || a.iva.incluido !== base.incluido
 }
 
 /** Cambia el tipo de promoción conservando N y $X si ya estaban escritos. */
@@ -39,6 +42,7 @@ export function aProductoDuelo(
     price: p.price ?? Number.NaN,
     quantity: p.quantity ?? Number.NaN,
     unidad: ajustes.unidad,
+    descuentoPercent: ajustes.descuentoPercent,
     marcado,
   }
 }

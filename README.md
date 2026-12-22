@@ -16,20 +16,22 @@ Rinde busca resolver este problema facilitando la comparación de precios y ayud
 - **Comparación manual:** permite escribir el precio y la cantidad de dos productos para saber cuál conviene más.
 - **Cálculo de ahorro:** muestra el costo por cantidad y ayuda a identificar la opción más económica.
 - **Radar:** alertas de la comunidad (agrupa reportes repetidos como «Confirmado por N personas») y un boletín de noticias con fuente que rota cada 2 h.
-- **Historial:** permite consultar comparaciones guardadas.
+- **Historial:** permite consultar y filtrar comparaciones guardadas y volver a compararlas.
 - **Lista y presupuesto:** lista local con presupuesto, marcar comprado y lo pagado, «Deshacer», «Sumar ganador» y texto para WhatsApp.
 - **Unidades de Ecuador, IVA y promociones:** libras, onzas, docenas, 2x1, 3x2 y precio con o sin 15 % de IVA.
 - **Trae menos que antes:** avisa si un producto bajó su contenido frente a una compra guardada.
 - **Cuenta:** inicio de sesión con Clerk (en Expo Go, con código por correo) y estado del servicio.
 
-La comparación manual y los ejemplos de demostración pueden utilizarse sin conexión a servicios externos. Algunas funciones, como la lectura con inteligencia artificial y el almacenamiento en línea, todavía requieren configuración y pruebas finales.
+La comparación manual y los ejemplos de demostración pueden utilizarse sin conexión a servicios externos. La lectura con inteligencia artificial y el almacenamiento en línea necesitan conexión e iniciar sesión.
+
+**Listo en el motor, aún sin pantalla:** memoria de precios (mínimo, promedio y máximo por producto), descuento de afiliado, vuelto en efectivo, retirar un reporte propio pendiente y lecturas de IA que quedan en la hora.
 
 ## Integrantes del equipo
 
 - **William Ortiz :** coordinación e integración del proyecto, diseño de la estructura y desarrollo de funciones principales.
 - **María Armijos:** identidad visual, diseño del ícono, apoyo en la configuración del proyecto, creación de la base de datos y el login.
 
-## Estado actual: App v2.0.0
+## Estado actual: App v2 (última publicación: v2.2.0)
 
 La v1.0.0 fue el primer avance con las pantallas principales. La **v2.0.0** une todo en un solo motor de cálculo, suma la lista con presupuesto, las unidades de Ecuador con IVA y promos, siluetas de carga con la forma de cada pantalla, contraste mínimo WCAG, el logo nuevo y la landing renovada.
 
@@ -45,9 +47,9 @@ La v1.0.0 fue el primer avance con las pantallas principales. La **v2.0.0** une 
 | Expo SDK 58 | `expo ~58.1`, `expo-router ~58.0` |
 | Vertical slicing | Cada función completa en su carpeta: `src/features/scanner`, `sesion`, `shell` |
 | useState / useEffect | Estado de pantallas y formularios; efectos para sesión, red y carga del Radar |
-| Releases | Etiquetas `v1.0.0`, `v1.0.1` y `v2.0.0` en GitHub Releases |
+| Releases | Etiquetas de `v1.0.0` a `v2.2.0`; las APK están en GitHub Releases |
 
-Probado: 123 tests unitarios, build y pruebas en navegador con Playwright. Pendiente de probar en un celular real: Expo Go con IA y el APK.
+Probado el 21/12/2026: 441 tests unitarios, build, 54 pruebas en navegador con Playwright y 22 comprobaciones de permisos en una base PostgreSQL local. Pendiente de probar en un celular real: Expo Go con IA y el APK. Pendiente de aplicar en la base real: la migración `0010`.
 
 ## ¿Cómo ejecutar el proyecto?
 

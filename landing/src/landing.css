@@ -3,13 +3,16 @@
 @theme {
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
   --color-tinta: #13233f;
+  --color-principal: #1d56e0;        /* azul; cambia en temas.css */
+  --color-cielo: #e6efff;       /* Rindi, pestañas y avisos */
+  --color-portada: #ffffff;     /* portada y cierre; cambia en temas.css */
   --color-percha: #ffd43b;
   --color-rinde: #0a7a3d;
   --color-oferta: #c21f2f;
   --color-aviso: #8a5a00;
   --color-aviso-fondo: #fff4d6;
-  --color-borde: #d8dfda;
-  --color-niebla: #edf1ee;
+  --color-borde: #d5deeb;
+  --color-niebla: #eef3fb;
   --color-gris: #4a5568;
 }
 
@@ -33,6 +36,25 @@
   line-height: 1;
 }
 
+/* Etiqueta de percha: la forma propia de Rinde. El borde inferior es el grosor del cartón. */
+@utility cartel {
+  display: inline-block;
+  padding: .06em .16em .1em;
+  background: var(--cartel);
+  color: var(--cartel-letra);
+  border-radius: .08em;
+  box-shadow: 0 .05em 0 var(--cartel-canto);
+  margin-block: .05em;
+  transform: rotate(-1.5deg);
+}
+
+/* Recibo de compra: papel blanco con el borde inferior dentado. */
+@utility recibo {
+  background: #fff;
+  filter: drop-shadow(0 10px 18px rgb(19 35 63 / .16));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 95% 100%, 90% calc(100% - 12px), 85% 100%, 80% calc(100% - 12px), 75% 100%, 70% calc(100% - 12px), 65% 100%, 60% calc(100% - 12px), 55% 100%, 50% calc(100% - 12px), 45% 100%, 40% calc(100% - 12px), 35% 100%, 30% calc(100% - 12px), 25% 100%, 20% calc(100% - 12px), 15% 100%, 10% calc(100% - 12px), 5% 100%, 0 calc(100% - 12px));
+}
+
 @utility precio {
   font-stretch: 62%;
   font-weight: 800;
@@ -52,7 +74,38 @@
 .duel-stamp { animation: stamp 380ms cubic-bezier(.2,1.4,.4,1) 1850ms both; }
 .duel-late { animation: fade 400ms ease-out 2100ms both; }
 
+/* Los envases se posan en la percha uno tras otro; sin opacidad para que nunca falten. */
+@keyframes posar { from { transform: translateY(-46px); } to { transform: none; } }
+.envase { animation: posar 520ms cubic-bezier(.3,1.35,.5,1) backwards; }
+
+/* Al cambiar de ejemplo la respuesta llega enseguida: la secuencia larga es solo de la primera carga. */
+.duel-rapido .duel-tag { animation-duration: 260ms; animation-delay: 0ms; }
+.duel-rapido .duel-tag-b { animation-delay: 60ms; }
+.duel-rapido .duel-scan { display: none; }
+.duel-rapido .duel-stamp { animation-duration: 260ms; animation-delay: 220ms; }
+.duel-rapido .duel-late { animation-duration: 220ms; animation-delay: 160ms; }
+.panel-entra { animation: fade 200ms ease-out both; }
+
+/* Entrada al desplazarse: `useAparecer` marca con data-espera lo que aún no se ve; sin esa marca todo está visible. */
+[data-aparece] { transition: opacity 650ms ease-out, translate 750ms cubic-bezier(.2,.8,.2,1), scale 650ms cubic-bezier(.3,1.5,.5,1), clip-path 1100ms cubic-bezier(.3,.7,.3,1); }
+[data-espera] { opacity: 0; translate: 0 44px; }
+[data-espera][data-aparece="derecha"] { translate: 56px 0; }
+[data-espera][data-aparece="salta"] { translate: 0 60px; scale: .4; }
+[data-espera][data-aparece="quieto"] { opacity: 1; translate: none; }
+[data-aparece="recibo"] { clip-path: inset(0 -12px -24px); }
+[data-espera][data-aparece="recibo"] { opacity: 1; translate: none; clip-path: inset(0 -12px 100%); }
+[data-espera], [data-espera] * { animation-play-state: paused; }
+
+/* Rindi: el mismo personaje de la app, en el color principal de la landing. */
+@keyframes rindi-flotar { 50% { transform: translateY(-6px); } }
+@keyframes rindi-parpadear { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.rindi-landing .rindi-flota { background: var(--color-principal); color: #fff; animation: rindi-flotar 3.2s ease-in-out infinite; }
+.rindi-parpadeo { transform-box: fill-box; transform-origin: center; animation: rindi-parpadear 4.5s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .duel-tag, .duel-scan, .duel-stamp, .duel-late { animation: none; }
+  .rindi-landing .rindi-flota, .rindi-parpadeo { animation: none; }
+  [data-aparece] { transition: none; }
+  .duel-rapido :is(.duel-tag, .duel-stamp, .duel-late), .panel-entra { animation: none; }
+  .duel-tag, .duel-scan, .duel-stamp, .duel-late, .envase { animation: none; }
   .duel-scan { display: none; }
 }

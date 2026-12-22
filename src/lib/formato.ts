@@ -15,9 +15,9 @@ export function dinero(n: number, decimales = 2): string {
   return f.format(n)
 }
 
-/** Costo por unidad con 3 decimales si es menor a $1 (ej. $0,225 por uso). */
+/** Costo por unidad con 3 decimales si es menor a $1 (ej. $0,225 por uso). Lo que redondea a 1 sale como $1,00, no $1,000. */
 export function costoUnitario(n: number): string {
-  return dinero(n, n < 1 ? 3 : 2)
+  return dinero(n, n < 0.9995 ? 3 : 2)
 }
 
 /** Número sin moneda con coma decimal (cantidades). */

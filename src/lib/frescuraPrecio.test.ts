@@ -39,4 +39,12 @@ describe('coincideLugar', () => {
   it('sin filtros todo coincide', () => {
     expect(coincideLugar(texto, {})).toBe(true)
   })
+  it('perdona errores de tecleo en producto y ciudad', () => {
+    expect(coincideLugar(texto, { producto: 'arros demo', ciudad: 'Cuemca' })).toBe(true)
+    expect(coincideLugar(texto, { producto: 'fideo' })).toBe(false)
+  })
+  it('una ciudad bien escrita no se confunde con una palabra parecida', () => {
+    expect(coincideLugar('Arroz Demo · la cuenta salió más cara', { ciudad: 'Cuenca' })).toBe(false)
+  })
+  it('«pan» no encuentra «champán»', () => expect(coincideLugar('Champán Demo', { producto: 'pan' })).toBe(false))
 })

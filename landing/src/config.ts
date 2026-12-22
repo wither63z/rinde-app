@@ -12,6 +12,6 @@ export const ENLACES = {
 export const MOTIVO_SIN_APK = 'El APK se publicará cuando lo probemos en un celular Android real.'
 
 export const EQUIPO = [
-  { nombre: 'William', rol: 'Arquitectura, lectura de etiquetas con IA, cálculo y Supabase' },
-  { nombre: 'María', rol: 'Identidad visual, ícono y proyecto de Supabase' },
+  { nombre: 'William', rol: 'Arquitectura, IA y cálculo' },
+  { nombre: 'María', rol: 'Identidad visual y base de datos' },
 ] as const
