@@ -23,7 +23,7 @@ export function SelectorFotos({ modo, onModo, fotos, ocupado, elegirFoto }: {
           <PhotoSlot slot="A" file={fotos.A} disabled={ocupado} onChange={(f) => elegirFoto('A', f)} />
           <PhotoSlot slot="B" file={fotos.B} disabled={ocupado} onChange={(f) => elegirFoto('B', f)} />
           <span aria-hidden="true"
-            className="precio pointer-events-none absolute top-[calc(50%-1.75rem)] left-1/2 grid size-11 -translate-x-1/2 place-items-center rounded-full bg-tinta text-base text-white ring-4 ring-niebla">
+            className="precio pointer-events-none absolute top-[calc(50%-1.75rem)] left-1/2 grid size-11 -translate-x-1/2 place-items-center rounded-full bg-tinta text-base text-acento-tinta ring-4 ring-niebla">
             VS
           </span>
         </div>

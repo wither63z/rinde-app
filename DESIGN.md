@@ -6,7 +6,8 @@ colors:
   percha: "#ffd43b"     # amarillo de etiqueta de precio: insignias A/B, VS, foco de marca
   rinde: "#0a7a3d"      # ahorro / ganador (contraste AA sobre blanco y niebla)
   oferta: "#c21f2f"     # oferta engañosa / reduflación / error
-  aviso: "#8a5a00"      # dato por revisar (texto sobre #fff4d6)
+  aviso: "#8a5a00"      # dato por revisar (texto sobre aviso-fondo)
+  aviso-fondo: "#fff4d6" # fondo de avisos
   niebla: "#edf1ee"     # fondo de la app
   superficie: "#ffffff" # tarjetas
   borde: "#d8dfda"      # divisores y tarjetas (decorativo)
@@ -40,8 +41,8 @@ La app y la landing comparten esta marca. Fuente de verdad de los tokens: `src/i
 - **Barra inferior fija:** 5 destinos (Escáner, Manual, Radar, Rindi, Cuenta) con icono `lucide-react` + etiqueta, `aria-current="page"` en el activo (pastilla `tinta`). Respeta `safe-area-inset-bottom`.
 - **Duelo A · VS · B:** dos visores `rounded-[20px]` con fondo `niebla`, insignia `percha` «A»/«B», icono de cámara en círculo y, con foto, la imagen a sangre y la insignia encima. Entre ambos, un círculo `VS` en `tinta`.
 - **CTA primario:** `tinta`, texto blanco, alto 52 px, ancho completo; estado ocupado con texto («Leyendo etiquetas…»), nunca solo spinner.
-- **Veredicto (`ResultadoComparacion`, igual en Escáner, Manual y Radar):** `resultado-rinde` con borde izquierdo de 6 px. Orden fijo: «Conviene A» en `veredicto-rinde` con icono → ahorro en una frase → tabla con los dos costos comparables (ganador primero, números a la derecha, tabulares) → condición del ahorro («vale si llevas 3 unidades») con icono de información. Empate: icono `=` y «Da igual cuál lleves». Sin veredicto (falta un producto, unidades distintas): fondo `#fff4d6`, icono de alerta y qué hacer.
-- **Avisos:** fondo `#fff4d6`, texto `aviso`, acción secundaria a la derecha.
+- **Veredicto (`ResultadoComparacion`, igual en Escáner, Manual y Radar):** `resultado-rinde` con borde izquierdo de 6 px. Orden fijo: «Conviene A» en `veredicto-rinde` con icono → ahorro en una frase → tabla con los dos costos comparables (ganador primero, números a la derecha, tabulares) → condición del ahorro («vale si llevas 3 unidades») con icono de información. Empate: icono `=` y «Da igual cuál lleves». Sin veredicto (falta un producto, unidades distintas): fondo `aviso-fondo`, icono de alerta y qué hacer.
+- **Avisos:** fondo `aviso-fondo`, texto `aviso`, acción secundaria a la derecha.
 - **Casos offline:** carrusel horizontal con `scroll-snap`, tarjetas de 80 % de ancho con el veredicto y «Probar».
 
 - **Iconografía:** cero emojis y cero símbolos Unicode como iconos (⚠, ⇄, →) en la interfaz. Iconos funcionales solo con `lucide-react` (ya instalado; trazo 2–2,25, `aria-hidden` si hay texto al lado). Ilustraciones solo con los componentes SVG de `src/components/illustrations/` (`CompareDuelIllustration`, `SmartSavingsIllustration`, `FakeOfferAlertIllustration`), que aceptan `size` y `className` y usan los tokens de marca. Lo comprueba `scripts/verificar-emojis.mjs` dentro de `npm run verificar`.
@@ -54,6 +55,12 @@ Una etiqueta de percha que habla claro. Se conserva la identidad: tinta, amarill
 - **Espaciado:** 16 px dentro de tarjetas, 24 px entre bloques, filas de tabla de 12 px arriba y abajo. Una tarjeta por idea, no tarjetas dentro de tarjetas.
 - **Estados:** listo (verde + check), empate (tinta + `=`), por revisar (ámbar + alerta), error de red (ámbar + qué hacer y salida a Manual). Siempre icono + texto.
 - **Ilustraciones:** solo en estados vacíos y en la landing, nunca junto a un número que hay que leer. Productos de demostración ficticios (nada de marcas reales ni fotos de tiendas).
+
+## Tema oscuro
+Tokens en `[data-theme='dark']` (`src/index.css`): superficie `#162232`, niebla `#0b121c`, tinta `#f1f5f9`, gris `#cbd5e1`, borde `#6b7b91`, borde-control `#94a3b8`, aviso `#f6c453` sobre `#3a2a0a`. Texto ≥ 4,5:1 y bordes ≥ 3:1. `percha` no cambia: su contenido usa los tonos claros. Sobre `bg-tinta`, el acento es `acento-tinta`, no `percha`.
+
+## Orientación
+Solo vertical en teléfono: `app.json` y `expo-screen-orientation` en nativo, `orientation` del manifiesto en la web instalada y `AvisoGirar` (sin tapar la app) en el navegador.
 
 ## Color en la landing (dic. 2026)
 Cuatro versiones (`landing/src/temas.css`): `cielo`, `blanco`, `turquesa` y `mandarina`. Cada navegador recibe una al azar y la conserva; `?tema=turquesa` muestra una concreta. No se mide cuál funciona mejor.

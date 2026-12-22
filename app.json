@@ -20,6 +20,7 @@
       "buildNumber": "1",
       "supportsTablet": true,
       "infoPlist": {
+        "UISupportedInterfaceOrientations": ["UIInterfaceOrientationPortrait"],
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Rinde usa la cámara para leer etiquetas de precio y códigos de barras.",
         "NSPhotoLibraryUsageDescription": "Rinde abre las fotos que elijas para leer etiquetas y códigos."
@@ -33,6 +34,7 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      ["expo-screen-orientation", { "initialOrientation": "PORTRAIT_UP" }],
       "@clerk/expo",
       [
         "expo-image-picker",
