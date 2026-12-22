@@ -2,7 +2,7 @@ import { limiteVerificacion } from '../lib/frescuraPrecio'
 import { tokenSesion } from './tokenSesion'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
-import { normalizeText } from '../lib/normalizeText'
+import { matchesSearch } from '../lib/normalizeText'
 import {
   NoImplementadoError,
   type AlertFilters,
@@ -38,6 +38,13 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
       return data as Scan[]
     },
 
+    async eliminarEscaneo(id: string) {
+      // RLS no da error al borrar una fila ajena: simplemente no borra nada. Por eso se piden las filas borradas.
+      const { data, error } = await db.from('scans').delete().eq('id', id).select('id')
+      if (error) throw error
+      if (!data.length) throw new Error('Comparación no encontrada')
+    },
+
     async reportarAlerta(alerta: PriceAlertInput) {
       await asegurarPerfil()
       const { data, error } = await db.from('price_alerts').insert(alerta).select().single()
@@ -51,12 +58,19 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
       if (filtros.category) q = q.eq('category', filtros.category)
       const { data, error } = await q
       if (error) throw error
-      const texto = normalizeText(filtros.query ?? '')
-      const alertas = data as PriceAlert[]
       // Búsqueda sin tildes en el cliente (pocas filas); migrar a unaccent/FTS si crece.
-      return texto
-        ? alertas.filter((a) => normalizeText(`${a.product_name} ${a.store_name ?? ''}`).includes(texto))
-        : alertas
+      return (data as PriceAlert[]).filter((a) => matchesSearch(`${a.product_name} ${a.store_name ?? ''}`, filtros.query ?? ''))
+    },
+
+    async eliminarAlertaPropia(id: string) {
+      // Un inspector puede borrar cualquier reporte (0008): por eso se exige que sea propio y pendiente, además de RLS (0010).
+      const { data: yo, error: sinSesion } = await db.rpc('usuario_actual')
+      if (sinSesion) throw sinSesion
+      if (typeof yo !== 'string' || !yo) throw new Error('Inicia sesión para retirar tu reporte')
+      const { data, error } = await db.from('price_alerts').delete()
+        .eq('id', id).eq('reporter_id', yo).eq('status', 'pendiente').select('id')
+      if (error) throw error
+      if (!data.length) throw new Error('Reporte pendiente no encontrado')
     },
 
     async verificarAlerta(id: string) {

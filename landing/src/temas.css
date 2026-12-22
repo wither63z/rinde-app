@@ -1,0 +1,30 @@
+/* Cuatro versiones de color; `data-tema` lo pone main.tsx. Sin tema se ve la blanca. */
+:root {
+  --color-portada: #ffffff;
+  --cartel: var(--color-percha);
+  --cartel-letra: var(--color-tinta);
+  --cartel-canto: #c99b00;
+}
+
+[data-tema='cielo'] {
+  --color-portada: var(--color-cielo);
+  --cartel: var(--color-principal);
+  --cartel-letra: #ffffff;
+  --cartel-canto: #123a9c;
+}
+
+[data-tema='turquesa'] {
+  --color-principal: #0b6e80;
+  --color-cielo: #e0f4f5;
+  --color-portada: var(--color-cielo);
+  --color-niebla: #edf7f8;
+  --color-interior: #d3ecee;
+}
+
+[data-tema='mandarina'] {
+  --color-principal: #c2410c;
+  --color-cielo: #fff0e2;
+  --color-portada: var(--color-cielo);
+  --color-niebla: #fff7f0;
+  --color-interior: #ffe6d1;
+}

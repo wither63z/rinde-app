@@ -13,11 +13,11 @@ const PASOS = [
  * «Instalar en iPhone»: mientras no haya app en TestFlight o App Store, abre una guía para
  * añadir Rinde desde Safari. Si ENLACES.iphone tiene una dirección, el botón lleva allí sin rediseñar nada.
  */
-export function BotonIphone({ claro = false }: { claro?: boolean }) {
+export function BotonIphone({ pie = false }: { pie?: boolean }) {
   const guia = useRef<HTMLDialogElement>(null)
   const titulo = useId()
-  const etiqueta = claro ? "Instalar en iPhone (pie de página)" : undefined
-  const clase = `inline-flex min-h-12 items-center justify-center rounded-lg border-2 px-5 font-semibold ${claro ? 'border-white text-white hover:bg-white/10 focus-visible:outline-percha' : 'border-tinta text-tinta hover:bg-niebla'}`
+  const etiqueta = pie ? 'Instalar en iPhone (pie de página)' : undefined
+  const clase = 'inline-flex min-h-12 items-center justify-center rounded-lg border-2 border-tinta px-4 font-semibold whitespace-nowrap text-tinta hover:bg-white/70'
   if (ENLACES.iphone) return <a href={ENLACES.iphone} aria-label={etiqueta} className={clase}>Instalar en iPhone</a>
   return (
     <>
@@ -32,7 +32,7 @@ export function BotonIphone({ claro = false }: { claro?: boolean }) {
           {PASOS.map((p, i) => <li key={i}>{p}</li>)}
         </ol>
         <div className="flex flex-wrap gap-3">
-          <a href={ENLACES.app} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-lg bg-percha px-4 font-bold text-tinta">Abrir Rinde</a>
+          <a href={ENLACES.app} className="inline-flex min-h-12 flex-1 items-center justify-center rounded-lg bg-principal px-4 font-bold text-white">Abrir Rinde</a>
           <button type="button" onClick={() => guia.current?.close()} className="min-h-12 px-4 font-semibold underline">Cerrar</button>
         </div>
       </dialog>

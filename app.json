@@ -8,7 +8,12 @@
     "orientation": "portrait",
     "android": {
       "package": "app.rinde.scanner",
-      "versionCode": 1
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./public/icons/adaptativo-1024.png",
+        "monochromeImage": "./public/icons/adaptativo-1024.png",
+        "backgroundColor": "#13233f"
+      }
     },
     "ios": {
       "bundleIdentifier": "app.rinde.scanner",

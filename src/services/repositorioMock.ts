@@ -52,6 +52,13 @@ export function crearRepositorioMock({ persistir = true, demo = false } = {}): R
       return [...estado.scans]
     },
 
+    async eliminarEscaneo(id: string) {
+      const i = estado.scans.findIndex((s) => s.id === id)
+      if (i < 0) throw new Error('Comparación no encontrada')
+      estado.scans.splice(i, 1)
+      guardar()
+    },
+
     async reportarAlerta(alerta: PriceAlertInput) {
       const nueva: PriceAlert = {
         ...alerta,
@@ -72,6 +79,14 @@ export function crearRepositorioMock({ persistir = true, demo = false } = {}): R
           (!filtros.category || a.category === filtros.category) &&
           matchesSearch(`${a.product_name} ${a.store_name ?? ''}`, filtros.query ?? ''),
       )
+    },
+
+    async eliminarAlertaPropia(id: string) {
+      // Lo guardado en este dispositivo es propio; los ejemplos no están en la lista y no se pueden borrar.
+      const i = estado.alerts.findIndex((a) => a.id === id && a.status === 'pendiente')
+      if (i < 0) throw new Error('Reporte pendiente no encontrado')
+      estado.alerts.splice(i, 1)
+      guardar()
     },
 
     async verificarAlerta(id: string) {

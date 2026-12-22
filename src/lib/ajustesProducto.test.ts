@@ -27,4 +27,19 @@ describe('ajustesProducto', () => {
       expect(ev.b.compra).toEqual({ product_name: 'Arroz demo', price: 1.2, quantity: 1000, unit: 'g' })
     }
   })
+
+  it('el descuento de afiliado cuenta como ajuste solo si es distinto de 0', () => {
+    const a = ajustesDesde('g')
+    expect(hayAjustes({ ...a, descuentoPercent: 0 }, 'g')).toBe(false)
+    expect(hayAjustes({ ...a, descuentoPercent: 10 }, 'g')).toBe(true)
+  })
+
+  it('aplica el descuento solo al lado que lo tiene y puede cambiar el ganador', () => {
+    const datos = { A: { product_name: 'Café ficticio', price: 5, quantity: 500 }, B: { product_name: 'Café demo', price: 5.2, quantity: 500 } }
+    const normal = ajustesDesde('g')
+    const sin = evaluarConAjustes(datos, { A: normal, B: normal })
+    const con = evaluarConAjustes(datos, { A: normal, B: { ...normal, descuentoPercent: 10 } })
+    expect(sin.ok && sin.ganador).toBe('A')
+    expect(con.ok && [con.ganador, con.a.total, con.b.total]).toEqual(['B', 5, expect.closeTo(4.68)])
+  })
 })

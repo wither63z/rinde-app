@@ -49,4 +49,29 @@ describe('precioEfectivo', () => {
     expect(precioEfectivo(2, { tipo: 'lleva_n_por_x', n: 2, precioTotal: 0 }, incluido).ok).toBe(false)
     expect(precioEfectivo(0, { tipo: '2x1' }, incluido).ok).toBe(false)
   })
+
+  it.each([
+    ['sin promo', { tipo: 'ninguna' }, 1.8],
+    ['3x2', { tipo: '3x2' }, 3.6],
+    ['lleva N por $X', { tipo: 'lleva_n_por_x', n: 3, precioTotal: 5 }, 4.5],
+  ] as const)('10 %% de afiliado con %s', (_n, promo, total) => {
+    const r = precioEfectivo(2, promo, incluido, 10)
+    expect(r.ok && r.total).toBeCloseTo(total)
+  })
+
+  it('el descuento va antes del IVA y el IVA se suma una sola vez', () => {
+    const r = precioEfectivo(10, { tipo: 'ninguna' }, sinIncluir, 20)
+    expect(r.ok && r.total).toBeCloseTo(9.2) // 10 − 20 % = 8; 8 + 15 % = 9,20
+  })
+
+  it('sin descuento, o con 0 %, el resultado es idéntico al de siempre', () => {
+    expect(precioEfectivo(2.99, { tipo: '2x1' }, sinIncluir, 0)).toEqual(precioEfectivo(2.99, { tipo: '2x1' }, sinIncluir))
+  })
+
+  it('acepta de 0 a 90 y rechaza el resto', () => {
+    expect(precioEfectivo(2, { tipo: 'ninguna' }, incluido, 90).ok).toBe(true)
+    for (const malo of [-1, 90.01, 100, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(precioEfectivo(2, { tipo: 'ninguna' }, incluido, malo)).toEqual({ ok: false, mensaje: 'El descuento debe estar entre 0 y 90 %' })
+    }
+  })
 })

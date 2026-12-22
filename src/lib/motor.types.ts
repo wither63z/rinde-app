@@ -41,6 +41,8 @@ export interface ProductoDuelo {
   /** Contenido de un paquete en la unidad del cartel. */
   quantity: number
   unidad: UnidadLocal
+  /** Descuento de afiliado o tarjeta del local, de 0 a 90 % sobre el precio de cartel. Si falta, no hay descuento. */
+  descuentoPercent?: number
   /** La lectura marcó el producto como posible oferta engañosa. */
   marcado?: boolean
 }

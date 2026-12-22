@@ -2,6 +2,23 @@
 
 Pendientes de copiar a la Bitácora de MASTER_SPEC_RINDE. Autor: Claude (pedido de William).
 
+## Cierre de v2 (21/12/2026)
+
+- **SQL `0010`** (NO aplicada en la base real): el autor borra su reporte pendiente; no se verifican pendientes de más de 16 días; `estado_cuota_gemini()` devuelve `{ usadas, restantes, limite }` sin gastar cupo.
+- **`RepositorioRinde.eliminarAlertaPropia(id)`**: rechaza si no existe, es ajeno, ya se verificó, no hay sesión o no hay red. Quien cree otro repositorio debe incluirlo.
+- **Worker:** cabecera `X-Rinde-Cuota-Restante` en `/scan` y `/guia`. Sin `0010` no se envía. El navegador la lee en `src/services/cuotaIa.ts` (`rinde:cuota:v1`, 1 hora, atada a la persona). El frontend y el Worker se pueden desplegar en cualquier orden.
+- **`ProductoDuelo.descuentoPercent`** (0–90, opcional): descuento de afiliado, antes del IVA.
+- **`rinde:precios_historia:v1`** (`src/schemas/historialPrecios.schemas.ts`): 300 productos y 12 precios cada uno, solo en el dispositivo. Se llena al guardar un duelo o un código. `minimo_historico` exige estar bajo el promedio; hasta ±5 % es `normal`.
+- **CSV del historial:** dos columnas nuevas al final, `categoria` y `origen`.
+- **Pruebas:** `historialPrecios*.test.ts`, `cuotaIa.test.ts`, `eliminarAlertaPropia.test.ts`, `server/sinConexion.test.ts`, `supabase/pruebas/`.
+
+## Historial: `eliminarEscaneo` (21/12/2026)
+
+- **Archivo:** `src/types/repositorio.ts`, `eliminarEscaneo(id: string): Promise<void>`. Sin cambios de SQL: `0008` ya permite borrar los escaneos propios.
+- **Rechaza** si la comparación no existe o es ajena (RLS no borra ninguna fila) y si no hay red. Sin red no usa el respaldo local: parecería borrada y volvería al reconectar.
+- **Pantalla:** falta el botón en el historial del Radar (carpeta de Codex).
+- **Pruebas:** `src/services/repositorio.test.ts`, con base simulada.
+
 ## 1. Boletín del Radar: origen `rss`
 
 - **Archivo:** `src/schemas/boletin.schemas.ts` (lo usan el Worker y el frontend).
@@ -39,3 +56,24 @@ Pendientes de copiar a la Bitácora de MASTER_SPEC_RINDE. Autor: Claude (pedido 
 - `boletinSchema.notas` pasa de `.max(5)` a `.max(8)`. **Desplegar primero el frontend**: un frontend anterior rechaza un boletín de 6 a 8 notas y muestra consejos locales.
 - Worker: `BOLETIN_TTL_S = 2 * 60 * 60`; descarta titulares del mismo tema (≥ 50 % de palabras significativas en común); máximo 3 por medio.
 - Nuevas claves locales (Zod): `rinde:boletin_vistos:v1` (máx. 50), `rinde:alertas_descartadas:v1`, `rinde:borrador_manual:v1`.
+
+## 6. Fichas de Open Food Facts en el dispositivo (21/12/2026)
+
+- **Archivos:** `src/schemas/openFoodFacts.schemas.ts` (`fichaOffGuardadaSchema`), `src/services/cacheFichasOff.ts`.
+- **Clave local:** `rinde:off:v1`, lista de `{ codigo, fecha, ficha }`. Máximo 200 fichas, 30 días. Se borra con «Limpiar caché» de Cuenta. No toca Supabase ni SQL.
+- **Uso:** `buscarEnOpenFoodFacts` y `useFichaOff` miran primero la caché; solo se guardan fichas completas.
+
+## 7. Resumen del Radar: ahorro de la semana (21/12/2026)
+
+- **Archivo:** `src/lib/radar.ts`. `ResumenRadar` suma `ahorroSemana: number` (dólares, 7 días) y `mejorAhorro: { product_name, ahorroPercent } | null`.
+- **Pendiente de la UI:** `src/components/RadarSummary.tsx` ya los recibe en `summary`, pero todavía no los muestra.
+
+## 8. Clerk y Supabase en el paquete inicial (21/12/2026)
+
+- **Clerk bajo demanda:** `ProveedorSesion` descarga `ClerkSesion.tsx` si hay sesión guardada o al abrir Cuenta. En `src/pages` y `src/components`, `@clerk/react` se resuelve a `src/features/sesion/clerkDiferido.tsx` (`metro.config.js`, `vite.config.ts`): solo exporta `SignIn`, `UserButton` y `SignOutButton`. Un widget nuevo se agrega ahí.
+- **Supabase:** `supabaseClient.ts` usa `@supabase/postgrest-js`. En ejecución solo existen `from()` y `rpc()`, sin `storage`, `auth` ni `realtime`.
+
+## 9. Worker: errores y registros (21/12/2026)
+
+- Un fallo inesperado (p. ej. Supabase caído) responde 503 `{ error }` con CORS; antes salía el error de Cloudflare. La ruta desconocida responde 404 en JSON.
+- Cada petición deja un registro `{ evento: 'peticion', ruta, metodo, estado, ms }`, sin cuerpos, tokens ni datos de usuarios.

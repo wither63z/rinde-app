@@ -1,6 +1,7 @@
 import { configuracionPublica } from './configPublica'
 import { tokenSesion } from './tokenSesion'
 import { fetchRinde } from './transporte'
+import { anotarCuota } from './cuotaIa'
 import { guardarLectura, lecturaEnCache } from './cacheLecturas'
 import { cabenEnPeticion, huellaFotos } from '../lib/hashImagen'
 import { aiScanResponseSchema, type AiScanResponse } from '../schemas/rinde.schemas'
@@ -23,11 +24,7 @@ const ENDPOINT_PRODUCCION = configuracionPublica.geminiEndpoint
 export const isGeminiConfigured = () => (typeof __RINDE_GEMINI_ENABLED__ !== 'undefined' && __RINDE_GEMINI_ENABLED__) || ENDPOINT_PRODUCCION !== ''
 
 /** El Worker exige la sesión (token de Clerk); el servidor local no la necesita. */
-async function cabecerasAuth(): Promise<Record<string, string>> {
-  if (!ENDPOINT_PRODUCCION) return {}
-  const token = await tokenSesion()
-  return token ? { Authorization: `Bearer ${token}` } : {}
-}
+const tokenWorker = async () => (ENDPOINT_PRODUCCION ? tokenSesion() : null)
 
 declare const __RINDE_GEMINI_ENABLED__: boolean
 
@@ -43,12 +40,14 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
   const previa = lecturaEnCache(huella)
   if (previa) return resultadoDe(previa)
   try {
+    const token = await tokenWorker()
     const response = await fetchRinde(ENDPOINT_PRODUCCION || '/api/gemini/scan', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(await cabecerasAuth()) },
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({ images }),
       signal,
     })
+    anotarCuota(response, token)
     if (!response.ok) {
       return {
         status: 'error',

@@ -1,4 +1,4 @@
-import { SignIn } from '@clerk/react'
+import { SignIn } from './clerkDiferido'
 import { Presentacion } from '../../components/PresentacionCuenta'
 import { SkeletonIngreso } from '../shell/SkeletonSesion'
 import { aparienciaRinde } from './apariencia'
