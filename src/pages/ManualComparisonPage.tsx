@@ -39,6 +39,11 @@ export function ManualComparisonPage({ initialProducts, initialCategory, initial
     }
   }
 
-  return <div ref={caja}><ManualCompareForm initialProducts={initialProducts} initialCategory={initialCategory}
-    initialTemplate={initialTemplate} onSave={save} /></div>
+  return <div ref={caja} className="space-y-3">
+    {initialTemplate === '3x2' && <p className="text-sm text-gris">
+      Para evaluar el 3×2, elige «Lleva 3, paga 2» en el producto A. Si ya tenías datos, tu promoción no se cambia al abrir.
+    </p>}
+    <ManualCompareForm initialProducts={initialProducts} initialCategory={initialCategory}
+      initialTemplate={initialTemplate} onSave={save} />
+  </div>
 }
