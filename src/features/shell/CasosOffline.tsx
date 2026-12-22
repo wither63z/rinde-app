@@ -2,7 +2,7 @@ import ChevronRight from 'lucide-react/icons/chevron-right'
 
 const PLANTILLAS = [
   { id: 'precios', titulo: 'Comparar precios', ayuda: 'Escribe los precios y las cantidades para comparar lo que pagas por la misma cantidad.' },
-  { id: '3x2', titulo: 'Revisar un 3×2', ayuda: 'Llevas 3 y pagas 2. Anota el precio y contenido de cada opción para ver cuál te conviene.' },
+  { id: '3x2', titulo: 'Revisar un 3×2', ayuda: 'Llevas 3 y pagas 2. Si ya tienes una comparación, elige el 3×2 en la promoción del producto A.' },
   { id: 'usos', titulo: 'Comparar por uso', ayuda: 'Anota el precio y cuántos usos rinde cada envase. El costo por uso es aproximado.' },
 ] as const
 

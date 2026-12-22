@@ -48,7 +48,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
     const B = ajustesDesde(inicial?.[1]?.unit, iva)
     if (initialProducts?.length) return { A, B }
     const a = recuperar('A', A)
-    return { A: initialTemplate === '3x2' ? { ...a, promo: { tipo: '3x2' } } : a, B: recuperar('B', B) }
+    return { A: initialTemplate === '3x2' && !inicial ? { ...a, promo: { tipo: '3x2' } } : a, B: recuperar('B', B) }
   })
   const { register, control, handleSubmit, formState, setError, clearErrors, getValues, reset, setValue } = useForm<ManualCompareInput>({
     resolver: zodResolver(conNombres),
