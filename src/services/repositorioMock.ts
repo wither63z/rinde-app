@@ -24,7 +24,7 @@ interface Estado {
 }
 
 function cargar(persistir: boolean): Estado {
-  if (persistir && typeof localStorage !== 'undefined') {
+  if (persistir && globalThis.localStorage) {
     const raw = localStorage.getItem(CLAVE)
     if (raw) return JSON.parse(raw) as Estado
   }
@@ -35,7 +35,7 @@ export function crearRepositorioMock({ persistir = true, demo = false } = {}): R
   const estado = cargar(persistir)
   const examples = demo ? demoAlerts() : []
   const guardar = () => {
-    if (persistir && typeof localStorage !== 'undefined') localStorage.setItem(CLAVE, JSON.stringify(estado))
+    if (persistir && globalThis.localStorage) localStorage.setItem(CLAVE, JSON.stringify(estado))
   }
 
   return {
