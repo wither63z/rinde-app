@@ -33,7 +33,7 @@ export function PhotoSlot({ slot, file, disabled, onChange, juntos = false }: Pr
       const bytes = Uint8Array.from(atob(imagen.base64), (char) => char.charCodeAt(0))
       onChange(new File([bytes], 'etiqueta.jpg', { type: imagen.mimeType }))
     } catch {
-      setAviso(origen === 'galeria' ? 'No se pudo abrir la galería.' : 'No se pudo abrir la cámara. Revisa el permiso de cámara de Rinde.')
+      setAviso(origen === 'galeria' ? 'No se pudo abrir la galería. Intenta otra vez o toma una foto.' : 'No se pudo abrir la cámara. Dale permiso a Rinde o elige una foto de la galería.')
     } finally {
       setAbriendo(false)
     }
@@ -50,7 +50,7 @@ export function PhotoSlot({ slot, file, disabled, onChange, juntos = false }: Pr
         onClick={tomarFoto && !disabled && !abriendo ? () => void capturar() : undefined}
         className={`relative flex ${juntos ? 'aspect-[4/3] lg:aspect-[16/9]' : 'aspect-[3/4] lg:aspect-[4/3]'} cursor-pointer lg:hover:shadow-[inset_0_0_0_2px_var(--color-tinta)] flex-col items-center justify-center gap-2 overflow-hidden rounded-[20px] bg-white text-center transition-shadow duration-150 focus-within:ring-3 focus-within:ring-tinta ${file ? 'shadow-[0_8px_24px_rgb(19_35_63/.14)]' : 'shadow-[inset_0_0_0_2px_var(--color-borde)]'} ${disabled ? 'pointer-events-none opacity-60' : ''}`}
       >
-        <span className="precio absolute top-2.5 left-2.5 z-[1] rounded-md bg-percha text-tinta px-2 py-1 text-sm">{juntos ? 'A + B EN UNA FOTO' : `PRODUCTO ${slot}`}</span>
+        <span className="precio absolute top-2.5 left-2.5 z-[1] rounded-md bg-percha text-tinta px-2 py-1 text-sm">{juntos ? 'LOS DOS PRODUCTOS' : `PRODUCTO ${slot}`}</span>
         {preview ? (
           <img src={preview} alt={`Foto ${nombre}`} className="absolute inset-0 h-full w-full object-cover" />
         ) : (

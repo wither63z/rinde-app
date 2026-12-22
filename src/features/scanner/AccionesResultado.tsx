@@ -1,3 +1,6 @@
+import { CompararRendimiento } from '../../components/CompararRendimiento'
+import { requiereRendimiento, SIN_RENDIMIENTO } from '../../components/rendimiento'
+import { verdictText } from '../../lib/veredicto'
 import Check from 'lucide-react/icons/check'
 import ListPlus from 'lucide-react/icons/list-plus'
 import Save from 'lucide-react/icons/save'
@@ -5,11 +8,12 @@ import { useState } from 'react'
 import { CATEGORY_LABEL } from '../../components/categoryLabels'
 import { compararConHistorial } from '../../lib/evaluarDuelo'
 import { ivaPreferido } from '../../services/preferenciasLocal'
-import { aProductoDuelo, ajustesDesde, evaluarConAjustes, hayAjustes, type AjustesProducto } from '../../lib/ajustesProducto'
+import { conDescuento, evaluarAfiliacion, type Par, type Ajuste } from '../../components/afiliacion'
+import { aProductoDuelo, ajustesDesde, hayAjustes } from '../../lib/ajustesProducto'
 import { CATEGORIES, categorySchema, type AiProductExtraction, type Category } from '../../schemas/rinde.schemas'
-import { agregarItem, itemDesdeDuelo } from '../../lib/listaCompra'
-import { actualizarLista, nuevoIdItem } from '../../services/listaLocal'
-import { obtenerRepositorio } from '../../services/repositorio'
+import { itemDesdeDuelo } from '../../lib/listaCompra'
+import { agregarALista } from '../../services/listaLocal'
+import { obtenerRepositorio } from '../radar/repositorioRadar'
 import { AvisoReduflacion } from './AvisoReduflacion'
 import { EvaluacionAjustada } from './EvaluacionAjustada'
 import { DuelResult } from './DuelResult'
@@ -38,28 +42,33 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
   const [estado, setEstado] = useState<'listo' | 'guardando' | 'guardado'>('listo')
   const [error, setError] = useState<string | null>(null)
   const [enLista, setEnLista] = useState(false)
-  const [ajustes, setAjustes] = useState(() => ({ A: ajustesDesde(a?.unit, ivaPreferido()), B: ajustesDesde(b?.unit, ivaPreferido()) }))
+  const [errorLista, setErrorLista] = useState<string | null>(null)
+  const [ajustes, setAjustes] = useState<Par>(() => ({ A: ajustesDesde(a?.unit, ivaPreferido()), B: ajustesDesde(b?.unit, ivaPreferido()) }))
   // Se compara contra lo cargado antes de guardar este duelo (no contra sí mismo).
   const [base] = useState(() => ({ scans: datos.scans, alertas: datos.alertas }))
 
-  const ev = a && b
-    ? evaluarConAjustes({ A: a, B: b }, ajustes, base, { A: a.is_fake_offer_suspect, B: b.is_fake_offer_suspect })
+  const [rendimiento, cambiarBase] = useState(SIN_RENDIMIENTO)
+  const estimado = !!(a && b && (rendimiento.base !== 'contenido' || requiereRendimiento(a, b, ajustes)))
+  const ev = a && b && !estimado
+    ? evaluarAfiliacion({ A: a, B: b }, ajustes, base, { A: a.is_fake_offer_suspect, B: b.is_fake_offer_suspect })
     : null
-  const ajustado = Boolean((a && hayAjustes(ajustes.A, a.unit, ivaPreferido())) || (b && hayAjustes(ajustes.B, b.unit, ivaPreferido())))
+  const ajustado = Boolean(ajustes.A.descuento || ajustes.B.descuento || (a && hayAjustes(ajustes.A, a.unit, ivaPreferido())) || (b && hayAjustes(ajustes.B, b.unit, ivaPreferido())))
   const solo = a && !b ? { lado: 'A' as const, p: a } : !a && b ? { lado: 'B' as const, p: b } : null
-  const frente = solo
-    ? compararConHistorial(aProductoDuelo(solo.p, ajustes[solo.lado]), ajustes[solo.lado].promo, ajustes[solo.lado].iva, base)
+  const individual = solo && conDescuento(solo.p, ajustes[solo.lado])
+  const frente = individual
+    ? compararConHistorial(aProductoDuelo(individual.producto, individual.ajuste), individual.ajuste.promo, individual.ajuste.iva, base)
     : null
   const reduflacion = ev?.ok ? ev.reduflacion : (frente?.reduflacion ?? null)
   const ganadorLista = ev?.ok ? itemDesdeDuelo(ev) : null
   const sumarGanador = () => {
     if (!ganadorLista) return
-    actualizarLista((l) => agregarItem(l, ganadorLista, nuevoIdItem()))
-    setEnLista(true)
+    const resultado = agregarALista(ganadorLista)
+    setErrorLista(resultado.ok ? null : resultado.mensaje)
+    setEnLista(resultado.ok)
   }
   const precioReducido = solo ? solo.p.price : reduflacion && b && reduflacion.product_name === b.product_name ? b.price : (a?.price ?? 0)
 
-  const cambiar = (lado: 'A' | 'B', valor: AjustesProducto) => {
+  const cambiar = (lado: 'A' | 'B', valor: Ajuste) => {
     setAjustes((previo) => ({ ...previo, [lado]: valor }))
     setEstado('listo')
   }
@@ -78,13 +87,15 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
       await datos.recargar()
     } catch (e) {
       setEstado('listo')
-      setError(e instanceof Error ? e.message : 'No se pudo guardar el duelo.')
+      setError(e instanceof Error ? e.message : 'No se guardó la comparación. Intenta otra vez.')
     }
   }
 
   return (
     <div className="space-y-3">
-      <DuelResult outcome={outcome} conFoto={conFoto} ajuste={ajustado && ev?.ok ? ev : undefined}
+      {a && b && <CompararRendimiento a={a} b={b} ajustes={ajustes} valor={rendimiento} cambiar={cambiarBase} />}
+      {ev?.ok && <p role="status" className="sr-only">{verdictText(ev.comparacion)}</p>}
+      <DuelResult ocultarVeredicto={estimado || ev?.ok === false} outcome={outcome} conFoto={conFoto} ajuste={ajustado && ev?.ok ? ev : undefined}
         ajustes={a && b ? <EvaluacionAjustada ajustes={ajustes} onCambio={cambiar} ev={ev} ajustado={ajustado} /> : null} />
       {frente && <FrenteAHistorial frente={frente} />}
       {ev?.ok && (
@@ -106,11 +117,12 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
       {ganadorLista && (
         <button type="button" onClick={sumarGanador} disabled={enLista}
           className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white font-semibold text-tinta shadow-[0_0_0_1px_var(--color-borde)] disabled:opacity-60">
-          <ListPlus aria-hidden="true" size={18} /> {enLista ? 'Ganador en tu lista' : 'Sumar ganador a la lista'}
+          <ListPlus aria-hidden="true" size={18} /> {enLista ? 'Producto agregado a tu lista' : 'Agregar a mi lista'}
         </button>
       )}
+      {ganadorLista && errorLista && <p role="alert" className="text-sm font-medium text-oferta">{errorLista}</p>}
       {ev?.ok && <BotonCompartir contenido={contenidoDuelo(ev.a.compra.product_name, ev.b.compra.product_name, ev.ganador, ev.ahorroPercent)} />}
-      {estado === 'guardado' && <p role="status" className="text-sm font-medium text-rinde">Comparación guardada en tu historial.</p>}
+      {!estimado && estado === 'guardado' && <p role="status" className="text-sm font-medium text-rinde">Comparación guardada en tu historial.</p>}
       {error && <p role="alert" className="text-sm font-medium text-oferta">{error}</p>}
       {reduflacion && <AvisoReduflacion r={reduflacion} precio={precioReducido} category={category} />}
     </div>

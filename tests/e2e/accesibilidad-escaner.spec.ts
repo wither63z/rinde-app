@@ -32,7 +32,7 @@ test('orden de teclado A → B → Comparar, veredicto anunciado y foco al reini
     await page.keyboard.press('Tab')
   }
   expect(orden).toEqual(['Cambiar foto del producto A', 'Quitar foto A', 'Cambiar foto del producto B', 'Quitar foto B'])
-  expect(await enfocado(page)).toBe('Volver a una foto con ambos productos')
+  expect(await enfocado(page)).toBe('Usar una sola foto')
   await page.keyboard.press('Tab')
   expect(await enfocado(page)).toBe('Comparar')
 
@@ -40,7 +40,7 @@ test('orden de teclado A → B → Comparar, veredicto anunciado y foco al reini
   await expect(page.getByRole('status').filter({ hasText: /te ahorras/ })).toHaveCount(1)
   expect(await enfocado(page)).toBe('Comparar')
 
-  await page.getByRole('button', { name: 'Nuevo duelo' }).click()
+  await page.getByRole('button', { name: 'Nueva comparación' }).click()
   await expect.poll(() => enfocado(page)).toBe('Tomar foto del producto A')
 })
 
@@ -55,7 +55,7 @@ for (const size of [{ width: 320, height: 568 }, { width: 640, height: 400 }]) {
     await page.setViewportSize(size)
     await preparar(page)
     await page.getByRole('button', { name: 'Comparar', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Nuevo duelo' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Nueva comparación' })).toBeVisible()
     const ancho = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(ancho).toBeLessThanOrEqual(0)
     const visibles = await page.getByRole('button').evaluateAll((els) =>

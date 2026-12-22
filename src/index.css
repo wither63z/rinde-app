@@ -20,33 +20,25 @@
   --color-foco: #13233f;
   --color-velo: rgb(19 35 63 / .4);
   /* Alias usados por los componentes existentes. */
-  --color-rinde-win: #0a7a3d;
+  --color-rinde-win: var(--color-rinde);
   --color-rinde-warn: #c21f2f;
   --color-rinde-ink: #13233f;
 }
 
-html,
-body,
-#root {
-  min-height: 100%;
-}
+html, body, #root { min-height: 100%; }
 
-body {
-  @apply bg-niebla font-sans text-tinta antialiased;
-}
+body { @apply bg-niebla font-sans text-tinta antialiased; }
 
 :focus-visible {
   outline: 3px solid var(--color-foco);
   outline-offset: 2px;
 }
-
 @utility titular {
   font-stretch: 75%;
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1;
 }
-
 @utility precio {
   font-stretch: 62%;
   font-weight: 900;
@@ -57,12 +49,10 @@ body {
 @utility panel-rinde {
   @apply rounded-2xl border border-borde bg-white p-4;
 }
-
 /* Resultado del duelo: borde semántico de 6 px (DESIGN.md · Veredicto). */
 @utility resultado-rinde {
   @apply rounded-2xl border border-borde border-l-[6px] bg-white p-4;
 }
-
 /* Veredicto: lo más grande de la pantalla, en la familia de precios. */
 @utility veredicto-rinde {
   @apply text-3xl leading-tight;
@@ -70,15 +60,12 @@ body {
   font-stretch: 62%;
   font-weight: 900;
 }
-
 @utility control-rinde {
   @apply mt-1 block min-h-11 w-full rounded-xl border border-borde-control bg-white px-3 py-2 text-tinta;
 }
-
 @utility boton-rinde {
   @apply min-h-11 w-full rounded-xl bg-tinta px-4 py-2 font-semibold text-white disabled:opacity-50;
 }
-
 /*
  * Tema oscuro (Cuenta > Apariencia). «white» es la superficie. Contraste sobre superficie / niebla:
  * tinta 14,6/17,2 · gris 10,8/12,7 · rinde 7,3/8,5 · oferta 6,6/7,7 · aviso 9,9/11,6 · aviso sobre aviso-fondo 8,5.
@@ -99,7 +86,7 @@ body {
   --color-acento-tinta: #8a5a00;
   --color-foco: #f1f5f9;
   --color-velo: rgb(0 0 0 / .6);
-  --color-rinde-win: #4cc47e;
+  --color-rinde-win: var(--color-rinde);
   --color-rinde-warn: #ff8080;
   --color-rinde-ink: #f1f5f9;
 }
@@ -111,11 +98,11 @@ body {
   --color-gris: #4a5568;
   --color-foco: #13233f;
 }
-
 /* Lectura cómoda: todo el texto escala desde la raíz (rem). */
-[data-texto='grande'] {
-  font-size: 112.5%;
-}
+[data-texto='grande'] { font-size: 112.5%; }
+.marco-rinde :is(button, a[href], select) { min-width: 44px; }
+.marco-rinde :is(input, textarea) { min-width: 0; }
+.marco-rinde :is(input, textarea)::placeholder { color: var(--color-gris); }
 
 /* Safari en vertical y horizontal (iPhone con muesca). Reservar espacio para el Escáner elevado. */
 @media (max-width: 63.99rem) {

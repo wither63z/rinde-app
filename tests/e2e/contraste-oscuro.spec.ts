@@ -47,11 +47,15 @@ for (const apariencia of ['oscuro', 'claro'] as const) {
     await page.goto('/app/')
     const nav = page.getByRole('navigation', { name: 'Secciones de Rinde' })
     await expect(page.locator('html')).toHaveAttribute('data-theme', apariencia === 'oscuro' ? 'dark' : 'light')
-    await expect(page.getByRole('heading', { name: 'Duelo en pasillo' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Comparar con fotos' })).toBeVisible()
     expect.soft(await fallos(page), 'Escáner').toEqual([])
     await page.getByRole('button', { name: /Usar dos fotos/ }).click()
     expect.soft(await fallos(page), 'Dos fotos').toEqual([])
-    await page.getByRole('button', { name: /Probar ejemplo: Detergente/ }).click()
+    await page.getByRole('button', { name: 'Comparar precios', exact: true }).click()
+    for (const [lado, precio] of [['A', '4.50'], ['B', '8.75']] as const) {
+      await page.locator(`input[name="product${lado}.price"]`).fill(precio)
+      await page.locator(`input[name="product${lado}.quantity"]`).fill(lado === 'A' ? '20' : '35')
+    }
     await expect(page.getByRole('region', { name: 'Resultado' })).toBeVisible()
     expect.soft(await fallos(page), 'Manual con veredicto').toEqual([])
     await page.getByRole('button', { name: 'Limpiar' }).click()

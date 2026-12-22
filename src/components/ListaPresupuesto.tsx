@@ -1,3 +1,5 @@
+import { Monto } from './Decimal'
+import { CalculadoraVuelto } from './CalculadoraVuelto'
 import ClipboardCopy from 'lucide-react/icons/clipboard-copy'
 import ClipboardPaste from 'lucide-react/icons/clipboard-paste'
 import ShoppingBasket from 'lucide-react/icons/shopping-basket'
@@ -21,7 +23,7 @@ const boton = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl
 interface Props {
   lista: ListaCompra
   onPresupuesto: (usd: number) => void
-  onAgregar: (item: NuevoItem) => void
+  onAgregar: (item: NuevoItem) => string | null
   onQuitar: (id: string) => void
   /** Corrige el previsto (pendiente) o lo pagado en caja (comprado). */
   onPrecio: (id: string, usd: number) => void
@@ -46,7 +48,7 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
   const color = COLOR[e.nivel]
 
   async function copiar() {
-    setMensaje((await onCopiar()) ? { ok: true, texto: 'Lista copiada. Pégala en WhatsApp.' } : { ok: false, texto: 'No se pudo copiar.' })
+    setMensaje((await onCopiar()) ? { ok: true, texto: 'Lista copiada. Pégala en WhatsApp.' } : { ok: false, texto: 'No se copió la lista. Intenta otra vez.' })
   }
   function importar() {
     const error = onImportar(texto)
@@ -61,13 +63,13 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
           <ShoppingBasket aria-hidden="true" size={20} className="text-rinde" /> Lista y presupuesto
         </h3>
         <label className="flex items-center gap-2 text-xs font-semibold text-gris">
-          Tope (USD)
-          <input type="number" min="0" step="any" inputMode="decimal" className="h-11 w-24 rounded-xl border border-borde-control px-2 text-base text-tinta precio"
-            value={lista.presupuesto || ''} onChange={(ev) => onPresupuesto(Number(ev.target.value))} />
+          Límite de gasto (USD)
+          <Monto vacioEsCero className="h-11 w-24 rounded-xl border border-borde-control px-2 text-base text-tinta precio"
+            monto={lista.presupuesto} cambiar={onPresupuesto} />
         </label>
       </div>
 
-      <div>
+      <div aria-live="polite" aria-atomic="true">
         <p className={`text-sm font-semibold ${color.texto}`}>
           <span className="precio">{dinero(e.gasto)}</span>
           {e.nivel !== 'sin_tope' && <> de <span className="precio">{dinero(lista.presupuesto)}</span></>}
@@ -83,13 +85,16 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
         )}
         {e.comprados > 0 && (
           <p className="mt-1 text-sm font-semibold text-tinta">
+            Comprado {dinero(e.gasto - e.pendiente)}.{' '}
             {e.pendiente > 0 ? <>Falta comprar <span className="precio">{dinero(e.pendiente)}</span></> : 'Todo comprado.'}
           </p>
         )}
+        {e.diferenciaCaja < 0 && <p className="text-sm">En caja llevas {dinero(-e.diferenciaCaja)} menos de lo previsto.</p>}
         {e.diferenciaCaja > 0 && <p className="mt-1 text-sm font-semibold text-oferta">En caja llevas <span className="precio">{dinero(e.diferenciaCaja)}</span> más de lo previsto.</p>}
-        {e.ahorro > 0 && <p className="mt-1 text-sm text-gris">Ahorras <span className="precio text-rinde">{dinero(e.ahorro)}</span> frente a lo descartado.</p>}
+        {e.ahorro > 0 && <p className="mt-1 text-sm text-gris">Ahorras <span className="precio text-rinde">{dinero(e.ahorro)}</span> comparado con la otra opción.</p>}
       </div>
 
+      {e.gasto > 0 && <CalculadoraVuelto gasto={e.gasto} />}
       {lista.items.length > 0 && (
         <ul className="divide-y divide-borde" aria-label="Productos de la lista">
           {lista.items.map((i) => <ItemListaFila key={i.id} item={i} onComprado={onComprado} onPrecio={onPrecio} onQuitar={onQuitar} />)}
@@ -109,7 +114,7 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
           <ClipboardCopy aria-hidden="true" size={18} /> Copiar para WhatsApp
         </button>
         <button type="button" className={boton} aria-expanded={importando} onClick={() => setImportando((v) => !v)}>
-          <ClipboardPaste aria-hidden="true" size={18} /> Importar texto
+          <ClipboardPaste aria-hidden="true" size={18} /> Pegar una lista
         </button>
       </div>
       {importando && (

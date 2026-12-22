@@ -1,10 +1,10 @@
+import { leerMonto as aNumero } from './decimal'
 import {
   listaCompraSchema, MARCAS_PAGO, TIPOS_LOCAL, type ItemLista, type ListaCompra,
 } from '../schemas/listaCompra.schemas'
 import { estadoPresupuesto, ETIQUETA_LOCAL, ETIQUETA_MARCA, sinEmojis } from './listaCompra'
 
 const usd = (n: number) => `$${n.toFixed(2).replace('.', ',')}`
-const aNumero = (t: string) => Number(t.replace(/\s/g, '').replace(',', '.'))
 
 /** Entrada: lista · Proceso: una línea por ítem con [x] (comprado) o [ ] y sus etiquetas · Salida: texto plano para WhatsApp. */
 export function exportarTexto(lista: ListaCompra): string {

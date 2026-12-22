@@ -9,7 +9,7 @@ export function VistaDuelo() {
   if (!duelo.ok) return null
   const filas = [{ letra: 'A', lado: duelo.a }, { letra: 'B', lado: duelo.b }].map((f) => ({ ...f, gana: f.letra === duelo.ganador }))
   return (
-    <MarcoTelefono titulo="Duelo en pasillo" descripcion="Ejemplo: una foto con dos fundas de arroz, una en libras y otra en kilos, y el veredicto con el costo de cada una por 100 gramos.">
+    <MarcoTelefono titulo="Comparar con fotos" descripcion="Ejemplo: una foto con dos fundas de arroz, una en libras y otra en kilos, y el veredicto con el costo de cada una por 100 gramos.">
       <div className="overflow-hidden rounded-2xl"><PerchaArroz /></div>
       <div className="rounded-2xl bg-white p-4">
         <p className="veredicto flex items-center gap-2 text-3xl text-rinde"><CircleCheckBig className="size-7" /> Conviene {duelo.ganador}</p>

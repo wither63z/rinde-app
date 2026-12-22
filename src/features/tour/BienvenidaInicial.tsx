@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import { marcarOnboardingVisto, onboardingVisto } from '../../services/onboardingLocal'
 
 const PASOS = [
-  { titulo: 'Toma dos fotos', texto: 'Fotografía la etiqueta de dos productos parecidos. También puedes escribir los datos a mano.' },
-  { titulo: 'Mira cuál rinde más', texto: 'Rinde calcula cuánto pagas por gramo, mililitro o uso y te dice cuál conviene.' },
-  { titulo: 'Sin cuenta y sin internet', texto: 'Puedes usarla ya, sin registrarte. Crea una cuenta solo si quieres guardar tu historial en la nube o publicar en el Radar.' },
+  { titulo: 'Compara con fotos', texto: 'Toma una foto con los dos productos y sus precios. Si no caben, usa dos fotos.' },
+  { titulo: 'Compara el precio por la misma cantidad', texto: 'Mira lo que cuesta cada opción por la misma cantidad. Si las medidas no se pueden comparar, puedes anotar cuánto te dura cada producto.' },
+  { titulo: 'También puedes comparar a mano', texto: 'Escribe los precios y las cantidades, incluso sin internet. Para leer fotos, necesitas conexión.' },
 ] as const
 
 /** Entrada: primera visita · Proceso: 3 pasos en lenguaje simple, descartable · Salida: rinde:onboarding:v1. */

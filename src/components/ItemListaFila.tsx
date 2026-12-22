@@ -1,3 +1,4 @@
+import { Monto } from './Decimal'
 import Check from 'lucide-react/icons/check'
 import X from 'lucide-react/icons/x'
 import { ETIQUETA_LOCAL, ETIQUETA_MARCA } from '../lib/listaCompra'
@@ -31,10 +32,10 @@ export function ItemListaFila({ item: i, onComprado, onPrecio, onQuitar }: Props
       <span className="flex shrink-0 items-center gap-1">
         <label className="flex items-center gap-1 text-sm font-semibold text-gris">
           {comprado ? 'Pagué $' : '$'}
-          <input key={comprado ? 'pagado' : 'previsto'} type="number" min="0" step="any" inputMode="decimal"
+          <Monto key={comprado ? 'pagado' : 'previsto'}
             aria-label={comprado ? `Lo que pagaste por ${i.nombre}` : `Precio previsto de ${i.nombre}`}
             className="h-11 w-20 rounded-xl border border-borde-control px-2 text-base text-tinta precio"
-            defaultValue={i.pagado ?? i.precio} onChange={(ev) => { if (ev.target.value !== '') onPrecio(i.id, Number(ev.target.value)) }} />
+            monto={i.pagado ?? i.precio} cambiar={n => onPrecio(i.id, n)} />
         </label>
         <button type="button" aria-label={`Quitar ${i.nombre}`} onClick={() => onQuitar(i.id)} className="grid size-11 place-items-center rounded-xl text-gris hover:bg-niebla">
           <X aria-hidden="true" size={18} />

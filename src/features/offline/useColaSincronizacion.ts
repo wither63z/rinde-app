@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { estadoCola, sincronizarCola, suscribirCola, type EstadoCola } from '../../services/colaSincronizacion'
-import { obtenerRepositorio } from '../../services/repositorio'
+import { obtenerRepositorio } from '../radar/repositorioRadar'
 
 /** Tiempo que se muestra «Sincronizado» tras una subida. */
 const AVISO_MS = 4000

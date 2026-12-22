@@ -1,3 +1,4 @@
+import { Monto, TecladoDecimal } from '../Decimal'
 import ShoppingBasket from 'lucide-react/icons/shopping-basket'
 import { ETIQUETA_LOCAL } from '../../lib/listaCompra'
 import { CIUDADES_SUGERIDAS, TIPOS_LOCAL, type TipoLocal } from '../../schemas/listaCompra.schemas'
@@ -33,10 +34,12 @@ export function TarjetaCompras({ prefs, onCambio }: { prefs: Preferencias; onCam
       <Interruptor id="iva-incluido" etiqueta="El precio del cartel ya incluye el impuesto"
         ayuda="Puedes cambiar este ajuste para cada producto."
         activo={prefs.ivaIncluido} onCambio={(ivaIncluido) => onCambio({ ivaIncluido })} />
+      <TecladoDecimal>
       <label className="block text-sm font-medium">Tope de presupuesto semanal (USD, 0 = sin tope)
-        <input className="control-rinde" type="number" inputMode="decimal" min={0} step="0.01" value={prefs.presupuestoSemanal}
-          onChange={(e) => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= 0) onCambio({ presupuestoSemanal: n }) }} />
+        <Monto className="control-rinde" vacioEsCero monto={prefs.presupuestoSemanal}
+          cambiar={n => onCambio({ presupuestoSemanal: n })} />
       </label>
+      </TecladoDecimal>
     </section>
   )
 }

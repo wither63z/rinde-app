@@ -4,6 +4,8 @@ import { useLayoutEffect, useState } from 'react'
 import type { DOMProps } from 'expo/dom'
 import './archivo.generated.css'
 import '../index.css'
+import { useAceptacion } from '../features/legal/useAceptacion'
+import { PrimeraVisita } from '../features/legal/Terminos'
 import App from '../App'
 import { SesionContext, type UsuarioRinde } from '../features/sesion/contexto'
 import { supabase } from '../services/supabaseClient'
@@ -24,11 +26,15 @@ interface Props {
   ingresar: () => Promise<void>
   salir: () => Promise<void>
   usaClerk: boolean
+  alAceptar?: () => Promise<void>
   /** Acción nativa: la app ya pintó y se puede quitar la portada con el logo. */
   alListo?: () => Promise<void>
 }
 
 export default function ContenidoNativo(props: Props) {
+  const { aceptado, aceptar } = useAceptacion()
+  const { alAceptar } = props
+  useLayoutEffect(() => { if (aceptado) void alAceptar?.() }, [aceptado, alAceptar])
   const { obtenerToken, solicitar, usuario } = props
   const [listo, setListo] = useState(false)
   const [perfil, setPerfil] = useState<string | null>(null)
@@ -47,12 +53,12 @@ export default function ContenidoNativo(props: Props) {
   }, [obtenerToken, solicitar])
 
   useLayoutEffect(() => {
-    if (!userId || !props.online || !supabase || perfil === userId) return
+    if (!aceptado || !userId || !props.online || !supabase || perfil === userId) return
     let activo = true
     void Promise.resolve(supabase.from('profiles').upsert({ id: userId }, { onConflict: 'id', ignoreDuplicates: true }))
       .then(() => { if (activo) setPerfil(userId) }, () => { if (activo) setPerfil(userId) })
     return () => { activo = false }
-  }, [userId, perfil, props.online])
+  }, [aceptado, userId, perfil, props.online])
 
   // Avisa una sola vez, cuando la app ya está lista para verse.
   const { alListo } = props
@@ -61,6 +67,7 @@ export default function ContenidoNativo(props: Props) {
   }, [listo, alListo])
 
   if (!listo) return null
+  if (!aceptado) return <PrimeraVisita aceptar={aceptar} />
   return (
     <EntornoExpo.Provider value={{ online: props.online, tomarFoto: props.tomarFoto }}>
       <SesionContext.Provider value={{
