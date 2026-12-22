@@ -19,7 +19,7 @@ function costoLeido(p: AiProductExtraction): string {
   return `${dinero(c.valor, c.valor < 0.1 ? 3 : 2)} por ${c.por}`
 }
 
-/** Lo que leyó la cámara, para revisar. El veredicto vive en ResultadoComparacion. */
+/** Datos leídos de las fotos, para revisar. El veredicto vive en ResultadoComparacion. */
 function ProductoLeido({ letra, p }: { letra: string; p: AiProductExtraction }) {
   return (
     <li className="rounded-2xl bg-white p-3 shadow-[0_0_0_1px_var(--color-borde)]">
@@ -49,7 +49,7 @@ export function DuelResult({ ocultarVeredicto, outcome, conFoto, ajuste, ajustes
   return (
     <section className="space-y-3">
       {!ocultarVeredicto && <ResultadoComparacion estado={
-        c === null ? { tipo: 'incompleto', mensaje: 'Solo se leyó un producto. Toma la foto del otro o escríbelo en Manual.' }
+        c === null ? { tipo: 'incompleto', mensaje: 'Solo pudimos leer un producto. Agrega la foto del otro o escribe sus datos a mano.' }
           : !c.ok ? { tipo: 'invalido', mensaje: c.message }
             : { tipo: 'listo', comparacion: c, lados: ajuste, ajustado: Boolean(ajuste) }} />}
       {!ocultarVeredicto && oferta && (
@@ -64,7 +64,7 @@ export function DuelResult({ ocultarVeredicto, outcome, conFoto, ajuste, ajustes
         </p>
       )}
       {ajustes}
-      <h3 className="pt-1 text-sm font-semibold text-gris">Lo que leyó la cámara</h3>
+      <h3 className="pt-1 text-sm font-semibold text-gris">Datos leídos de las fotos</h3>
       <ul className="space-y-2">
         {a && <ProductoLeido letra="A" p={a} />}
         {b && <ProductoLeido letra="B" p={b} />}

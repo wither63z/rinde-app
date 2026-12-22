@@ -48,7 +48,7 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
   const color = COLOR[e.nivel]
 
   async function copiar() {
-    setMensaje((await onCopiar()) ? { ok: true, texto: 'Lista copiada. Pégala en WhatsApp.' } : { ok: false, texto: 'No se pudo copiar.' })
+    setMensaje((await onCopiar()) ? { ok: true, texto: 'Lista copiada. Pégala en WhatsApp.' } : { ok: false, texto: 'No se copió la lista. Intenta otra vez.' })
   }
   function importar() {
     const error = onImportar(texto)
@@ -63,7 +63,7 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
           <ShoppingBasket aria-hidden="true" size={20} className="text-rinde" /> Lista y presupuesto
         </h3>
         <label className="flex items-center gap-2 text-xs font-semibold text-gris">
-          Tope (USD)
+          Límite de gasto (USD)
           <Monto vacioEsCero className="h-11 w-24 rounded-xl border border-borde-control px-2 text-base text-tinta precio"
             monto={lista.presupuesto} cambiar={onPresupuesto} />
         </label>
@@ -91,7 +91,7 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
         )}
         {e.diferenciaCaja < 0 && <p className="text-sm">En caja llevas {dinero(-e.diferenciaCaja)} menos de lo previsto.</p>}
         {e.diferenciaCaja > 0 && <p className="mt-1 text-sm font-semibold text-oferta">En caja llevas <span className="precio">{dinero(e.diferenciaCaja)}</span> más de lo previsto.</p>}
-        {e.ahorro > 0 && <p className="mt-1 text-sm text-gris">Ahorras <span className="precio text-rinde">{dinero(e.ahorro)}</span> frente a lo descartado.</p>}
+        {e.ahorro > 0 && <p className="mt-1 text-sm text-gris">Ahorras <span className="precio text-rinde">{dinero(e.ahorro)}</span> comparado con la otra opción.</p>}
       </div>
 
       {e.gasto > 0 && <CalculadoraVuelto gasto={e.gasto} />}
@@ -114,7 +114,7 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
           <ClipboardCopy aria-hidden="true" size={18} /> Copiar para WhatsApp
         </button>
         <button type="button" className={boton} aria-expanded={importando} onClick={() => setImportando((v) => !v)}>
-          <ClipboardPaste aria-hidden="true" size={18} /> Importar texto
+          <ClipboardPaste aria-hidden="true" size={18} /> Pegar una lista
         </button>
       </div>
       {importando && (

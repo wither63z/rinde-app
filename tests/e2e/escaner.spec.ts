@@ -43,7 +43,7 @@ test('respuesta parcial: dice qué revisar, ofrece repetir la foto y conserva lo
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
 
   await expect(page.getByText('Producto B: revisa precio.')).toBeVisible()
-  const duelo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Duelo en pasillo' }) })
+  const duelo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Comparar con fotos' }) })
   await expect(duelo.getByText(/te ahorras/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Repetir foto B' })).toBeVisible()
 
@@ -74,9 +74,9 @@ test('una foto con ambos productos compara A y B, y la misma foto no vuelve a ga
   await page.goto('/app/')
   await page.getByLabel('Tomar foto de los dos productos juntos').setInputFiles({ name: 'ab.png', mimeType: 'image/png', buffer: imagen })
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
-  const duelo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Duelo en pasillo' }) })
+  const duelo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Comparar con fotos' }) })
   await expect(duelo.getByText(/te ahorras/).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Nuevo duelo' }).click()
+  await page.getByRole('button', { name: 'Nueva comparación' }).click()
   await page.getByLabel('Tomar foto de los dos productos juntos').setInputFiles({ name: 'ab.png', mimeType: 'image/png', buffer: imagen })
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
   await expect(duelo.getByText(/te ahorras/).first()).toBeVisible()

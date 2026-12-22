@@ -27,7 +27,7 @@ function BloqueSesion({ inspector }: { inspector: boolean }) {
   if (!clerk) {
     return (
       <section className="panel-rinde space-y-2">
-        <h2 className="titular text-2xl">Modo demo</h2>
+        <h2 className="titular text-2xl">Usar sin cuenta</h2>
         <p className="text-gris">Puedes comparar sin cuenta. Tus compras se guardan en este dispositivo.</p>
       </section>
     )

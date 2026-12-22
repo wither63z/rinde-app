@@ -11,9 +11,9 @@ test.beforeEach(async ({ page }) => {
 
 test('bienvenida de 3 pasos descartable y entrada directa al Escáner sin cuenta', async ({ page }) => {
   const dialogo = page.getByRole('dialog')
-  await expect(dialogo.getByRole('heading', { name: 'Fotografía ambos productos' })).toBeVisible()
+  await expect(dialogo.getByRole('heading', { name: 'Compara con fotos' })).toBeVisible()
   await dialogo.getByRole('button', { name: 'Siguiente' }).click()
-  await expect(dialogo.getByRole('heading', { name: 'Mira cuál rinde más' })).toBeVisible()
+  await expect(dialogo.getByRole('heading', { name: 'Compara el precio por la misma cantidad' })).toBeVisible()
   await dialogo.getByRole('button', { name: 'Siguiente' }).click()
   await dialogo.getByRole('button', { name: 'Empezar' }).click()
   await expect(dialogo).toBeHidden()

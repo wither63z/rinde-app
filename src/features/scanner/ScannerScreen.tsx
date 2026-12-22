@@ -38,11 +38,11 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
   }, [estado.fase])
   const ocupado = estado.fase === 'analizando'
   const hayFoto = fotos.A !== null || fotos.B !== null
-  const motivoDesactivado = hayFoto ? null : modo === 'juntos' ? 'Toma una foto donde se vean los dos productos y sus precios' : 'Toma al menos una foto'
+  const motivoDesactivado = hayFoto ? null : modo === 'juntos' ? 'Agrega una foto para comparar.' : 'Toma al menos una foto'
 
   const anuncio =
     estado.fase === 'analizando' ? 'Leyendo etiquetas…'
-    : estado.fase === 'resultado' && !estado.outcome.comparison ? 'Lectura terminada. Revisa los avisos.'
+    : estado.fase === 'resultado' && !estado.outcome.comparison ? 'Revisa los datos que faltan.'
     : ''
   const nuevo = () => { reiniciar(); enfocarFoto('A') }
   const conFoto = { A: fotos.A !== null, B: fotos.B !== null }
@@ -61,9 +61,9 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="titular text-3xl">Duelo en pasillo</h2>
-        <p className="mt-2 text-sm text-gris">Comparar a mano o usar el código de barras no gasta lecturas de IA.</p>
-        <p className="mt-1 text-gris">{modo === 'juntos' ? 'Incluye los dos productos y sus precios en la misma foto.' : 'Toma una foto de cada producto con su precio.'}</p>
+        <h2 className="titular text-3xl">Comparar con fotos</h2>
+        <p className="mt-2 text-gris">{modo === 'juntos' ? 'Toma una foto donde se vean los dos productos y sus precios.' : 'Toma una foto de cada producto con su precio.'}</p>
+        <p className="mt-1 text-sm text-gris">Comparar a mano o usar el código de barras no gasta lecturas de IA.</p>
       </div>
 
       <TecladoDecimal>
@@ -114,7 +114,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
             </button>
           )}
           <button type="button" onClick={nuevo} className="min-h-11 rounded-xl border border-borde-control font-semibold">
-            Nuevo duelo
+            Nueva comparación
           </button>
         </div>
       )}

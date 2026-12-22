@@ -59,7 +59,7 @@ test('el escáner no anuncia que guardó si no pudo escribir en el almacenamient
   const lista = await iniciar(page, 1)
   await page.getByLabel('Tomar foto de los dos productos juntos').setInputFiles('tests/fotos/2_before.jpg')
   await page.getByRole('button', { name: 'Comparar', exact: true }).click()
-  const sumar = page.getByRole('button', { name: 'Sumar ganador a la lista' })
+  const sumar = page.getByRole('button', { name: 'Agregar a mi lista' })
   await expect(sumar).toBeEnabled()
   await page.evaluate(clave => {
     const guardar = Storage.prototype.setItem
@@ -71,7 +71,7 @@ test('el escáner no anuncia que guardó si no pudo escribir en el almacenamient
   await sumar.click()
   await expect(page.getByRole('alert').filter({ hasText: 'No se pudo guardar la lista' })).toBeVisible()
   await expect(sumar).toBeEnabled()
-  await expect(page.getByRole('button', { name: 'Ganador en tu lista' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Producto agregado a tu lista' })).toHaveCount(0)
   await expect(lista.getByText('$1,00', { exact: true }).first()).toBeVisible()
   await expect(lista.getByText('$3,50', { exact: true })).toHaveCount(0)
   await page.reload()

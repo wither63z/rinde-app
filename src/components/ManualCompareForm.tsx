@@ -105,7 +105,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
       vibrar('exito')
     } catch (e) {
       vibrar('aviso')
-      setError('root.save', { message: e instanceof Error ? e.message : 'No se pudo guardar la comparación.' })
+      setError('root.save', { message: e instanceof Error ? e.message : 'No se guardó la comparación. Intenta otra vez.' })
     }
   })
 
@@ -119,7 +119,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, onSave }: 
         </div>
       </div>
       <TecladoDecimal>
-      <BarraDeshacer mensaje={deshacer ? 'Borraste los dos productos.' : null} onCerrar={cerrarDeshacer}
+      <BarraDeshacer mensaje={deshacer ? 'Quitaste los dos productos del formulario.' : null} onCerrar={cerrarDeshacer}
         onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores); setAjustes(deshacer.ajustes); setDeshacer(null) }} />
       <div className="grid gap-4 md:grid-cols-2">
         <CampoProductoManual clave="productA" onCantidad={n => setValue('productA.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}

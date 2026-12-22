@@ -13,21 +13,21 @@ const tarjeta = 'rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)]'
 
 type PropsBloque = { datos: DatosInicio; onAbrirRadar?: () => void }
 
-/** «Tu ahorro real»: lo ahorrado en los duelos guardados. */
+/** «Ahorro estimado»: lo ahorrado en los duelos guardados. */
 function TuAhorroReal({ datos }: PropsBloque) {
   const ahorro = resumenAhorro(datos.scans)
   return (
       <section aria-labelledby="tu-ahorro" className={tarjeta}>
         <h3 id="tu-ahorro" className="flex items-center gap-2 titular text-lg">
-          <PiggyBank aria-hidden="true" size={20} className="text-rinde" /> Tu ahorro real
+          <PiggyBank aria-hidden="true" size={20} className="text-rinde" /> Ahorro estimado
         </h3>
         {ahorro.duelos === 0 ? (
-          <p className="mt-2 text-sm text-gris">Guarda tu primer duelo para ver cuánto ahorras.</p>
+          <p className="mt-2 text-sm text-gris">Guarda una comparación para ver cuánto podrías ahorrar.</p>
         ) : (
           <>
             <p className="mt-2 precio text-3xl text-rinde">{dinero(ahorro.ahorroAcumulado)}</p>
             <p className="text-sm text-gris">
-              ahorrados en <span className="precio text-tinta">{ahorro.duelos}</span> {ahorro.duelos === 1 ? 'duelo guardado' : 'duelos guardados'}
+              de ahorro posible en <span className="precio text-tinta">{ahorro.duelos}</span> {ahorro.duelos === 1 ? 'comparación guardada' : 'comparaciones guardadas'}
               {' · '}<span className="precio text-tinta">{Math.round(ahorro.ahorroPromedio)} %</span> promedio
             </p>
           </>
@@ -36,19 +36,19 @@ function TuAhorroReal({ datos }: PropsBloque) {
   )
 }
 
-/** «Pulso de percha»: alertas verificadas recientes (ejemplos ficticios sin sesión o en mock). */
+/** «Alertas de otros compradores»: alertas verificadas recientes (ejemplos ficticios sin sesión o en mock). */
 function PulsoPercha({ datos, onAbrirRadar }: PropsBloque) {
   const pulso = pulsoPercha(datos.alertasPulso)
   return (
       <section aria-labelledby="pulso-percha" className={tarjeta}>
         <div className="flex items-center justify-between gap-2">
           <h3 id="pulso-percha" className="flex items-center gap-2 titular text-lg">
-            <Activity aria-hidden="true" size={20} className="text-oferta" /> Pulso de percha
+            <Activity aria-hidden="true" size={20} className="text-oferta" /> Alertas de otros compradores
           </h3>
           {datos.esDemo && pulso.length > 0 && <span className="rounded-md bg-niebla px-2 py-0.5 text-xs font-semibold text-gris">Ejemplos ficticios</span>}
         </div>
         {pulso.length === 0 ? (
-          <p className="mt-2 text-sm text-gris">Aún no hay alertas verificadas.</p>
+          <p className="mt-2 text-sm text-gris">Todavía no hay alertas confirmadas.</p>
         ) : (
           <ul className="mt-2 divide-y divide-borde">
             {pulso.map((a) => (

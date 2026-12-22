@@ -41,8 +41,8 @@ export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: 
 
   return (
     <form className="panel-rinde space-y-3" onSubmit={submit} noValidate>
-      <h3 className="titular text-lg">Aporta al Radar</h3>
-      <p className="text-sm text-gris">Cuenta una oferta que sí conviene, una engañosa, un producto que trae menos o un cobro distinto al cartel. Un inspector lo revisa antes de publicarlo.</p>
+      <h3 className="titular text-lg">Compartir un reporte</h3>
+      <p className="text-sm text-gris">Cuéntanos si viste una buena oferta, un producto que trae menos o un precio distinto en caja. Revisamos los reportes antes de publicarlos.</p>
       <label className="block">Producto<input className={input} maxLength={120} {...register('product_name')} /></label>
       <label className="block">Tienda (opcional)<input className={input} maxLength={120} {...register('store_name')} /></label>
       <label className="block">Categoría

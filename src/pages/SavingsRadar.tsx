@@ -72,7 +72,7 @@ export function SavingsRadar({ historial, isInspector = false, onOpenScanner, on
       const alert = await repo.reportarAlerta(data)
       if (canModerate || remoto) setAlerts((current) => [alert, ...(current ?? [])])
       if (!remoto) setEnviados(guardarMiReporte(alert))
-      setStatus('Recibido. Lo verás en el muro cuando un inspector lo confirme.')
+      setStatus('Reporte recibido. Aparecerá en Radar si el equipo lo confirma.')
     } catch {
       throw new Error('No se pudo enviar el reporte. Comprueba que tu sesión esté activa.')
     }
@@ -112,7 +112,10 @@ export function SavingsRadar({ historial, isInspector = false, onOpenScanner, on
 
   return (
     <div className="space-y-6">
-      <h2 className="titular text-2xl">Radar de Ahorro</h2>
+      <div className="space-y-1">
+        <h2 className="titular text-2xl">Radar</h2>
+        <p className="text-sm text-gris">Revisa ofertas y alertas de otros compradores, o comparte lo que viste en la tienda.</p>
+      </div>
       <BuscadorRadar valor={filtro} onCambio={setFiltro} />
       {repo.nombre === 'mock' && (
         <label className="flex min-h-11 items-center gap-2 text-sm">

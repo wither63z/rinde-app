@@ -20,7 +20,7 @@ export function TarjetaDatos({ prefs, onCambio, onExportar, onLimpiar, mensaje }
     <section className="panel-rinde space-y-4" aria-labelledby="t-datos">
       <h2 id="t-datos" className="titular flex items-center gap-2 text-lg"><Bell aria-hidden="true" size={20} /> Notificaciones y datos</h2>
       <div className="divide-y divide-borde">
-        <Interruptor id="globo-radar" etiqueta="Globo rojo del Radar" ayuda="Muestra cuántas alertas nuevas hay desde tu última visita."
+        <Interruptor id="globo-radar" etiqueta="Contador de alertas en Radar" ayuda="Muestra cuántas alertas nuevas hay desde tu última visita."
           activo={prefs.globoRadar} onCambio={(globoRadar) => onCambio({ globoRadar })} />
         <Interruptor id="ahorro-datos" etiqueta="Ahorro de datos móviles" ayuda="Envía fotos más livianas a la lectura con IA."
           activo={prefs.ahorroDatos} onCambio={(ahorroDatos) => onCambio({ ahorroDatos })} />
@@ -32,13 +32,13 @@ export function TarjetaDatos({ prefs, onCambio, onExportar, onLimpiar, mensaje }
           <button type="button" className={botonSec} onClick={() => onExportar('json')}><Download aria-hidden="true" size={18} /> Historial JSON</button>
         </div>
         {!confirmar ? (
-          <button type="button" className={`${botonSec} w-full text-oferta`} onClick={() => setConfirmar(true)}><Trash2 aria-hidden="true" size={18} /> Limpiar caché local</button>
+          <button type="button" className={`${botonSec} w-full text-oferta`} onClick={() => setConfirmar(true)}><Trash2 aria-hidden="true" size={18} /> Borrar datos de este dispositivo</button>
         ) : (
           <div role="alertdialog" aria-labelledby="conf-limpiar" className="space-y-3 border-t border-borde pt-3">
             <p id="conf-limpiar" className="text-sm font-semibold">Se borrarán la lista de compras y los datos guardados solo en este dispositivo. Tus preferencias se mantienen. No se puede deshacer.</p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" className={botonSec} onClick={() => setConfirmar(false)}>Cancelar</button>
-              <button type="button" className="min-h-11 rounded-xl bg-oferta px-3 font-semibold text-white" onClick={() => { onLimpiar(); setConfirmar(false) }}>Sí, limpiar</button>
+              <button type="button" className="min-h-11 rounded-xl bg-oferta px-3 font-semibold text-white" onClick={() => { onLimpiar(); setConfirmar(false) }}>Sí, borrar los datos</button>
             </div>
           </div>
         )}

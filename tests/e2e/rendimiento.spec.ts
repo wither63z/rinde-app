@@ -85,7 +85,7 @@ test('escáner con lectura simulada compara por día y ajusta una promo con coma
   await page.getByLabel('¿Cuánto pagas por todas? Producto A').pressSequentially('6,40')
   await expect(resultado).toContainText('Conviene A')
   await expect(resultado).toContainText('$0,16 por día')
-  await expect(page.getByRole('button', { name: 'Sumar ganador a la lista' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Agregar a mi lista' })).toHaveCount(0)
 })
 
 test('el borrador de apertura vuelve solo con su par y acompaña al producto al intercambiar', async ({ page }) => {

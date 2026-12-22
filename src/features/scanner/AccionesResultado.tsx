@@ -87,7 +87,7 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
       await datos.recargar()
     } catch (e) {
       setEstado('listo')
-      setError(e instanceof Error ? e.message : 'No se pudo guardar el duelo.')
+      setError(e instanceof Error ? e.message : 'No se guardó la comparación. Intenta otra vez.')
     }
   }
 
@@ -117,7 +117,7 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
       {ganadorLista && (
         <button type="button" onClick={sumarGanador} disabled={enLista}
           className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white font-semibold text-tinta shadow-[0_0_0_1px_var(--color-borde)] disabled:opacity-60">
-          <ListPlus aria-hidden="true" size={18} /> {enLista ? 'Ganador en tu lista' : 'Sumar ganador a la lista'}
+          <ListPlus aria-hidden="true" size={18} /> {enLista ? 'Producto agregado a tu lista' : 'Agregar a mi lista'}
         </button>
       )}
       {ganadorLista && errorLista && <p role="alert" className="text-sm font-medium text-oferta">{errorLista}</p>}

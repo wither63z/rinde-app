@@ -31,8 +31,8 @@ export function SelectorFotos({ modo, onModo, fotos, ocupado, elegirFoto }: {
       <button type="button" onClick={cambiar} disabled={ocupado}
         className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-borde-control bg-white px-3 text-sm font-semibold">
         {modo === 'juntos'
-          ? <><Columns2 aria-hidden="true" size={18} /> ¿Están en pasillos distintos? Usar dos fotos</>
-          : <><ImageIcon aria-hidden="true" size={18} /> Volver a una foto con ambos productos</>}
+          ? <><Columns2 aria-hidden="true" size={18} /> Usar dos fotos</>
+          : <><ImageIcon aria-hidden="true" size={18} /> Usar una sola foto</>}
       </button>
     </div>
   )
