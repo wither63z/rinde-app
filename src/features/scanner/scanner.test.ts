@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ajustarDimensiones } from '../../lib/imagen'
 import { mensajeDeError } from '../../services/geminiRinde'
+import { leerCupo, mensajeHttp } from '../../services/mensajesLectura'
 import { aEstado, extraerParciales, motivoSinIa } from './useDuelScan'
 
 describe('ajustarDimensiones', () => {
@@ -13,8 +14,8 @@ describe('ajustarDimensiones', () => {
 
 describe('motivoSinIa', () => {
   it('prioriza la falta de red y luego la falta de clave', () => {
-    expect(motivoSinIa(false, true)).toMatch(/Sin conexión/)
-    expect(motivoSinIa(true, false)).toMatch(/Gemini no está configurado/)
+    expect(motivoSinIa(false, true)).toMatch(/Sin internet/)
+    expect(motivoSinIa(true, false)).toMatch(/no lee fotos/)
     expect(motivoSinIa(true, true)).toBeNull()
   })
 })
@@ -53,5 +54,30 @@ describe('mensajeDeError', () => {
   it('traduce cupo agotado y clave inválida', () => {
     expect(mensajeDeError(new Error('got status: 429 RESOURCE_EXHAUSTED'))).toMatch(/cupo/)
     expect(mensajeDeError(new Error('API key not valid'))).toMatch(/clave/)
+  })
+})
+
+describe('mensajeHttp', () => {
+  it('el límite personal por hora no ofrece reintentar; la saturación sí', () => {
+    expect(mensajeHttp(429, true, 0)).toEqual({ mensaje: expect.stringMatching(/de esta hora/), reintentable: false })
+    expect(mensajeHttp(429, true, null)).toEqual({ mensaje: expect.stringMatching(/muchas lecturas/), reintentable: true })
+  })
+  it('un 500 o 503 es del servicio, no de la luz de la foto', () => {
+    for (const s of [500, 502, 503]) expect(mensajeHttp(s, true, null)).toEqual({ mensaje: expect.stringMatching(/no responde ahora/), reintentable: true })
+  })
+  it('sin sesión pide iniciarla y recuerda que a mano funciona sin cuenta', () => {
+    expect(mensajeHttp(401, true, null).mensaje).toMatch(/iniciar sesión.*sin cuenta/)
+  })
+  it('todo mensaje deja la salida a mano y ninguno habla de claves', () => {
+    for (const s of [400, 401, 403, 413, 429, 500, 418]) {
+      expect(mensajeHttp(s, true, null).mensaje).toMatch(/a mano/)
+      expect(mensajeHttp(s, true, null).mensaje).not.toMatch(/clave|Gemini|API/i)
+    }
+  })
+  it('lee la cabecera de cupo solo si es un número', () => {
+    expect(leerCupo('0')).toBe(0)
+    expect(leerCupo('12')).toBe(12)
+    expect(leerCupo(null)).toBeNull()
+    expect(leerCupo('muchas')).toBeNull()
   })
 })

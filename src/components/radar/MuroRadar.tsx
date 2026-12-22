@@ -54,8 +54,13 @@ export function MuroRadar({ alertas, boletin, vistoAntes = null, moderar, ocupad
         <div className="panel-rinde flex items-start gap-3">
           <SearchX aria-hidden="true" size={22} className="mt-0.5 shrink-0 text-gris" />
           <div>
-            <p className="font-semibold">No hay avisos con este filtro.</p>
-            <p className="text-sm text-gris">Elige «Todas» para ver el resto de avisos.</p>
+            {filtro === 'todas' ? <>
+              <p className="font-semibold">Todavía no hay avisos.</p>
+              <p className="text-sm text-gris">Si ves una oferta real o un precio que no cuadra, cuéntalo en «Compartir un reporte».</p>
+            </> : <>
+              <p className="font-semibold">No hay avisos con este filtro.</p>
+              <p className="text-sm text-gris">Elige «Todas» para ver el resto de avisos.</p>
+            </>}
           </div>
         </div>
       )}
