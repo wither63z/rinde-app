@@ -20,7 +20,7 @@ test.describe('escritorio', () => {
   test('una ventana baja con ratón no muestra el aviso', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 480 })
     await page.goto('/app/')
-    await expect(page.getByRole('heading', { name: 'Duelo en pasillo' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Comparar con fotos' })).toBeVisible()
     await expect(page.getByText(AVISO)).toBeHidden()
   })
 })

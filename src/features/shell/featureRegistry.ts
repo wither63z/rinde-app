@@ -25,10 +25,10 @@ export interface Modulo {
 
 /** Registro plano: una fila por bloque. Para apagar uno, cambia su bandera en configPublica.ts. */
 export const MODULOS: readonly Modulo[] = [
-  { id: 'tu_ahorro_real', pantalla: 'escaner', titulo: 'Tu ahorro real', activo: banderasModulos.tuAhorroReal, orden: 1 },
-  { id: 'pulso_percha', pantalla: 'escaner', titulo: 'Pulso de percha', activo: banderasModulos.pulsoPercha, orden: 2 },
+  { id: 'tu_ahorro_real', pantalla: 'escaner', titulo: 'Ahorro estimado', activo: banderasModulos.tuAhorroReal, orden: 1 },
+  { id: 'pulso_percha', pantalla: 'escaner', titulo: 'Alertas de otros compradores', activo: banderasModulos.pulsoPercha, orden: 2 },
   { id: 'lista_presupuesto', pantalla: 'escaner', titulo: 'Lista y presupuesto', activo: banderasModulos.listaPresupuesto, orden: 3 },
-  { id: 'casos_sin_internet', pantalla: 'escaner', titulo: 'Casos sin internet', activo: banderasModulos.casosSinInternet, orden: 4 },
+  { id: 'casos_sin_internet', pantalla: 'escaner', titulo: 'Sin internet puedes', activo: banderasModulos.casosSinInternet, orden: 4 },
   { id: 'radar_resumen', pantalla: 'radar', titulo: 'Resumen de la semana', activo: banderasModulos.radarResumen, orden: 1 },
   { id: 'radar_historial', pantalla: 'radar', titulo: 'Historial de comparaciones', activo: banderasModulos.radarHistorial, orden: 2 },
   { id: 'radar_alertas', pantalla: 'radar', titulo: 'Alertas verificadas', activo: banderasModulos.radarAlertas, orden: 3 },

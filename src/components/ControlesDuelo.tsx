@@ -1,4 +1,6 @@
-import { conTipoPromo, type AjustesProducto as Ajustes } from '../lib/ajustesProducto'
+import { Monto } from './Decimal'
+import { descuentos, type Ajuste as Ajustes } from './afiliacion'
+import { conTipoPromo } from '../lib/ajustesProducto'
 import { TIPOS_PROMO, type TipoPromo } from '../lib/promosIva'
 import { esUnidadLocal, ETIQUETA_UNIDAD_LOCAL, type UnidadLocal } from '../lib/unidadesEcuador'
 
@@ -61,19 +63,26 @@ export function ControlesDuelo({ id, valor, onCambio }: Props) {
         <div className="col-span-2 grid grid-cols-2 gap-3">
           <label className={etiqueta}>
             ¿Cuántas llevas?
-            <input className={control} type="number" inputMode="numeric" min="1" step="1"
+            <input aria-label={`¿Cuántas llevas? Producto ${producto}`} className={control} type="number" inputMode="numeric" min="1" step="1"
               value={Number.isNaN(promo.n) ? '' : promo.n}
               onChange={(e) => onCambio({ ...valor, promo: { ...promo, n: numero(e.target.value) } })} />
           </label>
           <label className={etiqueta}>
             ¿Cuánto pagas por todas? (USD)
-            <input className={`${control} precio`} type="number" inputMode="decimal" min="0" step="any"
-              value={Number.isNaN(promo.precioTotal) ? '' : promo.precioTotal}
-              onChange={(e) => onCambio({ ...valor, promo: { ...promo, precioTotal: numero(e.target.value) } })} />
+            <Monto promo aria-label={`¿Cuánto pagas por todas? Producto ${producto}`} className={`${control} precio`} monto={promo.precioTotal}
+              cambiar={precioTotal => onCambio({ ...valor, promo: { ...promo, precioTotal } })} />
           </label>
         </div>
       )}
 
+      <label className={`${etiqueta} col-span-2`}>
+        ¿Tienes descuento de afiliado?
+        <select className={control} aria-label={`¿Tienes descuento de afiliado? Producto ${producto}`}
+          value={valor.descuento ?? 0} onChange={e => onCambio({ ...valor, descuento: descuentos.find(d => d === Number(e.target.value)) })}>
+          {descuentos.map(d => <option key={d} value={d}>{d ? `${d} %` : 'Sin descuento'}</option>)}
+        </select>
+        <span className="block font-normal text-gris">Úsalo solo si el cartel aún no incluye la rebaja.</span>
+      </label>
       <fieldset className="col-span-2 space-y-1">
         <legend className="text-sm font-semibold text-tinta">¿El precio del cartel ya es el final?</legend>
         <div className="grid grid-cols-2 gap-1 rounded-xl bg-niebla p-1">

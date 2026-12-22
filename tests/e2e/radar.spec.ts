@@ -46,7 +46,7 @@ test('del escaneo al Radar y a la verificación sin conexión', async ({ page, c
   await page.getByLabel('Producto', { exact: true }).fill('Galletas Prueba')
   await page.getByLabel('Descripción').fill('El tamaño familiar sale más caro por gramo.')
   await page.getByRole('button', { name: 'Enviar reporte' }).click()
-  await expect(page.getByText('Recibido. Lo verás en el muro cuando un inspector lo confirme.')).toBeVisible()
+  await expect(page.getByText('Reporte recibido. Aparecerá en Radar si el equipo lo confirma.')).toBeVisible()
   await expect(weekly.getByText('Galletas Prueba')).toHaveCount(0)
 
   await page.getByRole('checkbox', { name: 'Simular vista de inspector' }).check()

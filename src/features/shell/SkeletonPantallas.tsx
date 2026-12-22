@@ -13,18 +13,25 @@ function Manual() {
         <Titulo />
         <div className="flex gap-2"><span className="h-11 w-32 rounded-xl border border-borde bg-white" /><span className="h-11 w-24 rounded-xl" /></div>
       </div>
+      <Barra ancho="w-3/4 sm:w-72" alto="h-11" />
       <div className="grid gap-4 md:grid-cols-2">
         {[0, 1].map((i) => (
           <Panel key={i} className="space-y-3">
             <div className="flex items-center justify-between"><span className="h-7 w-24 rounded-md bg-percha/50" /><Barra ancho="w-28" /></div>
             <Campo etiqueta="w-1/5" />
             <div className="grid grid-cols-2 gap-3"><Campo etiqueta="w-2/3" /><Campo etiqueta="w-1/2" /></div>
-            <div className="grid grid-cols-3 gap-2">{[0, 1, 2].map(n => <Barra key={n} ancho="w-full" alto="h-11" />)}</div>
+            <Barra ancho="w-full" alto="h-5" />
+            <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }, (_, i) => i).map(n => <Barra key={n} ancho="w-full" alto="h-11" />)}</div>
             <div className="grid grid-cols-2 gap-3"><Campo etiqueta="w-2/3" /><Campo etiqueta="w-2/3" /></div>
+            <Campo etiqueta="w-2/3" />
             <span className="block h-[3.25rem] rounded-xl bg-niebla" />
           </Panel>
         ))}
       </div>
+      <Panel className="space-y-3">
+        <Campo etiqueta="w-2/5 sm:w-36" />
+        <Barra ancho="w-full sm:w-3/4" alto="h-8" />
+      </Panel>
       <Panel className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <Campo etiqueta="w-1/3" />
         <span className="block h-12 rounded-xl bg-borde/70 sm:w-52" />

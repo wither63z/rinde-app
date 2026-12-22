@@ -1,3 +1,4 @@
+import { TecladoDecimal } from '../../components/Decimal'
 import type { ProductInput } from '../../schemas/rinde.schemas'
 import { AvisosLectura } from './AvisosLectura'
 import { asignarSlots, paraAjusteManual, revisarLectura } from './duelSlots'
@@ -7,7 +8,6 @@ import { EstadoLectura } from './EstadoLectura'
 import { SelectorFotos, type ModoFotos } from './SelectorFotos'
 import { useEffect, useRef, useState } from 'react'
 import { enfocarFoto } from './focoFoto'
-import { verdictText } from '../../lib/calculateRealCost'
 import { useDuelScan } from './useDuelScan'
 import { SkeletonResultado } from '../shell/Skeleton'
 import { AccionesResultado } from './AccionesResultado'
@@ -38,11 +38,11 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
   }, [estado.fase])
   const ocupado = estado.fase === 'analizando'
   const hayFoto = fotos.A !== null || fotos.B !== null
-  const motivoDesactivado = hayFoto ? null : modo === 'juntos' ? 'Toma una foto donde se vean los dos productos y sus precios' : 'Toma al menos una foto'
+  const motivoDesactivado = hayFoto ? null : modo === 'juntos' ? 'Agrega una foto para comparar.' : 'Toma al menos una foto'
 
   const anuncio =
     estado.fase === 'analizando' ? 'Leyendo etiquetas…'
-    : estado.fase === 'resultado' ? (estado.outcome.comparison?.ok ? verdictText(estado.outcome.comparison) : 'Lectura terminada. Revisa los avisos.')
+    : estado.fase === 'resultado' && !estado.outcome.comparison ? 'Revisa los datos que faltan.'
     : ''
   const nuevo = () => { reiniciar(); enfocarFoto('A') }
   const conFoto = { A: fotos.A !== null, B: fotos.B !== null }
@@ -55,16 +55,18 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
   const porSlot = asignarSlots(conFoto, leidos)
   const avisos =
     estado.fase === 'resultado' || (estado.fase === 'fallo' && leidos.length > 0)
-      ? revisarLectura(porSlot, estado.fase === 'resultado' ? estado.outcome.comparison : null)
+      ? revisarLectura(porSlot)
       : []
 
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="titular text-3xl">Duelo en pasillo</h2>
-        <p className="mt-1 text-gris">{modo === 'juntos' ? 'Incluye los dos productos y sus precios en la misma foto.' : 'Toma una foto de cada producto con su precio.'}</p>
+        <h2 className="titular text-3xl">Comparar con fotos</h2>
+        <p className="mt-2 text-gris">{modo === 'juntos' ? 'Toma una foto donde se vean los dos productos y sus precios.' : 'Toma una foto de cada producto con su precio.'}</p>
+        <p className="mt-1 text-sm text-gris">Comparar a mano o usar el código de barras no gasta lecturas de IA.</p>
       </div>
 
+      <TecladoDecimal>
       <div className="relative">
         <LectorCodigo scans={datos.scans} esquina />
         <SelectorFotos modo={modo} onModo={(m) => { if (m === 'juntos') elegirFoto('B', null); setModo(m) }} fotos={fotos} ocupado={ocupado} elegirFoto={elegirFoto} />
@@ -101,7 +103,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
           const { A, B } = asignarSlots(conFoto, estado.outcome.extraction.products)
           return <AccionesResultado key={estado.outcome.extraction.products.map((p) => p.product_name).join('|')} a={A ?? null} b={B ?? null} datos={datos} outcome={estado.outcome} conFoto={conFoto} />
         })()}
-        <AvisosLectura avisos={avisos} conFoto={conFoto} onRepetir={(slot) => { elegirFoto(slot, null); enfocarFoto(slot) }} />
+        <AvisosLectura juntos={modo === 'juntos'} avisos={avisos} conFoto={conFoto} onRepetir={(slot) => { elegirFoto(slot, null); enfocarFoto(slot) }} />
       </div>
       {(estado.fase === 'resultado' || estado.fase === 'fallo') && (
         <div className={`grid gap-2 ${estado.fase === 'resultado' && onAjusteManual ? 'grid-cols-2' : ''}`}>
@@ -112,11 +114,12 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
             </button>
           )}
           <button type="button" onClick={nuevo} className="min-h-11 rounded-xl border border-borde-control font-semibold">
-            Nuevo duelo
+            Nueva comparación
           </button>
         </div>
       )}
       <ResumenInicio datos={datos} onAbrirRadar={onAbrirRadar} />
+      </TecladoDecimal>
     </section>
   )
 }

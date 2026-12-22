@@ -26,11 +26,11 @@ export function leerBorrador(): Borrador | null {
 }
 
 /** Entrada: valores actuales del formulario · Proceso: valida y guarda; si está vacío, lo borra. */
-export function guardarBorrador(valores: unknown): void {
+export function guardarBorrador(valores: unknown, ajustes?: { A: unknown; B: unknown }): void {
   const r = borradorSchema.safeParse(valores)
   try {
     if (!r.success || vacio(r.data)) localStorage.removeItem(CLAVE_BORRADOR)
-    else localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(r.data))
+    else localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ ...r.data, ...ajustes }))
   } catch { /* sin almacenamiento: el borrador es opcional */ }
 }
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { demoAlerts } from '../../data/demoAlerts'
-import { obtenerRepositorio } from '../../services/repositorio'
+import { obtenerRepositorio } from '../radar/repositorioRadar'
 import type { PriceAlert, Scan } from '../../types/repositorio'
 import { useSesion } from '../sesion/contexto'
 

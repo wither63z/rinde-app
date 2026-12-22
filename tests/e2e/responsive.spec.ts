@@ -37,8 +37,8 @@ for (const size of sizes) {
     await page.setViewportSize(size)
     await page.goto('/app/')
     const nav = page.getByRole('navigation', { name: 'Secciones de Rinde' })
-    await expect(page.getByRole('heading', { name: 'Duelo en pasillo' })).toBeVisible()
-    await expectUsableAtBottom(page, page.getByRole('button', { name: /Probar ejemplo: Detergente/ }), nav)
+    await expect(page.getByRole('heading', { name: 'Comparar con fotos' })).toBeVisible()
+    await expectUsableAtBottom(page, page.getByRole('button', { name: 'Comparar por uso', exact: true }), nav)
 
     await page.getByRole('button', { name: 'Escribir los precios a mano' }).click()
     await expectUsableAtBottom(page, page.getByRole('button', { name: 'Guardar comparación' }), nav)

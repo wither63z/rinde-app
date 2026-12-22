@@ -41,7 +41,7 @@ for (const [nombre, fallar, mensaje] of casos) {
     await expect(page.getByRole('alert')).toContainText(mensaje)
     await expect(page.getByRole('button', { name: 'Corregir a mano' })).toBeVisible()
     await page.getByRole('button', { name: 'Reintentar con las mismas fotos' }).click()
-    await expect(page.getByText(/te ahorras/).first()).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Agregar a mi lista' })).toBeVisible()
     await expect(page.getByRole('alert')).toHaveCount(0)
   })
 }
@@ -61,7 +61,7 @@ test('una respuesta tardía no reaparece tras salir de la pantalla', async ({ pa
   await nav.getByRole('button', { name: 'Escáner', exact: true }).click()
   await page.waitForTimeout(2000)
 
-  const duelo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Duelo en pasillo' }) })
+  const duelo = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Comparar con fotos' }) })
   await expect(duelo.getByText(/te ahorras/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Comparar', exact: true })).toBeDisabled()
 })
