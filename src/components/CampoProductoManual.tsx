@@ -1,5 +1,5 @@
 import { Decimal } from './Decimal'
-import { leerCantidad, leerMonto } from '../lib/decimal'
+import { leerCantidadSegunUnidad, leerMonto, separadorMedida } from '../lib/decimal'
 import type { UseFormRegister } from 'react-hook-form'
 import type { Ajuste as Ajustes } from './afiliacion'
 import type { ManualCompareInput } from '../schemas/rinde.schemas'
@@ -51,10 +51,12 @@ export function CampoProductoManual({ clave, register, onCantidad, onSumar, erro
         <label className={etiqueta}>
           Cantidad
           <Decimal className={inputManual}
-            aria-invalid={Boolean(errores.quantity)} {...register(`${clave}.quantity`, { setValueAs: leerCantidad })} />
+            aria-describedby={`medida-${letra}`} aria-invalid={Boolean(errores.quantity)}
+            {...register(`${clave}.quantity`, { setValueAs: v => leerCantidadSegunUnidad(v, ajustes.unidad) })} />
           {errores.quantity && <span className="text-aviso">{errores.quantity}</span>}
         </label>
       </div>
+      <p id={`medida-${letra}`} className="text-xs text-gris">{separadorMedida}</p>
       <div className="grid grid-cols-3 gap-2">
         {[10, 50, 100].map(centavos => {
           const texto = '+$' + (centavos / 100).toFixed(2).replace('.', ',')

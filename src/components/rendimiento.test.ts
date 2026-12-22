@@ -1,5 +1,5 @@
-import { clavesFechas, diasCompletos } from './fechasRendimiento'
-import { expect, test } from 'vitest'
+import { clavesFechas, diasCompletos, hoyLocal, leerFechas } from './fechasRendimiento'
+import { expect, test, vi } from 'vitest'
 import { ajustesDesde, evaluarConAjustes } from '../lib/ajustesProducto'
 import { estimar, requiereRendimiento, type Rendimiento } from './rendimiento'
 
@@ -65,4 +65,42 @@ test('el borrador local distingue cuenta, producto y presentación', () => {
   expect(clavesFechas(null, a, b, par).A).toBeNull()
   expect(clavesFechas('usuario1', a, a, par).A).toBeNull()
   expect(clavesFechas('usuario1', {}, b, par).A).toBeNull()
+})
+
+test('la duración observada no completa fechas futuras', () => {
+  const hoy = hoyLocal(new Date(2026, 11, 21, 23, 50))
+  expect(hoy).toBe('2026-12-21')
+  expect(diasCompletos({ apertura: '2026-12-18', fin: hoy }, hoy)).toBe(3)
+  expect(diasCompletos({ apertura: '2026-12-18', fin: '2026-12-22' }, hoy)).toBeNull()
+  expect(diasCompletos({ apertura: '2026-12-22', fin: '2026-12-23' }, hoy)).toBeNull()
+})
+
+test('corregir precio conserva fechas y solo se recuperan borradores viejos unívocos', () => {
+  const nuevo = clavesFechas('usuario1', a, b, par).A!
+  expect(clavesFechas('usuario1', { ...a, price: 6.01 }, b, par).A).toBe(nuevo)
+  const datos = new Map<string, string>()
+  const anterior = (cuenta: string, precio: number) => {
+    const A = JSON.stringify(['Spray', precio, 150, 'g'])
+    const B = JSON.stringify(['Barra', 3, 50, 'g'])
+    const par = [A, B].sort()
+    return 'rinde:fechas:v1:' + JSON.stringify([cuenta, par]) + ':' + par.indexOf(A)
+  }
+  vi.stubGlobal('localStorage', {
+    get length() { return datos.size },
+    key: (i: number) => [...datos.keys()][i] ?? null,
+    getItem: (k: string) => datos.get(k) ?? null,
+  })
+  const fecha = { apertura: '2026-02-28', fin: '' }
+  const otra = { apertura: '2026-02-15', fin: '' }
+  const sin = { apertura: '', fin: '' }
+  try {
+    datos.set(anterior('usuario2', 6), JSON.stringify(otra))
+    datos.set(anterior('usuario1', 6), JSON.stringify(fecha))
+    expect(leerFechas(nuevo)).toEqual(fecha)
+    datos.set(anterior('usuario1', 7), JSON.stringify(otra))
+    expect(leerFechas(nuevo)).toEqual(sin)
+    datos.delete(anterior('usuario1', 7))
+    datos.set(nuevo, JSON.stringify(sin))
+    expect(leerFechas(nuevo)).toEqual(sin)
+  } finally { vi.unstubAllGlobals() }
 })

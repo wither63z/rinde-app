@@ -1,5 +1,5 @@
 import { Decimal } from '../../components/Decimal'
-import { leerCantidad, leerMonto } from '../../lib/decimal'
+import { leerCantidadSegunUnidad, leerMonto, separadorMedida } from '../../lib/decimal'
 import LoaderCircle from 'lucide-react/icons/loader-circle'
 import { useEffect, useState } from 'react'
 import { cambioFrenteAnterior, type PrecioAnterior } from '../../lib/buscarPorCodigo'
@@ -29,7 +29,7 @@ export function PrecioCodigo({ codigo, anterior }: { codigo: string; anterior: P
 
   function comparar(e: React.FormEvent) {
     e.preventDefault()
-    const p = leerMonto(precio), q = leerCantidad(cantidad)
+    const p = leerMonto(precio), q = leerCantidadSegunUnidad(cantidad, unidad)
     const guardado = guardarCodigo({ codigo, nombre, ultimoPrecio: p, cantidad: q, unidad })
     if (!guardado) return
     vibrar('exito')
@@ -52,13 +52,14 @@ export function PrecioCodigo({ codigo, anterior }: { codigo: string; anterior: P
       <form className="grid grid-cols-2 gap-2" onSubmit={comparar}>
         {!anterior && <label className="col-span-2 block text-sm font-medium">Producto<input className="control-rinde" required maxLength={120} value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>}
         <label className="block text-sm font-medium">Precio en percha hoy (USD)<Decimal className="control-rinde" required value={precio} onChange={(e) => { setListo(null); setPrecio(e.target.value) }} /></label>
-        <label className="block text-sm font-medium">Cantidad<Decimal className="control-rinde" required value={cantidad} onChange={(e) => { setListo(null); setCantidad(e.target.value) }} /></label>
+        <label className="block text-sm font-medium">Cantidad<Decimal className="control-rinde" aria-describedby="medida-codigo" required value={cantidad} onChange={(e) => { setListo(null); setCantidad(e.target.value) }} /></label>
         <label className="col-span-2 block text-sm font-medium">Unidad
           <select className="control-rinde" value={unidad} onChange={(e) => setUnidad(UNITS.find((u) => u === e.target.value) ?? 'g')}>
             {UNITS.map((u) => <option key={u} value={u}>{UNIT_LABEL[u]}</option>)}
           </select>
         </label>
-        <button disabled={!(leerMonto(precio) > 0 && leerCantidad(cantidad) > 0)} type="submit" className="col-span-2 min-h-11 rounded-xl bg-percha px-4 font-semibold text-tinta">{anterior ? 'Comparar y guardar' : 'Guardar precio'}</button>
+        <p id="medida-codigo" className="col-span-2 text-xs text-gris">{separadorMedida}</p>
+        <button disabled={!(leerMonto(precio) > 0 && leerCantidadSegunUnidad(cantidad, unidad) > 0)} type="submit" className="col-span-2 min-h-11 rounded-xl bg-percha px-4 font-semibold text-tinta">{anterior ? 'Comparar y guardar' : 'Guardar precio'}</button>
       </form>
       <p aria-live="polite" className="font-semibold">
         {listo === 'nuevo' && 'Guardado. La próxima vez verás si subió o bajó.'}

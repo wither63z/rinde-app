@@ -21,7 +21,7 @@ test('tema oscuro en las cinco secciones: contraste, avisos y controles móviles
     await page.locator(`input[name="product${lado}.quantity"]`).fill('500')
     await page.getByRole('combobox', { name: `¿En qué viene? Producto ${lado}` }).selectOption(lado === 'A' ? 'g' : 'ml')
   }
-  await expect(page.locator('main .text-aviso').filter({ hasText: 'misma unidad' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Base de comparación' }).getByText('No comparable directo', { exact: true })).toBeVisible()
   await comprobar(page, 'Comparar productos')
   await ir('Radar')
   await comprobar(page, 'Top de la semana')

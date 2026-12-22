@@ -1,7 +1,7 @@
 import { productInputSchema } from '../schemas/rinde.schemas'
 import { aUnidadBase, sonComparables, unidadBase } from '../lib/unidadesEcuador'
 import { evaluarAfiliacion, type Par } from './afiliacion'
-import { leerCantidad } from '../lib/decimal'
+import { leerCantidad, leerCantidadMedida } from '../lib/decimal'
 
 export type Datos = { product_name?: string; price?: number; quantity?: number }
 export type Base = 'contenido' | 'usos' | 'dias' | 'peso'
@@ -34,7 +34,7 @@ export function estimar(a: Datos, b: Datos, ajustes: Par, r: Rendimiento) {
   if (!valida(a, 'A') || !valida(b, 'B')) return null
   const unidad = r.base === 'peso' ? 'g' : r.base === 'dias' ? 'unidades' : 'usos'
   const cantidad = (p: Datos, lado: 'A' | 'B') => {
-    if (r.base === 'peso') return gramos(p, ajustes[lado]) ?? leerCantidad(r[lado])
+    if (r.base === 'peso') return gramos(p, ajustes[lado]) ?? leerCantidadMedida(r[lado])
     const n = leerCantidad(r[lado])
     return r.base === 'dias' && !Number.isSafeInteger(n) ? NaN : n
   }

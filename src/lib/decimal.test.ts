@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { leerMonto, leerCantidad } from './decimal'
+import { leerMonto, leerCantidad, leerCantidadSegunUnidad } from './decimal'
 import { importarTexto } from './listaTexto'
 
 test('precios de teclado y portapapeles', () => {
@@ -12,4 +12,13 @@ test('precios de teclado y portapapeles', () => {
     expect(leerCantidad(v)).toBeNaN()
   }
   expect(importarTexto('- Arroz: $2,500', String).ok).toBe(false)
+})
+
+test('las medidas aceptan tres decimales sin admitir un monto con miles', () => {
+  expect(leerCantidadSegunUnidad('1,125', 'kg')).toBe(1.125)
+  expect(leerCantidadSegunUnidad('1.250', 'l')).toBe(1.25)
+  expect(leerCantidadSegunUnidad('1,250', 'unidades')).toBeNaN()
+  expect(leerCantidadSegunUnidad('1.234,56', 'kg')).toBeNaN()
+  expect(leerMonto('1,125')).toBeNaN()
+  expect(leerMonto('1.250')).toBeNaN()
 })
