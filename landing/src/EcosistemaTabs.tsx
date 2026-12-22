@@ -24,7 +24,7 @@ export function EcosistemaTabs() {
         {CAPACIDADES.map((f, i) => (
           <button key={f.id} ref={(el) => { botones.current[i] = el }} type="button" role="tab" id={`tab-${f.id}`} aria-controls="panel-ecosistema"
             aria-selected={i === activa} tabIndex={i === activa ? 0 : -1} onClick={() => setActiva(i)}
-            className={`min-h-12 rounded-lg px-4 font-semibold transition-colors motion-reduce:transition-none md:text-lg ${i === activa ? 'bg-tinta text-white' : 'bg-white text-tinta hover:bg-borde'}`}>
+            className={`min-h-12 rounded-lg px-4 font-semibold transition-colors motion-reduce:transition-none md:text-lg ${i === activa ? 'bg-rinde text-white' : 'bg-white text-tinta hover:bg-borde'}`}>
             {f.pestana}
           </button>
         ))}

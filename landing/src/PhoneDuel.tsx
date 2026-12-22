@@ -6,12 +6,12 @@ import { CASOS_DEMO, type CasoDemo, type LadoDemo } from './casosDemo'
 
 function Etiqueta({ lado, unidad, segunda }: { lado: LadoDemo; unidad: string; segunda: boolean }) {
   return (
-    <div className={`duel-tag relative rounded-md bg-percha p-3 text-tinta shadow-[0_2px_0_#c9a300] ${segunda ? 'duel-tag-b' : ''}`}>
-      <p className="text-xs font-semibold">{lado.letra}</p>
-      <p className="text-sm leading-tight font-semibold">{lado.nombre}</p>
+    <div className={`duel-tag relative rounded-xl border border-borde bg-white p-3 text-tinta ${segunda ? 'duel-tag-b' : ''}`}>
+      <p className="grid size-7 place-items-center rounded-lg bg-percha text-sm font-extrabold">{lado.letra}</p>
+      <p className="mt-2 text-sm leading-tight font-semibold">{lado.nombre}</p>
       <p className="precio mt-1 text-4xl">{dinero(lado.precio)}</p>
       <p className="text-sm">{lado.detalle}</p>
-      <p className={`duel-late mt-2 rounded bg-white px-1.5 py-1 text-xs font-bold ${lado.gana ? 'text-rinde' : 'text-tinta'}`}>
+      <p className={`duel-late mt-2 rounded bg-niebla px-1.5 py-1 text-xs font-bold ${lado.gana ? 'text-rinde' : 'text-tinta'}`}>
         <span className="precio text-sm">{costoUnitario(lado.porUnidad)}</span> por {unidad}
       </p>
       <span className={`duel-stamp absolute -top-3 -right-2 rounded-full px-2 py-0.5 text-xs font-extrabold ${lado.gana ? 'border-2 border-rinde bg-white text-rinde' : 'bg-tinta text-white'}`}>
@@ -33,7 +33,7 @@ export function PhoneDuel() {
       <div role="group" aria-label="Elegir ejemplo" className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-niebla p-1">
         {CASOS_DEMO.map((c) => (
           <button key={c.id} type="button" aria-pressed={c.id === caso.id} onClick={() => elegir(c)}
-            className={`min-h-12 rounded-lg px-1.5 text-sm leading-tight font-semibold transition-colors motion-reduce:transition-none ${c.id === caso.id ? 'bg-tinta text-white' : 'text-tinta hover:bg-white'}`}>
+            className={`min-h-12 rounded-lg px-1.5 text-sm leading-tight font-semibold transition-colors motion-reduce:transition-none ${c.id === caso.id ? 'bg-rinde text-white' : 'text-tinta hover:bg-white'}`}>
             {c.boton}
           </button>
         ))}
