@@ -71,7 +71,6 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
     return { product_name: e?.product_name?.message, price: e?.price?.message, quantity: e?.quantity?.message, unit: estimado ? undefined : e?.unit?.message }
   }
   const costo = (lado: 'a' | 'b') => (ev?.ok ? { valor: costoUnitario(ev[lado].costoUnitario), unidad: UNIDAD_SINGULAR[ev.unit] } : null)
-
   const cambiarAjustes = (lado: 'A' | 'B', nuevo: Ajuste) => {
     setAjustes((previo) => ({ ...previo, [lado]: nuevo }))
     setValue(lado === 'A' ? 'productA.unit' : 'productB.unit', unidadBase(nuevo.unidad), { shouldValidate: true })
@@ -91,15 +90,16 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
   }
 
   const limpiar = () => {
-    setDeshacer({ valores: getValues(), ajustes, rendimiento })
+    const v = getValues()
+    setDeshacer({ valores: { productA: { ...v.productA }, productB: { ...v.productB } }, ajustes, rendimiento })
     cambiar(SIN_RENDIMIENTO)
     borrarBorrador()
-    reset({ productA: { unit: 'g' }, productB: { unit: 'g' } })
+    // Conserva las referencias para vaciar también los inputs registrados que no tienen valor.
+    reset({ productA: { unit: 'g' }, productB: { unit: 'g' } }, { keepFieldsRef: true })
     setAjustes({ A: ajustesDesde('g', ivaPreferido()), B: ajustesDesde('g', ivaPreferido()) })
   }
 
   const cerrarDeshacer = useCallback(() => setDeshacer(null), [])
-
   const save = handleSubmit(async () => {
     clearErrors('root.save')
     if (!ev?.ok) return
@@ -124,7 +124,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
       </div>
       <TecladoDecimal>
       <BarraDeshacer mensaje={deshacer ? 'Quitaste los dos productos del formulario.' : null} onCerrar={cerrarDeshacer}
-        onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores); setAjustes(deshacer.ajustes); cambiar(deshacer.rendimiento); setDeshacer(null) }} />
+        onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores, { keepFieldsRef: true }); setAjustes(deshacer.ajustes); cambiar(deshacer.rendimiento); setDeshacer(null) }} />
       <div className="grid gap-4 md:grid-cols-2">
         <CampoProductoManual clave="productA" onCantidad={n => setValue('productA.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}
           onAjustes={(n) => cambiarAjustes('A', n)} costo={costo('a')} />
