@@ -9,7 +9,7 @@ export const configuracionPublica = {
 
 /**
  * Bloques secundarios de Escáner y Radar. Cambiar aquí enciende o apaga cada bloque en toda la app
- * (lo lee src/features/shell/featureRegistry.ts). Valores fijos, sin variables de entorno.
+ * (lo lee src/services/featureRegistry.ts). Valores fijos, sin variables de entorno.
  */
 export const banderasModulos = {
   tuAhorroReal: true,

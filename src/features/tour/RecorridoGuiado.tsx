@@ -1,6 +1,6 @@
 import X from 'lucide-react/icons/x'
 import { useEffect, useRef } from 'react'
-import type { Destino } from '../shell/BarraInferior'
+import type { Destino } from '../../types/navegacion'
 import { PASOS_RECORRIDO } from './pasosRecorrido'
 
 const CLASE = 'tour-foco'

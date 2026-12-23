@@ -18,7 +18,11 @@ Guía de contribución. El [README](README.md) orienta a quienes revisan el cód
 
 ## Arquitectura
 
-Dependencias solo hacia abajo: `schemas/types → lib (puras, con tests) → services (adapters) → components (solo props) → pages → App`.
+Dependencias solo hacia abajo: `schemas/types → lib y data (puras, con tests) → services (adapters) → contextos → components → features → pages → App`. Una función de `features/` no importa a otra. `npm run verificar` lo comprueba.
+
+Documentación en [docs/README.md](docs/README.md). Al crear, mover o quitar un archivo de `src/`, actualizar [docs/mapa-del-codigo.md](docs/mapa-del-codigo.md).
+
+- **Aislar fallos:** cada bloque de una pantalla va dentro de `LimiteBloque`. Lo guardado en el teléfono se lee con `src/services/almacenLocal.ts`.
 
 - **Regla de oro:** la IA extrae datos; `calculateRealCost()` hace la aritmética. Toda salida de Gemini pasa por `aiScanResponseSchema.safeParse()`.
 - **Repository + Factory:** la UI usa `obtenerRepositorio()`; nunca importa `supabase` directamente. `VITE_USE_MOCK=true` trabaja sin claves ni red. Con Supabase, solo los fallos de red caen al mock; los rechazos de RLS se muestran.

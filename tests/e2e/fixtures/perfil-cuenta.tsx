@@ -2,7 +2,7 @@ import { cloneElement, useState, useSyncExternalStore, type ReactElement } from 
 import { createRoot } from 'react-dom/client'
 import { createPortal } from 'react-dom'
 import { AccountPage } from '../../../src/pages/AccountPage'
-import { SesionContext } from '../../../src/features/sesion/contexto'
+import { SesionContext } from '../../../src/contextos/sesion'
 import { almacenClerk } from '../../../src/features/sesion/almacenClerk'
 import '../../../src/index.css'
 

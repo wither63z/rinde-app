@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { obtenerRepositorio } from './repositorioRadar'
+import { obtenerRepositorio } from './repositorio'
 
-vi.mock('../../services/configPublica', () => ({
+vi.mock('./configPublica', () => ({
   configuracionPublica: { mock: false, supabaseUrl: 'https://historial.example', supabaseAnon: 'prueba-ficticia' },
 }))
 

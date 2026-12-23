@@ -6,7 +6,7 @@ import { supabase } from '../../services/supabaseClient'
 import { registrarToken } from '../../services/tokenSesion'
 import { almacenClerk, type Hueco } from './almacenClerk'
 import { aparienciaRinde } from './apariencia'
-import { CLERK_KEY, type EstadoSesion } from './contexto'
+import { CLERK_KEY, type EstadoSesion } from '../../contextos/sesion'
 
 type AlCambiar = (estado: EstadoSesion) => void
 

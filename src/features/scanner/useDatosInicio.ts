@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { demoAlerts } from '../../data/demoAlerts'
-import { obtenerRepositorio } from '../radar/repositorioRadar'
+import { obtenerRepositorio } from '../../services/repositorio'
 import type { PriceAlert, Scan } from '../../types/repositorio'
-import { useSesion } from '../sesion/contexto'
+import { useSesion } from '../../contextos/sesion'
 
 export interface DatosInicio {
   scans: Scan[]

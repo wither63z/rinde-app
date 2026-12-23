@@ -1,5 +1,6 @@
+import { LimiteBloque } from '../components/LimiteBloque'
 import type { useQuitar } from '../features/radar/useQuitar'
-import { SkeletonHistorial } from '../features/shell/SkeletonSesion'
+import { SkeletonHistorial } from '../components/SkeletonSesion'
 import { useEffect, useState } from 'react'
 import { HistorialComparaciones } from '../components/radar/HistorialComparaciones'
 import { PriceAlertForm } from '../components/PriceAlertForm'
@@ -10,13 +11,13 @@ import { CLAVE_MIS_REPORTES, conEstadoActual, guardarMiReporte, leerMisReportes 
 import { leerPreferencias } from '../services/preferenciasLocal'
 import { BuscadorRadar, type FiltroLugar } from '../components/radar/BuscadorRadar'
 import { coincideLugar } from '../lib/frescuraPrecio'
-import { moduloActivo } from '../features/shell/featureRegistry'
+import { moduloActivo } from '../services/featureRegistry'
 import { RadarSummary } from '../components/RadarSummary'
 import { resumenRadar } from '../lib/radar'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
 import { useBoletinVivo } from '../components/radar/useBoletinVivo'
-import { obtenerRepositorio } from '../features/radar/repositorioRadar'
-import { useSesion } from '../features/sesion/contexto'
+import { obtenerRepositorio } from '../services/repositorio'
+import { useSesion } from '../contextos/sesion'
 import { InvitacionSesion } from '../features/sesion/InvitacionSesion'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
@@ -116,25 +117,25 @@ export function SavingsRadar({ historial, isInspector = false, onOpenScanner, on
         <h2 className="titular text-2xl">Radar</h2>
         <p className="text-sm text-gris">Revisa ofertas y alertas de otros compradores, o comparte lo que viste en la tienda.</p>
       </div>
-      <BuscadorRadar valor={filtro} onCambio={setFiltro} />
+      <LimiteBloque nombre="el buscador"><BuscadorRadar valor={filtro} onCambio={setFiltro} /></LimiteBloque>
       {repo.nombre === 'mock' && (
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" checked={demoInspector} onChange={(event) => setDemoInspector(event.target.checked)} />
           Simular vista de inspector
         </label>
       )}
-      {moduloActivo('radar_resumen') && <RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} />}
+      {moduloActivo('radar_resumen') && <LimiteBloque nombre="el resumen de la semana"><RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} /></LimiteBloque>}
       {loadErrors.length > 0 && <p role="alert">{loadErrors.join(' ')}</p>}
       {historial.error && <p role="alert">{historial.error}</p>}
       {loading && <SkeletonHistorial />}
       {moduloActivo('radar_historial') && scans && (
-        <HistorialComparaciones quitar={historial.quitar} historial={scans} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} />
+        <LimiteBloque nombre="el historial"><HistorialComparaciones quitar={historial.quitar} historial={scans} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} /></LimiteBloque>
       )}
-      {moduloActivo('radar_alertas') && <MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
-        ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} />}
+      {moduloActivo('radar_alertas') && <LimiteBloque nombre="las alertas"><MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
+        ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} /></LimiteBloque>}
       {moduloActivo('radar_reportar') && (sesion.clerk && !sesion.usuario
-        ? <InvitacionSesion motivo="radar" onIngresar={onIngresar} /> : <PriceAlertForm onReport={report} existentes={visibleAlerts ?? []} />)}
-      <MisReportes retirar={retirar} reportes={propios} />
+        ? <InvitacionSesion motivo="radar" onIngresar={onIngresar} /> : <LimiteBloque nombre="el formulario de reporte"><PriceAlertForm onReport={report} existentes={visibleAlerts ?? []} /></LimiteBloque>)}
+      <LimiteBloque nombre="tus reportes"><MisReportes retirar={retirar} reportes={propios} /></LimiteBloque>
       <p role="status">{status}</p>
     </div>
   )

@@ -1,5 +1,4 @@
 import type { Category, PriceAlertInput, ProductInput, Unit } from '../schemas/rinde.schemas'
-import type { Winner } from '../lib/calculateRealCost'
 
 /**
  * Contrato de datos de Rinde (contract-first). Los adapters mock y Supabase lo implementan;
@@ -7,6 +6,8 @@ import type { Winner } from '../lib/calculateRealCost'
  * para no romper el contrato cuando lleguen.
  */
 
+/** Resultado de una comparación: lo decide src/lib/evaluarDuelo.ts, nunca la IA. */
+export type Winner = 'A' | 'B' | 'empate'
 export type ScanSource = 'manual' | 'ia' | 'offline'
 export type AlertStatus = 'pendiente' | 'verificado'
 

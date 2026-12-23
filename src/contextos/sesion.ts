@@ -1,4 +1,4 @@
-import { configuracionPublica } from '../../services/configPublica'
+import { configuracionPublica } from '../services/configPublica'
 import { createContext, useContext } from 'react'
 
 export interface UsuarioRinde {
