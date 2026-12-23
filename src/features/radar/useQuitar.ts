@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { obtenerRepositorio } from './repositorioRadar'
+import { obtenerRepositorio } from '../../services/repositorio'
 
 /** El resumen y el CSV usan la misma vista provisional que las tarjetas. */
 export function useQuitar() {

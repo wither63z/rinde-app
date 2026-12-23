@@ -1,4 +1,4 @@
-import type { Destino } from '../shell/BarraInferior'
+import type { Destino } from '../../types/navegacion'
 
 /** Un paso del recorrido: a qué pantalla ir, qué resaltar (data-tour) y qué decir en pocas palabras. */
 export interface PasoRecorrido { pantalla: Destino; objetivo: string; titulo: string; texto: string }

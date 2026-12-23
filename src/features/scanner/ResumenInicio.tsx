@@ -1,3 +1,4 @@
+import { LimiteBloque } from '../../components/LimiteBloque'
 import Activity from 'lucide-react/icons/activity'
 import { TIPO_ALERTA } from '../../lib/etiquetas'
 import ChevronRight from 'lucide-react/icons/chevron-right'
@@ -5,7 +6,7 @@ import PiggyBank from 'lucide-react/icons/piggy-bank'
 import { dinero } from '../../lib/formato'
 import { pulsoPercha, resumenAhorro } from '../../lib/resumenInicio'
 import type { ReactNode } from 'react'
-import { modulosActivos, type IdModulo } from '../shell/featureRegistry'
+import { modulosActivos, type IdModulo } from '../../services/featureRegistry'
 import { BloqueLista } from './BloqueLista'
 import type { DatosInicio } from './useDatosInicio'
 
@@ -84,12 +85,12 @@ const BLOQUES: Partial<Record<IdModulo, (p: PropsBloque) => ReactNode>> = {
 export function ResumenInicio(props: PropsBloque) {
   const activos = modulosActivos('escaner').flatMap((m) => {
     const Bloque = BLOQUES[m.id]
-    return Bloque ? [{ id: m.id, Bloque }] : []
+    return Bloque ? [{ id: m.id, titulo: m.titulo, Bloque }] : []
   })
   if (activos.length === 0) return null
   return (
     <div className="grid gap-3 sm:grid-cols-2" aria-busy={props.datos.cargando || undefined}>
-      {activos.map(({ id, Bloque }) => <Bloque key={id} {...props} />)}
+      {activos.map(({ id, titulo, Bloque }) => <LimiteBloque key={id} nombre={`«${titulo}»`}><Bloque {...props} /></LimiteBloque>)}
     </div>
   )
 }

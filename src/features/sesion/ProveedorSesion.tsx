@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
 import { necesitaClerk } from '../../lib/sesionGuardada'
 import { almacenClerk } from './almacenClerk'
-import { CLERK_KEY, SesionContext, type EstadoSesion } from './contexto'
+import { CLERK_KEY, SesionContext, type EstadoSesion } from '../../contextos/sesion'
 
 type Sesion = ComponentType<{ onEstado: (estado: EstadoSesion) => void }>
 

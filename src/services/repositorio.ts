@@ -57,16 +57,32 @@ function encolarSinRed(error: unknown, metodo: keyof RepositorioRinde, args: unk
   console.warn('[Rinde] usando respaldo offline', error)
 }
 
+/** En este dispositivo cada operación lee la copia vigente: así no se reinsertan datos ya eliminados. */
+export function repositorioLocal(demo: boolean): RepositorioRinde {
+  const abrir = () => crearRepositorioMock({ demo })
+  return {
+    nombre: 'mock',
+    listarEscaneos: () => abrir().listarEscaneos(),
+    guardarEscaneo: (scan) => abrir().guardarEscaneo(scan),
+    eliminarEscaneo: (id) => abrir().eliminarEscaneo(id),
+    listarAlertas: (filtros) => abrir().listarAlertas(filtros),
+    reportarAlerta: (alerta) => abrir().reportarAlerta(alerta),
+    eliminarAlertaPropia: (id) => abrir().eliminarAlertaPropia(id),
+    verificarAlerta: (id) => abrir().verificarAlerta(id),
+    subirFotoEtiqueta: (foto) => abrir().subirFotoEtiqueta(foto),
+  }
+}
+
 let instancia: RepositorioRinde | null = null
 
 export function obtenerRepositorio(): RepositorioRinde {
   if (instancia) return instancia
   const demo = forzarMock || !supabase
-  const mock = crearRepositorioMock({ demo })
+  const local = repositorioLocal(demo)
   const base =
     demo || !supabase
-      ? mock
-      : conRespaldo(crearRepositorioSupabase(supabase), mock, encolarSinRed)
+      ? local
+      : conRespaldo(crearRepositorioSupabase(supabase), local, encolarSinRed)
   instancia = conCodigos(base)
   return instancia
 }

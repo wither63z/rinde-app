@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { useSesion } from '../features/sesion/contexto'
+import { useSesion } from '../contextos/sesion'
 
 export type RindeRole = 'usuario' | 'inspector'
 

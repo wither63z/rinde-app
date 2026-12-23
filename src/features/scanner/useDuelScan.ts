@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useEntornoExpo } from '../../expo/entorno'
+import { useEntornoExpo } from '../../contextos/entornoExpo'
 import { comprimirFoto, LADO_AHORRO } from '../../lib/imagen'
 import { leerPreferencias } from '../../services/preferenciasLocal'
 import { isGeminiConfigured, scanProducts, type ScanOutcome } from '../../services/geminiRinde'

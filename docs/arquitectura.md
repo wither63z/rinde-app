@@ -1,33 +1,74 @@
 # Arquitectura de Rinde
 
+La regla principal: **quitar o cambiar una pieza no debe dañar las demás.** Se cumple con tres cosas: capas en una sola dirección, un límite alrededor de cada bloque y pruebas que avisan si alguien rompe la regla.
+
+## Las piezas grandes
+
+| Carpeta | Qué es | Depende de |
+| --- | --- | --- |
+| `src/` | La app (web, PC y Android usan el mismo código) | De nadie |
+| `landing/` | La página de presentación | Cálculo y textos de `src/` |
+| `worker/` | Servidor que lee fotos con Gemini, en Cloudflare | Esquemas de `src/` y `server/` |
+| `server/` | El mismo servicio para desarrollo local, y el formato que comparte con el Worker | Esquemas de `src/` |
+| `supabase/` | Base de datos: tablas y permisos | De nadie |
+| `app/` | Direcciones: `/` abre la landing y `/app/` la app | `src/expo` y `landing/` |
+
+## Las capas de `src/`
+
+Cada capa usa solo las que están debajo de ella en esta lista.
+
+| Nivel | Carpeta | Qué va aquí |
+| --- | --- | --- |
+| Arriba | `App.tsx`, `main.tsx`, `expo/` | Une todo. `expo/` conecta con el celular |
+| 6 | `pages/` | Una pantalla completa: junta datos y bloques |
+| 5 | `features/` | Una función completa. **No importa a otra función** |
+| 4 | `components/` | Piezas visuales reutilizables |
+| 3 | `contextos/` | Sesión y teléfono, disponibles en toda la app |
+| 2 | `services/` | Red, almacenamiento, vibración, configuración |
+| 1 | `lib/`, `data/` | Cálculos puros, con pruebas, y textos fijos |
+| 0 | `schemas/`, `types/` | Forma de los datos |
+
+Si dos funciones necesitan lo mismo, eso baja a `services/` o `components/`.
+
+`npm run verificar` lo comprueba con [verificar-capas.mjs](../scripts/verificar-capas.mjs): falla si se usa una capa superior, si una función importa a otra, si alguien consulta Supabase sin el repositorio o si hay imports en círculo. Corre en cada PR.
+
+## Qué pasa si algo falla
+
+| Falla | Qué ve la persona | Dónde está |
+| --- | --- | --- |
+| Un bloque (un buscador, una tarjeta) | Un aviso en su lugar; el resto sigue | [LimiteBloque](../src/components/LimiteBloque.tsx) |
+| El punto de conexión, Rindi flotante o la bienvenida | Desaparece solo esa pieza | `LimiteBloque` con `silencioso` |
+| Una pestaña entera | Aviso con «Intentar de nuevo»; las demás siguen | [LimitePestana](../src/components/LimitePestana.tsx) |
+| La descarga de una pestaña | El mismo aviso; el botón recarga la app | [cargaDiferida](../src/services/cargaDiferida.ts) |
+| Algo fuera de las pestañas | Aviso general, nunca una pantalla en blanco | `LimitePestana` en [App](../src/App.tsx) |
+| Un dato guardado que ya no se entiende | Se aparta ese dato, con copia; los demás siguen | [almacenLocal](../src/services/almacenLocal.ts) |
+| La red con Supabase | Se guarda en el teléfono y se sube después | [repositorio](../src/services/repositorio.ts) y [cola](../src/services/colaSincronizacion.ts) |
+
+Los límites atrapan fallos **al dibujar**. Los de un botón o de la red se manejan con `try/catch` donde ocurren.
+
 ## Del escáner al historial
 
-1. [ScannerScreen](../src/features/scanner/ScannerScreen.tsx) recibe una o dos fotos y [useDuelScan](../src/features/scanner/useDuelScan.ts) conserva los espacios A y B y coordina la lectura.
-2. [geminiRinde.ts](../src/services/geminiRinde.ts) envía las fotos al [servidor local](../server/gemini.ts) o al [Worker](../worker/src/index.ts). Ambos comparten el formato de la solicitud en [scanContract.ts](../server/scanContract.ts).
-3. [Zod](../src/schemas/rinde.schemas.ts) valida precio, cantidad y unidad. Si faltan datos, el escáner permite corregir a mano. La [calculadora](../src/lib/calculateRealCost.ts) decide el ganador y calcula el ahorro por unidad.
-4. [ManualComparisonPage](../src/pages/ManualComparisonPage.tsx) guarda una comparación por medio de [obtenerRepositorio](../src/services/repositorio.ts). El [Radar](../src/pages/SavingsRadar.tsx) consulta ese historial, muestra el ranking y permite reportar ofertas.
+1. [ScannerScreen](../src/features/scanner/ScannerScreen.tsx) recibe una o dos fotos y [useDuelScan](../src/features/scanner/useDuelScan.ts) coordina la lectura.
+2. [geminiRinde](../src/services/geminiRinde.ts) las envía al [Worker](../worker/src/index.ts) o al [servidor local](../server/gemini.ts). Comparten formato en [scanContract](../server/scanContract.ts).
+3. [Zod](../src/schemas/rinde.schemas.ts) valida lo leído. La IA solo extrae datos: el ganador y el ahorro los calcula [evaluarDuelo](../src/lib/evaluarDuelo.ts).
+4. La comparación se guarda con `obtenerRepositorio()` y el [Radar](../src/pages/SavingsRadar.tsx) la muestra.
 
-## Demostración y Supabase
+## Repositorio: un solo lugar para los datos
 
-- Sin configuración o con `VITE_USE_MOCK=true`, el [repositorio de demostración](../src/services/repositorioMock.ts) guarda las comparaciones y los reportes localmente. Los [ejemplos offline](../src/data/offlineComparisons.ts) y las [alertas ficticias](../src/data/demoAlerts.ts) permiten presentar el producto sin una cuenta.
-- El [repositorio de Supabase](../src/services/repositorioSupabase.ts) realiza las consultas reales. Las políticas RLS de PostgreSQL controlan qué datos puede leer y modificar cada cuenta. La [sesión y el rol](../src/pages/useAccount.ts) controlan las acciones visibles y la base de datos verifica los permisos.
-- Si falla la red con Supabase configurado, la selección del repositorio permite recurrir al almacenamiento local. Los errores de permisos se muestran en la app.
+La interfaz pide y guarda con [`obtenerRepositorio()`](../src/services/repositorio.ts). Ese archivo decide:
 
-## Migraciones de la base de datos
+- **Sin claves o con `EXPO_PUBLIC_USE_MOCK=true`:** [repositorioMock](../src/services/repositorioMock.ts), datos en el teléfono y [ejemplos ficticios](../src/data/demoAlerts.ts).
+- **Con Supabase:** [repositorioSupabase](../src/services/repositorioSupabase.ts). Si falla la red, usa el teléfono; un rechazo de permisos se muestra.
 
-| Archivo | Responsabilidad |
-| --- | --- |
-| [0001](../supabase/migrations/0001_init.sql) | Perfiles, escaneos, alertas, políticas por rol y bucket privado de fotos |
-| [0002](../supabase/migrations/0002_scan_category.sql) | Categoría de cada comparación |
-| [0003](../supabase/migrations/0003_gemini_quota.sql) | Cuota de lecturas de Gemini por usuario |
-| [0004](../supabase/migrations/0004_block_disposable_email.sql) | Hook opcional para bloquear dominios de correo desechables |
+Cambiar de base de datos sería escribir otro archivo con el mismo [contrato](../src/types/repositorio.ts), sin tocar pantallas.
 
-Para pruebas con el proyecto real se aplican las migraciones en orden y se asigna el rol `inspector` mediante la administración de Supabase. El hook de registro se activa de forma explícita en el Dashboard.
+## Seguridad
 
-## Dónde vive la clave
+- Los permisos los impone la base de datos (RLS); lo que oculta la app es solo comodidad.
+- `GEMINI_API_KEY` vive en el Worker como secreto o en `.env.local` para desarrollo. En la app solo hay claves publicables.
 
-Para desarrollo, `GEMINI_API_KEY` se configura en `.env.local` y Vite la usa en el servidor local. Para web y Android de producción, el Worker recibe el secreto en Cloudflare y comprueba la sesión y la cuota. [Configuración del Worker](../worker/README.md)
+## Lo que está unido a propósito
 
-## Qué se prueba
-
-Los tests unitarios acompañan al código en `src/` y `worker/`. [Playwright](../tests/e2e/) comprueba el flujo de la cámara simulada al Radar y los tamaños de pantalla. [Casos de lectura](pruebas-lectura.md) y [guion de demo](demo-90s.md)
+- **`App.tsx` importa muchas piezas.** Es el tablero que las conecta. No debe tener cálculos ni consultas.
+- **La landing usa el cálculo de la app.** Así sus ejemplos nunca contradicen a Rinde.
+- **Las categorías y unidades están en el código y en la base de datos.** La base debe validar por su cuenta; [contratoSql.test.ts](../server/contratoSql.test.ts) avisa si dejan de coincidir.

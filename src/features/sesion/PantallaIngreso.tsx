@@ -1,6 +1,6 @@
 import { SignIn } from './clerkDiferido'
 import { Presentacion } from '../../components/PresentacionCuenta'
-import { SkeletonIngreso } from '../shell/SkeletonSesion'
+import { SkeletonIngreso } from '../../components/SkeletonSesion'
 import { aparienciaRinde } from './apariencia'
 
 /** Puerta de entrada a /app/: inicio de sesión o registro con Clerk, con la marca de Rinde. */

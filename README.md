@@ -26,6 +26,10 @@ La comparación manual y los ejemplos de demostración pueden utilizarse sin con
 
 **Listo en el motor, aún sin pantalla:** memoria de precios (mínimo, promedio y máximo por producto), descuento de afiliado, vuelto en efectivo, retirar un reporte propio pendiente y lecturas de IA que quedan en la hora.
 
+## Documentación
+
+Qué hace cada parte, dónde está y cómo cambiarla: **[docs/README.md](docs/README.md)**.
+
 ## Integrantes del equipo
 
 - **William Ortiz :** coordinación e integración del proyecto, diseño de la estructura y desarrollo de funciones principales.
@@ -49,7 +53,7 @@ La v1.0.0 fue el primer avance con las pantallas principales. La **v2.0.0** une 
 | useState / useEffect | Estado de pantallas y formularios; efectos para sesión, red y carga del Radar |
 | Releases | Etiquetas de `v1.0.0` a `v2.2.0`; las APK están en GitHub Releases |
 
-Probado el 22/12/2026: 497 tests unitarios, build, 110 pruebas en navegador con Playwright y 22 comprobaciones de permisos en una base PostgreSQL local. Pendiente de probar en un celular real: Expo Go con IA y el APK. La versión 2.3.0 está en `main` y falta publicarla: ver [docs/publicar.md](docs/publicar.md).
+Probado el 23/12/2026: 519 tests unitarios, build, 119 pruebas en navegador con Playwright y 22 comprobaciones de permisos en una base PostgreSQL local. Pendiente de probar en un celular real: Expo Go con IA y el APK. La versión 2.3.0 está en `main` y falta publicarla: ver [docs/publicar.md](docs/publicar.md).
 
 ## ¿Cómo ejecutar el proyecto?
 

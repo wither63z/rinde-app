@@ -1,6 +1,6 @@
 import { aerosol, estimar, gramos, requiereRendimiento, type Datos, type Rendimiento } from './rendimiento'
 import { costoUnitario, dinero, numero } from '../lib/formato'
-import { useSesion } from '../features/sesion/contexto'
+import { useSesion } from '../contextos/sesion'
 import { clavesFechas } from './fechasRendimiento'
 import { FechasEnvases } from './FechasEnvases'
 import type { Par } from './afiliacion'

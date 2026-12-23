@@ -13,12 +13,14 @@ for (const [width, height, enFila] of [[320, 568, false], [375, 812, false], [76
     const accesos = page.locator('[data-accesos]')
     await expect(accesos).toHaveCount(2)
     for (const grupo of await accesos.all()) {
-      const cajas = await Promise.all((await grupo.locator(':scope > a, :scope > button').all()).map((b) => b.boundingBox()))
+      // Todas en el mismo instante: medidas de una en una, un desplazamiento en curso las hace parecer desalineadas.
+      const cajas = await grupo.locator(':scope > a, :scope > button').evaluateAll((botones) =>
+        botones.map((b) => { const { x, y, width, height } = b.getBoundingClientRect(); return { x, y, width, height } }))
       expect(cajas).toHaveLength(3)
-      expect(new Set(cajas.map((c) => Math.round(c?.y ?? -1))).size).toBe(enFila ? 1 : 3)
+      expect(new Set(cajas.map((c) => Math.round(c.y))).size).toBe(enFila ? 1 : 3)
       for (const c of cajas) {
-        expect(c?.height).toBeGreaterThanOrEqual(44)
-        expect((c?.x ?? 0) + (c?.width ?? 0)).toBeLessThanOrEqual(width)
+        expect(c.height).toBeGreaterThanOrEqual(44)
+        expect(c.x + c.width).toBeLessThanOrEqual(width)
       }
     }
   })

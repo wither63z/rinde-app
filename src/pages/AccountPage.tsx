@@ -1,3 +1,4 @@
+import { LimiteBloque } from '../components/LimiteBloque'
 import { DocumentosCuenta } from '../features/legal/Terminos'
 import { SignIn } from '@clerk/react'
 import { leerCodigos } from '../services/codigosLocales'
@@ -10,13 +11,14 @@ import { TarjetaApariencia } from '../components/cuenta/TarjetaApariencia'
 import { TarjetaCompras } from '../components/cuenta/TarjetaCompras'
 import { TarjetaDatos } from '../components/cuenta/TarjetaDatos'
 import { aparienciaRinde } from '../features/sesion/apariencia'
-import { useSesion } from '../features/sesion/contexto'
+import { useSesion } from '../contextos/sesion'
 import { InvitacionSesion } from '../features/sesion/InvitacionSesion'
-import { SkeletonIngreso, SkeletonPerfil } from '../features/shell/SkeletonSesion'
+import { SkeletonIngreso, SkeletonPerfil } from '../components/SkeletonSesion'
 import { historialCsv, historialJson } from '../lib/exportarHistorial'
 import { descargarTexto } from '../services/descargas'
 import { limpiarCacheLocal } from '../services/preferenciasLocal'
-import { obtenerRepositorio } from '../features/radar/repositorioRadar'
+import { obtenerRepositorio } from '../services/repositorio'
+import { contarEscaneosLocales } from '../services/repositorioMock'
 import { supabase } from '../services/supabaseClient'
 import { useAccount } from './useAccount'
 import { usePreferencias } from './usePreferencias'
@@ -51,12 +53,7 @@ export function AccountPage({ conectado, online, iaLista, onAbrirRindi, repetir 
   const { prefs, cambiar } = usePreferencias()
   const [mensaje, setMensaje] = useState<string | null>(null)
 
-  const [comparaciones, contar] = useState(() => {
-    try {
-      const datos: unknown = JSON.parse(localStorage.getItem('rinde:mock:v1') ?? '{"scans":[]}')
-      return datos && typeof datos === 'object' && 'scans' in datos && Array.isArray(datos.scans) ? datos.scans.length : null
-    } catch { return null }
-  })
+  const [comparaciones, contar] = useState(contarEscaneosLocales)
 
   async function exportar(formato: 'json' | 'csv') {
     try {
@@ -81,16 +78,16 @@ export function AccountPage({ conectado, online, iaLista, onAbrirRindi, repetir 
     <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
       {/* Dos columnas apiladas en PC (sin huecos); en móvil `contents` + order conserva: sesión → compras → apariencia → ayuda → técnico. */}
       <div className="contents lg:flex lg:flex-col lg:gap-6">
-        <div className="order-1 min-w-0"><BloqueSesion inspector={isInspector} /></div>
-        <div className="order-3 min-w-0"><TarjetaApariencia prefs={prefs} onCambio={cambiar} /></div>
-        {onAbrirRindi && <div className="order-4 min-w-0"><TarjetaAyuda repetir={repetir} onAbrirRindi={onAbrirRindi} /></div>}
+        <div className="order-1 min-w-0"><LimiteBloque nombre="tu sesión"><BloqueSesion inspector={isInspector} /></LimiteBloque></div>
+        <div className="order-3 min-w-0"><LimiteBloque nombre="la apariencia"><TarjetaApariencia prefs={prefs} onCambio={cambiar} /></LimiteBloque></div>
+        {onAbrirRindi && <div className="order-4 min-w-0"><LimiteBloque nombre="la ayuda"><TarjetaAyuda repetir={repetir} onAbrirRindi={onAbrirRindi} /></LimiteBloque></div>}
       </div>
       <div className="contents lg:flex lg:flex-col lg:gap-6">
-        <div className="order-2 min-w-0"><TarjetaCompras prefs={prefs} onCambio={cambiar} /></div>
-        <div className="order-5 min-w-0"><EstadoServicio comparaciones={comparaciones} codigos={leerCodigos().length} online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} /></div>
+        <div className="order-2 min-w-0"><LimiteBloque nombre="tus preferencias de compra"><TarjetaCompras prefs={prefs} onCambio={cambiar} /></LimiteBloque></div>
+        <div className="order-5 min-w-0"><LimiteBloque nombre="el estado del servicio"><EstadoServicio comparaciones={comparaciones} codigos={leerCodigos().length} online={online} conectado={conectado} clerk={clerk} iaLista={iaLista} /></LimiteBloque></div>
       </div>
-      <div className="order-6 lg:col-span-2"><TarjetaDatos prefs={prefs} onCambio={cambiar} onExportar={(f) => void exportar(f)} onLimpiar={limpiar} mensaje={mensaje} /></div>
-      <DocumentosCuenta />
+      <div className="order-6 lg:col-span-2"><LimiteBloque nombre="tus datos"><TarjetaDatos prefs={prefs} onCambio={cambiar} onExportar={(f) => void exportar(f)} onLimpiar={limpiar} mensaje={mensaje} /></LimiteBloque></div>
+      <LimiteBloque nombre="los documentos"><DocumentosCuenta /></LimiteBloque>
     </div>
   )
 }

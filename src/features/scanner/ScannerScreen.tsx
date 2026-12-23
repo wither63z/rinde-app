@@ -1,3 +1,4 @@
+import { LimiteBloque } from '../../components/LimiteBloque'
 import { TecladoDecimal } from '../../components/Decimal'
 import type { ProductInput } from '../../schemas/rinde.schemas'
 import { AvisosLectura } from './AvisosLectura'
@@ -9,7 +10,7 @@ import { SelectorFotos, type ModoFotos } from './SelectorFotos'
 import { useEffect, useRef, useState } from 'react'
 import { enfocarFoto } from './focoFoto'
 import { useDuelScan } from './useDuelScan'
-import { SkeletonResultado } from '../shell/Skeleton'
+import { SkeletonResultado } from '../../components/Skeleton'
 import { AccionesResultado } from './AccionesResultado'
 import { ResumenInicio } from './ResumenInicio'
 import { useDatosInicio } from './useDatosInicio'
@@ -77,7 +78,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
 
       <TecladoDecimal>
       <div className="relative">
-        <LectorCodigo scans={datos.scans} esquina />
+        <LimiteBloque nombre="el lector de códigos"><LectorCodigo scans={datos.scans} esquina /></LimiteBloque>
         <SelectorFotos modo={modo} onModo={(m) => { if (m === 'juntos') elegirFoto('B', null); setModo(m) }} fotos={fotos} ocupado={ocupado} elegirFoto={elegirFoto} />
       </div>
 
@@ -121,7 +122,7 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
           </button>
         </div>
       )}
-      <ResumenInicio datos={datos} onAbrirRadar={onAbrirRadar} />
+      <LimiteBloque nombre="el resumen"><ResumenInicio datos={datos} onAbrirRadar={onAbrirRadar} /></LimiteBloque>
       </TecladoDecimal>
     </section>
   )

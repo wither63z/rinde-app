@@ -1,4 +1,4 @@
-import { banderasModulos } from '../../services/configPublica'
+import { banderasModulos } from './configPublica'
 
 export type Pantalla = 'escaner' | 'radar'
 

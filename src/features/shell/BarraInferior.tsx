@@ -3,9 +3,8 @@ import Radar from 'lucide-react/icons/radar'
 import ScanLine from 'lucide-react/icons/scan-line'
 import UserRound from 'lucide-react/icons/user-round'
 import type { LucideIcon } from 'lucide-react'
+import type { Destino } from '../../types/navegacion'
 
-/** Pantallas de la app. Manual vive dentro del Escáner: no tiene botón propio en la barra. */
-export type Destino = 'escaner' | 'manual' | 'radar' | 'rindi' | 'cuenta'
 type Item = readonly [Destino, string, LucideIcon]
 
 const ESCANER: Item = ['escaner', 'Escáner', ScanLine]
