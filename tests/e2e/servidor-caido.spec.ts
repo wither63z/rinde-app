@@ -3,6 +3,7 @@ import { crearBaseFicticia } from '../apoyo/baseFicticia'
 
 /** La app real contra un Supabase de mentira que falla de varias formas. Datos ficticios. */
 const APP = 'http://127.0.0.1:4176/app/'
+const CELULAR = 'http://127.0.0.1:4176/tests/e2e/fixtures/app-celular.html'
 type Red = 'bien' | 'se pierde la respuesta' | 'caído' | 'colgado'
 
 async function preparar(page: Page, inicial: Red) {
@@ -48,6 +49,45 @@ test('si se pierde la respuesta, al reconectar queda una sola comparación', asy
   await expect(page.getByText(/Pendiente de red/)).toHaveCount(0)
   expect(base.filas('scans')).toHaveLength(1)
   expect(await page.evaluate(() => localStorage.getItem('rinde:cola:v1'))).toBeNull()
+})
+
+test('sin aviso de reconexión, la cola se reintenta sola', async ({ page }) => {
+  await page.clock.install()
+  const { base, estado } = await preparar(page, 'se pierde la respuesta')
+  await page.goto(APP)
+  await comparar(page)
+  await guardar(page)
+  await expect(page.getByText('Pendiente de red (1)', { exact: true })).toBeVisible()
+  estado.red = 'bien'
+  await page.clock.runFor(21_000)
+  await expect(page.getByText(/Pendiente de red/)).toHaveCount(0)
+  expect(base.filas('scans')).toHaveLength(1)
+})
+
+test('lo pendiente se sube cuando llega la sesión, aunque la red nunca cambió', async ({ page }) => {
+  const { base, estado } = await preparar(page, 'caído')
+  await page.goto(CELULAR)
+  await comparar(page)
+  await guardar(page)
+  await expect(page.getByText('Pendiente de red (1)', { exact: true })).toBeVisible()
+  estado.red = 'bien'
+  await page.getByRole('button', { name: 'Prueba: llega la sesión' }).dispatchEvent('click')
+  await expect(page.getByText(/Pendiente de red/)).toHaveCount(0)
+  expect(base.filas('scans')).toHaveLength(1)
+})
+
+test('sin permiso de cámara avisa, y Manual y la lista siguen', async ({ page }) => {
+  await page.addInitScript(() => { Object.assign(window, { BarcodeDetector: class { async detect() { return [] } } }) })
+  await preparar(page, 'bien')
+  await page.goto(CELULAR)
+  await page.getByRole('button', { name: /^Tomar foto de los dos productos/ }).click()
+  await expect(page.getByText(/No se pudo abrir la cámara/)).toBeVisible()
+  await page.getByRole('button', { name: 'Leer código de barras' }).click()
+  await page.getByRole('button', { name: 'Fotografiar el código' }).click()
+  await expect(page.getByText(/No se pudo abrir la cámara.*escribe los números/)).toBeVisible()
+  await usarLista(page)
+  await comparar(page)
+  await expect(page.getByText(/te ahorras/i).first()).toBeVisible()
 })
 
 test('con el servidor caído se compara, se guarda y la lista funciona', async ({ page }) => {
