@@ -1,12 +1,13 @@
 import { limiteVerificacion } from '../lib/frescuraPrecio'
 import { demoAlerts } from '../data/demoAlerts'
-import type { PriceAlertInput } from '../schemas/rinde.schemas'
 import { alertaGuardadaSchema, escaneoGuardadoSchema } from '../schemas/guardado.schemas'
 import { almacen, leerJson, respaldar, soloValidos } from './almacenLocal'
+import { nuevoId } from '../lib/nuevoId'
 import { matchesSearch } from '../lib/normalizeText'
 import {
   NoImplementadoError,
   type AlertFilters,
+  type NewAlert,
   type NewScan,
   type PriceAlert,
   type RepositorioRinde,
@@ -49,7 +50,9 @@ export function crearRepositorioMock({ persistir = true, demo = false } = {}): R
     nombre: 'mock',
 
     async guardarEscaneo(scan: NewScan) {
-      const nuevo: Scan = { ...scan, id: crypto.randomUUID(), created_at: new Date().toISOString() }
+      const previo = estado.scans.find((s) => s.id === scan.id)
+      if (previo) return previo
+      const nuevo: Scan = { ...scan, id: scan.id ?? nuevoId(), created_at: new Date().toISOString() }
       estado.scans.unshift(nuevo)
       guardar()
       return nuevo
@@ -66,10 +69,12 @@ export function crearRepositorioMock({ persistir = true, demo = false } = {}): R
       guardar()
     },
 
-    async reportarAlerta(alerta: PriceAlertInput) {
+    async reportarAlerta(alerta: NewAlert) {
+      const previa = estado.alerts.find((a) => a.id === alerta.id)
+      if (previa) return previa
       const nueva: PriceAlert = {
         ...alerta,
-        id: crypto.randomUUID(),
+        id: alerta.id ?? nuevoId(),
         status: 'pendiente',
         created_at: new Date().toISOString(),
         verified_at: null,

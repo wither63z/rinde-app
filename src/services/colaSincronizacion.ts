@@ -1,4 +1,6 @@
 import { almacen, leerJson, respaldar, soloValidos } from './almacenLocal'
+import { esErrorDeRed } from './errorRed'
+import { nuevoId } from '../lib/nuevoId'
 import { itemColaSchema, type ItemCola, type TipoCola } from '../schemas/cola.schemas'
 import type { RepositorioRinde } from '../types/repositorio'
 
@@ -13,14 +15,6 @@ export interface EstadoCola {
   pendientes: number
   /** Hora (ms) de la última subida con al menos un elemento; null si aún no hubo. */
   sincronizadoEn: number | null
-}
-
-/** Lo lanza el repositorio cuando falta red durante una sincronización (no se usa el respaldo local). */
-export class SinRedError extends Error {
-  constructor() {
-    super('Sin red durante la sincronización')
-    this.name = 'SinRedError'
-  }
 }
 
 type Oyente = (estado: EstadoCola) => void
@@ -55,11 +49,8 @@ export function suscribirCola(oyente: Oyente): () => void {
   return () => { oyentes.delete(oyente) }
 }
 
-export const estaSincronizando = () => sincronizando
-
 /** Entrada: tipo y datos · Proceso: valida con Zod y añade al final · Salida: true si quedó en la cola. */
 export function encolar(tipo: TipoCola, datos: unknown): boolean {
-  if (sincronizando) return false
   contador += 1
   const item = itemColaSchema.safeParse({ id: `${Date.now().toString(36)}-${contador}`, creado: new Date().toISOString(), tipo, datos })
   if (!item.success) return false
@@ -67,13 +58,30 @@ export function encolar(tipo: TipoCola, datos: unknown): boolean {
   return true
 }
 
+/** Entrada: id de una comparación o reporte borrado · Proceso: retira su envío pendiente, para que no reaparezca. */
+export function quitarDeCola(idEnvio: string) {
+  const cola = leerCola()
+  const resto = cola.filter((item) => item.datos.id !== idEnvio)
+  if (resto.length < cola.length) escribir(resto)
+}
+
+/** Lo guardado por una versión anterior no trae identificador: se anota antes de enviar, para poder repetir sin duplicar. */
+function colaIdentificada(): ItemCola[] {
+  const cola = leerCola()
+  if (cola.every((item) => item.datos.id)) return cola
+  const lista = cola.map((item) => ({ ...item, datos: { ...item.datos, id: item.datos.id ?? nuevoId() } }) as ItemCola)
+  escribir(lista)
+  return lista
+}
+
 /**
- * Entrada: repositorio (obtenerRepositorio()) · Proceso: sube en orden; si falta red se detiene y
+ * Entrada: repositorioParaSubir() · Proceso: sube en orden; si falta red se detiene y
  * conserva el resto; un rechazo (p. ej. sesión) deja ese elemento pendiente · Salida: cuántos subió.
  */
 export async function sincronizarCola(repo: RepositorioRinde): Promise<number> {
-  const cola = leerCola()
-  if (sincronizando || !cola.length) return 0
+  if (sincronizando) return 0
+  const cola = colaIdentificada()
+  if (!cola.length) return 0
   sincronizando = true
   const pendientes: ItemCola[] = []
   let subidos = 0
@@ -84,7 +92,7 @@ export async function sincronizarCola(repo: RepositorioRinde): Promise<number> {
         else await repo.reportarAlerta(item.datos)
         subidos += 1
       } catch (error) {
-        if (error instanceof SinRedError) {
+        if (esErrorDeRed(error)) {
           pendientes.push(...cola.slice(i))
           break
         }
@@ -95,6 +103,8 @@ export async function sincronizarCola(repo: RepositorioRinde): Promise<number> {
     sincronizando = false
   }
   if (subidos > 0) sincronizadoEn = Date.now()
-  escribir([...pendientes, ...leerCola().filter((nuevo) => !cola.some((viejo) => viejo.id === nuevo.id))])
+  // Se parte de la cola actual: conserva lo que se guardó, y respeta lo que se borró, mientras se subía.
+  const hechos = new Set(cola.filter((item) => !pendientes.includes(item)).map((item) => item.id))
+  escribir(leerCola().filter((item) => !hechos.has(item.id)))
   return subidos
 }

@@ -5,7 +5,9 @@ import { registrarPreciosDeDuelo } from './historialPreciosLocal'
 import { supabase } from './supabaseClient'
 import { crearRepositorioMock } from './repositorioMock'
 import { crearRepositorioSupabase } from './repositorioSupabase'
-import { encolar, estaSincronizando, SinRedError } from './colaSincronizacion'
+import { encolar } from './colaSincronizacion'
+import { esErrorDeRed } from './errorRed'
+import { conIdentidad } from './identidadEnvios'
 
 /**
  * Factory: elige mock o Supabase según VITE_USE_MOCK (por defecto mock si no hay claves).
@@ -13,14 +15,6 @@ import { encolar, estaSincronizando, SinRedError } from './colaSincronizacion'
  */
 
 const forzarMock = configuracionPublica.mock
-
-/** Solo los fallos de red activan el respaldo; un rechazo de RLS o validación se propaga. */
-export function esErrorDeRed(error: unknown): boolean {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true
-  if (error instanceof TypeError) return true
-  const mensaje = error instanceof Error ? error.message : String((error as { message?: unknown })?.message ?? '')
-  return /failed to fetch|network|fetch failed|load failed/i.test(mensaje)
-}
 
 /** Sin respaldo: borrar solo en este dispositivo parecería un borrado real, y el dato volvería al recuperar la red. */
 const SIN_RESPALDO: ReadonlySet<keyof RepositorioRinde> = new Set(['eliminarEscaneo', 'eliminarAlertaPropia'])
@@ -49,9 +43,8 @@ export function conRespaldo(
   return envuelto
 }
 
-/** Sin red: al sincronizar se corta (sin respaldo); si no, el duelo o reporte queda en rinde:cola:v1. */
+/** Sin red, el duelo o reporte queda en rinde:cola:v1 con el mismo id que la copia del teléfono. */
 function encolarSinRed(error: unknown, metodo: keyof RepositorioRinde, args: unknown[]) {
-  if (estaSincronizando()) throw new SinRedError()
   if (metodo === 'guardarEscaneo') encolar('escaneo', args[0])
   if (metodo === 'reportarAlerta') encolar('alerta', args[0])
   console.warn('[Rinde] usando respaldo offline', error)
@@ -75,6 +68,7 @@ export function repositorioLocal(demo: boolean): RepositorioRinde {
 
 let instancia: RepositorioRinde | null = null
 
+/** Para las pantallas: guarda en el teléfono y en la cola si no hay red. */
 export function obtenerRepositorio(): RepositorioRinde {
   if (instancia) return instancia
   const demo = forzarMock || !supabase
@@ -83,26 +77,23 @@ export function obtenerRepositorio(): RepositorioRinde {
     demo || !supabase
       ? local
       : conRespaldo(crearRepositorioSupabase(supabase), local, encolarSinRed)
-  instancia = conCodigos(base)
+  instancia = conCodigos(conIdentidad(base))
   return instancia
 }
 
-/**
- * Cada duelo guardado refresca el último precio de sus códigos de barras (rinde:codigos:v1) y la memoria de precios.
- * Al subir la cola no se repite: ese precio ya se anotó el día en que se vio.
- */
+/** Para subir la cola: sin respaldo (un fallo deja el envío pendiente) y sin volver a anotar precios de otro día. */
+export const repositorioParaSubir = (): RepositorioRinde =>
+  forzarMock || !supabase ? repositorioLocal(true) : crearRepositorioSupabase(supabase)
+
+/** Cada duelo guardado refresca el último precio de sus códigos de barras (rinde:codigos:v1) y la memoria de precios. */
 export function conCodigos(repo: RepositorioRinde): RepositorioRinde {
-  const guardar = repo.guardarEscaneo.bind(repo)
-  return Object.assign(Object.create(repo) as RepositorioRinde, {
-    nombre: repo.nombre,
+  return {
+    ...repo,
     async guardarEscaneo(scan: NewScan) {
-      const subida = estaSincronizando()
-      const guardado = await guardar(scan)
-      if (!subida) {
-        actualizarCodigosDesdeDuelo(scan)
-        registrarPreciosDeDuelo(scan)
-      }
+      const guardado = await repo.guardarEscaneo(scan)
+      actualizarCodigosDesdeDuelo(scan)
+      registrarPreciosDeDuelo(scan)
       return guardado
     },
-  })
+  }
 }

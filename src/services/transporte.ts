@@ -11,6 +11,9 @@ export interface RespuestaNativa {
   cuerpo: string | null
 }
 
+/** Lo lanza src/expo/serviciosNativos.ts si la dirección no es de Rinde. */
+export const DESTINO_AJENO = 'Destino de red ajeno a Rinde'
+
 export type SolicitarNativo = (request: PeticionNativa) => Promise<RespuestaNativa>
 let transporte: SolicitarNativo | undefined
 
@@ -28,6 +31,10 @@ export async function fetchRinde(input: RequestInfo | URL, init?: RequestInit): 
     metodo: request.method,
     cabeceras: Array.from(request.headers.entries()),
     cuerpo: request.body ? await request.text() : null,
+  }).catch((e: unknown): never => {
+    const motivo = e instanceof Error ? e.message : String(e)
+    // Un destino no permitido es un error de la app. Lo demás es red, con textos distintos en cada sistema.
+    throw motivo.includes(DESTINO_AJENO) ? e : new TypeError(`network: ${motivo}`)
   })
   request.signal.throwIfAborted()
   return new Response(result.cuerpo, { status: result.estado, headers: result.cabeceras })

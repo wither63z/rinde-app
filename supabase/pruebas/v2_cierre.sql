@@ -46,6 +46,22 @@ select pg_temp.igual('inspectora retira un verificado antiguo', pg_temp.filas($$
 select pg_temp.igual('que ya no se puede volver a verificar', pg_temp.filas($$update public.price_alerts set status = 'verificado' where id::text like '%6'$$), 0);
 select pg_temp.igual('inspectora borra un verificado', pg_temp.filas($$delete from public.price_alerts where id::text like '%2'$$), 1);
 
+-- Guardar con el id que pone la app (sin migración): repetir el envío se rechaza y no crea otra fila.
+create function pg_temp.guardar(clave uuid) returns text language plpgsql as $$
+begin
+  insert into public.scans (id, product_a, product_b, unit, winner, savings_percent) values (clave, '{}', '{}', 'g', 'A', 10);
+  return 'guardado';
+exception when unique_violation then return sqlstate;
+end $$;
+select pg_temp.entrar('ana_demo');
+select pg_temp.igual('guarda con su id', pg_temp.guardar('00000000-0000-4000-8000-000000000001'), 'guardado');
+select pg_temp.igual('repetir el envio se rechaza', pg_temp.guardar('00000000-0000-4000-8000-000000000001'), '23505');
+select pg_temp.igual('otro id con los mismos datos es otra', pg_temp.guardar('00000000-0000-4000-8000-000000000002'), 'guardado');
+select pg_temp.igual('quedan dos y puede leerlas', (select count(*)::int from public.scans), 2);
+select pg_temp.entrar('beto_demo');
+select pg_temp.igual('otra persona no puede usar ese id', pg_temp.guardar('00000000-0000-4000-8000-000000000001'), '23505');
+select pg_temp.igual('ni ver de quien es', (select count(*)::int from public.scans), 0);
+
 -- Cupo: consultar no gasta y cada persona ve solo el suyo.
 select pg_temp.entrar('ana_demo');
 select pg_temp.igual('cupo sin usar', public.estado_cuota_gemini(), '{"usadas":0,"restantes":30,"limite":30}'::jsonb);

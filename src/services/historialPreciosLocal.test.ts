@@ -3,7 +3,7 @@ import type { NewScan } from '../types/repositorio'
 import { guardarCodigo } from './codigosLocales'
 import { sincronizarCola, encolar } from './colaSincronizacion'
 import { CLAVE_HISTORIAL_PRECIOS, evaluarPrecioHoy, historialDe, leerHistorialPrecios, registrarPrecios } from './historialPreciosLocal'
-import { conCodigos } from './repositorio'
+import { conCodigos, repositorioParaSubir } from './repositorio'
 import { crearRepositorioMock } from './repositorioMock'
 
 const memoria = new Map<string, string>()
@@ -62,7 +62,7 @@ describe('se actualiza sola', () => {
 
   it('subir la cola no vuelve a anotar precios viejos con fecha de hoy', async () => {
     encolar('escaneo', duelo)
-    expect(await sincronizarCola(conCodigos(crearRepositorioMock({ persistir: false })))).toBe(1)
+    expect(await sincronizarCola(repositorioParaSubir())).toBe(1)
     expect(leerHistorialPrecios()).toEqual([])
   })
 })

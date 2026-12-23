@@ -42,7 +42,7 @@ Si dos funciones necesitan lo mismo, eso baja a `services/` o `components/`.
 | La descarga de una pestaña | El mismo aviso; el botón recarga la app | [cargaDiferida](../src/services/cargaDiferida.ts) |
 | Algo fuera de las pestañas | Aviso general, nunca una pantalla en blanco | `LimitePestana` en [App](../src/App.tsx) |
 | Un dato guardado que ya no se entiende | Se aparta ese dato, con copia; los demás siguen | [almacenLocal](../src/services/almacenLocal.ts) |
-| La red con Supabase | Se guarda en el teléfono y se sube después | [repositorio](../src/services/repositorio.ts) y [cola](../src/services/colaSincronizacion.ts) |
+| La red o el servidor de Supabase | Se guarda en el teléfono y se sube después, sin duplicar | [repositorio](../src/services/repositorio.ts) y [cola](../src/services/colaSincronizacion.ts) |
 
 Los límites atrapan fallos **al dibujar**. Los de un botón o de la red se manejan con `try/catch` donde ocurren.
 
@@ -61,6 +61,16 @@ La interfaz pide y guarda con [`obtenerRepositorio()`](../src/services/repositor
 - **Con Supabase:** [repositorioSupabase](../src/services/repositorioSupabase.ts). Si falla la red, usa el teléfono; un rechazo de permisos se muestra.
 
 Cambiar de base de datos sería escribir otro archivo con el mismo [contrato](../src/types/repositorio.ts), sin tocar pantallas.
+
+### Guardar sin duplicar ni perder
+
+Si el servidor guarda pero la respuesta se pierde, la app no puede saberlo. Por eso:
+
+1. [identidadEnvios](../src/services/identidadEnvios.ts) pone un `id` a cada guardado **antes** de enviarlo. Dos guardados de la persona son dos `id`, aunque los datos sean iguales.
+2. Ante un fallo de red, 15 segundos sin respuesta o una pasarela caída (502 a 504, 520 a 524), el envío va a la [cola](../src/services/colaSincronizacion.ts) con ese mismo `id`. Un rechazo por permisos se muestra.
+3. Al subirla, si la base responde que el `id` ya existe, se toma como guardado.
+
+La cola se sube al volver la red, al regresar a la app, al cargar la sesión y una vez a los 20 segundos.
 
 ## Seguridad
 

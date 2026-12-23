@@ -81,7 +81,8 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | --- | --- |
 | `repositorio`, `repositorioMock`, `repositorioSupabase`, `supabaseClient` | Guardar y leer datos |
 | `almacenLocal` | Leer lo guardado sin perder datos |
-| `colaSincronizacion` | Subir después lo hecho sin red |
+| `colaSincronizacion`, `identidadEnvios` | Subir después lo hecho sin red, y dar a cada guardado su id para no duplicarlo |
+| `errorRed` | Decide qué es un fallo de red y corta las esperas largas |
 | `configPublica`, `featureRegistry` | Configuración, y bloques encendidos |
 | `cargaDiferida`, `serviceWorker` | Descargar pestañas y usar la web sin conexión |
 | `geminiRinde`, `cacheLecturas`, `cuotaIa` | Lectura de fotos, su copia y el cupo |
@@ -105,7 +106,7 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | `buscarAyuda`, `filtroGuia` | Respuestas rápidas y filtro de consultas |
 | `buscarPorCodigo`, `busquedaAproximada`, `normalizeText`, `textoNormal`, `nombresManual` | Códigos, búsquedas y nombres |
 | `imagen`, `hashImagen`, `tarjetaCompartir` | Preparar fotos y la tarjeta para compartir |
-| `formato`, `decimal`, `etiquetas`, `sesionGuardada` | Dinero, coma decimal, textos visibles y sesión previa |
+| `formato`, `decimal`, `etiquetas`, `sesionGuardada`, `nuevoId` | Dinero, coma decimal, textos visibles, sesión previa e identificadores |
 | `ayudaRinde`, `ayudaRindeMas`, `boletinLocal`, `demoAlerts`, `offlineComparisons` | Textos de ayuda, consejos y ejemplos ficticios |
 
 ## `schemas/` y `types/` · forma de los datos

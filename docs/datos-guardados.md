@@ -42,6 +42,8 @@ Prueba el caso en `src/services/almacenLocal.test.ts`.
 
 ## En la base de datos (Supabase)
 
+El `id` de `scans` y `price_alerts` lo pone la app; las APK anteriores lo dejan vacío y lo pone la base.
+
 | Tabla | Contenido | Quién puede verla |
 | --- | --- | --- |
 | `profiles` | Usuario y rol | Cada persona, su perfil; el rol `inspector`, todos |

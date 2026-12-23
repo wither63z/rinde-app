@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CLAVE_COLA, encolar, estadoCola, leerCola, SinRedError, sincronizarCola } from './colaSincronizacion'
+import { CLAVE_COLA, encolar, estadoCola, leerCola, sincronizarCola } from './colaSincronizacion'
 import { conRespaldo } from './repositorio'
 import { crearRepositorioMock } from './repositorioMock'
 import type { NewScan, RepositorioRinde } from '../types/repositorio'
@@ -50,19 +50,18 @@ describe('colaSincronizacion', () => {
   it('sin red se detiene y conserva todo lo pendiente', async () => {
     encolar('escaneo', duelo)
     encolar('alerta', alerta)
-    expect(await sincronizarCola(remoto(new SinRedError()))).toBe(0)
+    expect(await sincronizarCola(remoto(new TypeError('Failed to fetch')))).toBe(0)
     expect(leerCola()).toHaveLength(2)
   })
 
-  it('con el repositorio real: sin red encola, y al sincronizar no usa el respaldo local', async () => {
+  it('con el repositorio real: sin red encola, y al sincronizar sigue pendiente', async () => {
     const red = new TypeError('Failed to fetch')
     const alFallar = (_e: unknown, metodo: keyof RepositorioRinde, args: unknown[]) => {
       if (metodo === 'guardarEscaneo') encolar('escaneo', args[0])
     }
     await conRespaldo(remoto(red), crearRepositorioMock({ persistir: false }), alFallar).guardarEscaneo(duelo)
     expect(leerCola()).toHaveLength(1)
-    const cortaSinRed = conRespaldo(remoto(red), crearRepositorioMock({ persistir: false }), () => { throw new SinRedError() })
-    expect(await sincronizarCola(cortaSinRed)).toBe(0)
+    expect(await sincronizarCola(remoto(red))).toBe(0)
     expect(leerCola()).toHaveLength(1)
   })
 })
