@@ -5,13 +5,8 @@ import { anotarCuota } from './cuotaIa'
 import { guardarLectura, lecturaEnCache } from './cacheLecturas'
 import { cabenEnPeticion, huellaFotos } from '../lib/hashImagen'
 import { aiScanResponseSchema, type AiScanResponse } from '../schemas/rinde.schemas'
+import type { ScanImage } from '../types/imagen'
 import { calculateRealCost, type ComparisonError, type ComparisonResult } from '../lib/calculateRealCost'
-
-export interface ScanImage {
-  /** Base64 sin el prefijo data URL. */
-  base64: string
-  mimeType: string
-}
 
 export type ScanOutcome =
   | { status: 'ok'; extraction: AiScanResponse; comparison: ComparisonResult | ComparisonError | null }

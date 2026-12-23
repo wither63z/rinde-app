@@ -1,4 +1,5 @@
-import { colaSchema, itemColaSchema, type ItemCola, type TipoCola } from '../schemas/cola.schemas'
+import { almacen, leerJson, respaldar, soloValidos } from './almacenLocal'
+import { itemColaSchema, type ItemCola, type TipoCola } from '../schemas/cola.schemas'
 import type { RepositorioRinde } from '../types/repositorio'
 
 /**
@@ -28,23 +29,11 @@ let sincronizadoEn: number | null = null
 let sincronizando = false
 let contador = 0
 
-function almacen(): Storage | null {
-  try {
-    return typeof localStorage === 'undefined' ? null : localStorage
-  } catch {
-    return null
-  }
-}
-
+/** Un elemento que ya no se entiende se aparta con copia; los demás se envían igual. */
 export function leerCola(): ItemCola[] {
-  const crudo = almacen()?.getItem(CLAVE_COLA)
-  if (!crudo) return []
-  try {
-    const leido = colaSchema.safeParse(JSON.parse(crudo))
-    return leido.success ? leido.data : []
-  } catch {
-    return []
-  }
+  const { validos, descartados } = soloValidos(itemColaSchema, leerJson(CLAVE_COLA))
+  if (descartados) respaldar(CLAVE_COLA)
+  return validos
 }
 
 export function estadoCola(): EstadoCola {

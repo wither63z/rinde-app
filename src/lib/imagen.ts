@@ -1,4 +1,4 @@
-import type { ScanImage } from '../services/geminiRinde'
+import type { ScanImage } from '../types/imagen'
 
 /** Lado máximo enviado a Gemini: legible para letras pequeñas y liviano (~100–250 KB). */
 export const MAX_LADO = 1024

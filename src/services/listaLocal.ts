@@ -1,5 +1,6 @@
 import { agregarItem, LISTA_VACIA, sinEmojis } from '../lib/listaCompra'
-import { LIMITE_ITEMS_LISTA, listaCompraSchema, type ListaCompra, type NuevoItem } from '../schemas/listaCompra.schemas'
+import { leerJson, respaldar, soloValidos } from './almacenLocal'
+import { itemRescatableSchema, LIMITE_ITEMS_LISTA, listaCompraSchema, type ListaCompra, type NuevoItem } from '../schemas/listaCompra.schemas'
 
 /** Clave versionada: si cambia el esquema, se sube a v2 sin romper lo guardado. */
 export const CLAVE_LISTA = 'rinde:lista:v1'
@@ -8,17 +9,21 @@ export const EVENTO_LISTA = 'rinde:lista'
 
 const hayAlmacen = () => typeof localStorage !== 'undefined'
 
-/** Entrada: localStorage · Proceso: JSON.parse + safeParse · Salida: lista válida o vacía (funciona sin red). */
+/** Entrada: localStorage · Proceso: JSON.parse + safeParse · Salida: lista válida, rescatada o vacía. */
 export function leerLista(): ListaCompra {
-  if (!hayAlmacen()) return LISTA_VACIA
-  try {
-    const crudo = localStorage.getItem(CLAVE_LISTA)
-    if (!crudo) return LISTA_VACIA
-    const r = listaCompraSchema.safeParse(JSON.parse(crudo))
-    return r.success ? r.data : LISTA_VACIA
-  } catch {
-    return LISTA_VACIA
-  }
+  const datos = leerJson(CLAVE_LISTA)
+  if (datos === undefined) return LISTA_VACIA
+  const r = listaCompraSchema.safeParse(datos)
+  return r.success ? r.data : rescatarLista(datos)
+}
+
+/** Conserva los productos que se entienden; si solo falla una etiqueta (local, pago…), se quita la etiqueta. */
+function rescatarLista(datos: unknown): ListaCompra {
+  respaldar(CLAVE_LISTA)
+  const { presupuesto, items } = (datos ?? {}) as Partial<Record<keyof ListaCompra, unknown>>
+  const { validos } = soloValidos(itemRescatableSchema, items)
+  const tope = listaCompraSchema.shape.presupuesto.safeParse(presupuesto)
+  return { ...LISTA_VACIA, presupuesto: tope.success ? tope.data : 0, items: validos.slice(0, LIMITE_ITEMS_LISTA) }
 }
 
 type GuardadoLista = { ok: true; lista: ListaCompra } | { ok: false; mensaje: string }

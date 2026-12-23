@@ -1,7 +1,7 @@
 import Camera from 'lucide-react/icons/camera'
 import Images from 'lucide-react/icons/images'
 import { useEffect, useMemo, useState } from 'react'
-import { useEntornoExpo, type OrigenFoto } from '../../expo/entorno'
+import { useEntornoExpo, type OrigenFoto } from '../../contextos/entornoExpo'
 import type { Slot } from './useDuelScan'
 import { enfocarFoto, idFoto } from './focoFoto'
 

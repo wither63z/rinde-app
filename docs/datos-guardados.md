@@ -1,0 +1,63 @@
+# Qué guarda Rinde y dónde
+
+## En el teléfono (`localStorage`)
+
+Cada dato lo maneja el archivo indicado. Para cambiar uno, toca ese archivo y nada más.
+
+| Clave | Contenido | Archivo en `src/` |
+| --- | --- | --- |
+| `rinde:lista:v1` | Lista de compras y presupuesto | `services/listaLocal.ts` |
+| `rinde:cola:v1` | Comparaciones y reportes por subir | `services/colaSincronizacion.ts` |
+| `rinde:mock:v1` | Comparaciones y reportes guardados sin Supabase o sin red | `services/repositorioMock.ts` |
+| `rinde:preferencias:v1` | Tema, texto, ciudad, IVA, lugar de Rindi | `services/preferenciasLocal.ts` |
+| `rinde:codigos:v1` | Productos por código de barras | `services/codigosLocales.ts` |
+| `rinde:precios_historia:v1` | Precios vistos por producto | `services/historialPreciosLocal.ts` |
+| `rinde:borrador_manual:v1` | Lo que se estaba escribiendo en Manual | `services/borradorManual.ts` y `components/afiliacion.ts` |
+| `rinde:lecturas:v1` | Lecturas recientes de la IA, para no repetirlas | `services/cacheLecturas.ts` |
+| `rinde:off:v1` | Fichas de Open Food Facts | `services/cacheFichasOff.ts` |
+| `rinde:cuota:v1` | Lecturas de IA que quedan en la hora | `services/cuotaIa.ts` |
+| `rinde:fechas:v2:…` | Fechas de apertura y fin de un envase | `components/fechasRendimiento.ts` |
+| `rinde:mis-reportes:v1` | Reportes enviados desde este teléfono | `components/radar/misReportesLocal.ts` |
+| `rinde:alertas_descartadas:v1` | Alertas marcadas «Ya no es así» | `services/alertasDescartadas.ts` |
+| `rinde:boletin_vistos:v1` | Noticias ya mostradas | `services/boletinVistos.ts` |
+| `rinde:radar_visto_en:v1` | Última visita al Radar | `services/visitaRadar.ts` |
+| `rinde:onboarding:v1` | Si ya vio la bienvenida | `services/onboardingLocal.ts` |
+| `rinde:terminos` | Versión de los términos aceptada | `features/legal/useAceptacion.ts` |
+| `rinde:respaldo:…` | Copia de un dato que no se entendió completo | `services/almacenLocal.ts` |
+| `rinde-landing-tema` | Color de la landing que le tocó | `landing/src/temas.ts` |
+
+«Limpiar caché» en Cuenta borra todo lo que empieza por `rinde:` menos las preferencias. Incluye lo pendiente de subir y las copias.
+
+### Cambiar la forma de un dato sin borrar lo de nadie
+
+Quien actualiza ya tiene datos guardados con la forma anterior.
+
+- **Agregar un campo:** hazlo opcional en el esquema.
+- **Retirar un valor** (por ejemplo, un tipo de local): los productos se conservan sin esa etiqueta.
+- **Validar una lista:** elemento por elemento, con `soloValidos()` de `almacenLocal.ts`. Si se valida entera, un solo dato antiguo la vacía.
+- **Antes de sobrescribir** algo que no se entendió completo: `respaldar(clave)`. La app no restaura esa copia sola; sirve para recuperarla a mano o con una versión corregida.
+- **Cambio total de forma:** usa una clave `:v2` y convierte lo que había en `:v1`.
+
+Prueba el caso en `src/services/almacenLocal.test.ts`.
+
+## En la base de datos (Supabase)
+
+| Tabla | Contenido | Quién puede verla |
+| --- | --- | --- |
+| `profiles` | Usuario y rol | Cada persona, su perfil; el rol `inspector`, todos |
+| `scans` | Comparaciones guardadas | Cada persona, las suyas |
+| `price_alerts` | Reportes del Radar | Los verificados; los propios; el rol `inspector`, todos |
+| `gemini_usage` | Lecturas de IA usadas por hora | Solo mediante funciones de la base |
+
+Los permisos exactos están en las migraciones, y se prueban con `bash supabase/pruebas/ejecutar.sh`.
+
+| Migración | Qué hace |
+| --- | --- |
+| `0001` a `0003` | Tablas iniciales, categoría y cupo de Gemini |
+| `0004` | Función contra correos desechables (`0007` la retira) |
+| `0005` y `0006` | Permisos mínimos |
+| `0007` y `0008` | Tablas y permisos para las cuentas de Clerk. **`0007` borra y vuelve a crear las tablas: nunca se repite en la base real** |
+| `0009` | Ofertas reales y cobros irregulares en el Radar |
+| `0010` | Retirar un reporte propio, no verificar vencidos y consultar el cupo |
+
+Una migración aplicada **no se edita**: se escribe otra. El rol `inspector` solo se asigna desde el panel de Supabase.

@@ -1,6 +1,8 @@
 import { limiteVerificacion } from '../lib/frescuraPrecio'
 import { demoAlerts } from '../data/demoAlerts'
 import type { PriceAlertInput } from '../schemas/rinde.schemas'
+import { alertaGuardadaSchema, escaneoGuardadoSchema } from '../schemas/guardado.schemas'
+import { almacen, leerJson, respaldar, soloValidos } from './almacenLocal'
 import { matchesSearch } from '../lib/normalizeText'
 import {
   NoImplementadoError,
@@ -16,7 +18,7 @@ import {
  * Permite trabajar sin claves ni internet y es el respaldo offline del adapter Supabase.
  */
 
-const CLAVE = 'rinde:mock:v1'
+export const CLAVE_LOCAL = 'rinde:mock:v1'
 
 interface Estado {
   scans: Scan[]
@@ -24,18 +26,23 @@ interface Estado {
 }
 
 function cargar(persistir: boolean): Estado {
-  if (persistir && globalThis.localStorage) {
-    const raw = localStorage.getItem(CLAVE)
-    if (raw) return JSON.parse(raw) as Estado
-  }
-  return { scans: [], alerts: [] }
+  const datos = persistir ? leerJson(CLAVE_LOCAL) : undefined
+  if (datos === undefined) return { scans: [], alerts: [] }
+  const { scans, alerts } = (datos ?? {}) as Partial<Record<keyof Estado, unknown>>
+  const s = soloValidos(escaneoGuardadoSchema, scans)
+  const a = soloValidos(alertaGuardadaSchema, alerts)
+  if (s.descartados + a.descartados > 0) respaldar(CLAVE_LOCAL)
+  return { scans: s.validos, alerts: a.validos }
 }
+
+/** Cuántas comparaciones hay guardadas en este dispositivo (Cuenta → Estado del servicio). */
+export const contarEscaneosLocales = () => cargar(true).scans.length
 
 export function crearRepositorioMock({ persistir = true, demo = false } = {}): RepositorioRinde {
   const estado = cargar(persistir)
   const examples = demo ? demoAlerts() : []
   const guardar = () => {
-    if (persistir && globalThis.localStorage) localStorage.setItem(CLAVE, JSON.stringify(estado))
+    if (persistir) almacen()?.setItem(CLAVE_LOCAL, JSON.stringify(estado))
   }
 
   return {

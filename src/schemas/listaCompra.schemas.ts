@@ -24,6 +24,14 @@ export const itemListaSchema = z.object({
   /** Presente = comprado (lo que se pagó en caja); ausente = pendiente. Opcional: las listas antiguas siguen válidas. */
   pagado: z.number().finite().nonnegative().optional(),
 })
+/** Para leer listas de otra versión: una etiqueta desconocida se quita, el producto se conserva. */
+export const itemRescatableSchema = itemListaSchema.extend({
+  ahorro: itemListaSchema.shape.ahorro.catch(0),
+  ciudad: itemListaSchema.shape.ciudad.catch(undefined),
+  local: itemListaSchema.shape.local.catch(undefined),
+  marca: itemListaSchema.shape.marca.catch(undefined),
+  pagado: itemListaSchema.shape.pagado.catch(undefined),
+})
 export type ItemLista = z.infer<typeof itemListaSchema>
 export type NuevoItem = Omit<ItemLista, 'id'>
 

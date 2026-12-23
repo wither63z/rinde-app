@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -b",
-    "verificar": "node scripts/verificar-lineas.mjs && node scripts/verificar-emojis.mjs",
+    "verificar": "node scripts/verificar-lineas.mjs && node scripts/verificar-emojis.mjs && node scripts/verificar-capas.mjs && node scripts/verificar-docs.mjs",
     "check": "npm run typecheck && npm run verificar && npm test && npm run build",
     "worker:dev": "wrangler dev --cwd worker",
     "worker:check": "wrangler deploy --dry-run --cwd worker --outdir ../node_modules/.tmp/worker-dist",

@@ -7,12 +7,12 @@ import '../index.css'
 import { useAceptacion } from '../features/legal/useAceptacion'
 import { PrimeraVisita } from '../features/legal/Terminos'
 import App from '../App'
-import { SesionContext, type UsuarioRinde } from '../features/sesion/contexto'
+import { SesionContext, type UsuarioRinde } from '../contextos/sesion'
 import { supabase } from '../services/supabaseClient'
 import { registrarToken } from '../services/tokenSesion'
 import { registrarTransporte, type SolicitarNativo } from '../services/transporte'
 import { registrarVibrador, type Toque } from '../services/vibracion'
-import { EntornoExpo, type FotoExpo, type OrigenFoto } from './entorno'
+import { EntornoExpo, type FotoExpo, type OrigenFoto } from '../contextos/entornoExpo'
 
 interface Props {
   dom?: DOMProps

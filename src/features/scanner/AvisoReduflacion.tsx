@@ -4,7 +4,7 @@ import { PriceAlertForm } from '../../components/PriceAlertForm'
 import { numero } from '../../lib/formato'
 import type { Reduflacion } from '../../lib/reduflacion'
 import type { Category, PriceAlertInput } from '../../schemas/rinde.schemas'
-import { obtenerRepositorio } from '../radar/repositorioRadar'
+import { obtenerRepositorio } from '../../services/repositorio'
 
 const secundario = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 font-semibold text-tinta shadow-[0_0_0_1px_var(--color-borde)]'
 

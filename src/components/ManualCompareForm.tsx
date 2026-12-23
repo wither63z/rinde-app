@@ -21,7 +21,7 @@ import { CampoProductoManual } from './CampoProductoManual'
 import { ResultadoComparacion } from './ResultadoComparacion'
 import { vibrar } from '../services/vibracion'
 import { GuardarManual } from './GuardarManual'
-import type { PlantillaManual } from '../features/shell/CasosOffline'
+import type { PlantillaManual } from '../types/navegacion'
 
 type Clave = 'productA' | 'productB'
 

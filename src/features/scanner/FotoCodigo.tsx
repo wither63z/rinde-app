@@ -1,6 +1,6 @@
 import Camera from 'lucide-react/icons/camera'
 import { useState } from 'react'
-import { useEntornoExpo } from '../../expo/entorno'
+import { useEntornoExpo } from '../../contextos/entornoExpo'
 import { hayLectorNativo, leerCodigoDeFoto } from '../../services/lectorBarras'
 
 /** Botón para fotografiar el código (solo si el navegador trae BarcodeDetector). Devuelve los dígitos. */

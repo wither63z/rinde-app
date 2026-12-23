@@ -1,4 +1,4 @@
-import { Barra, Campo, Panel, pulso } from './Skeleton'
+import { Barra, Campo, Panel, pulso } from '../../components/Skeleton'
 
 /** Pantallas que se cargan bajo demanda (React.lazy). */
 export type PantallaDiferida = 'escaner' | 'manual' | 'radar' | 'rindi' | 'cuenta'

@@ -1,5 +1,5 @@
 import type { ProductInput, Unit } from '../schemas/rinde.schemas'
-import type { PriceAlert, Scan } from '../types/repositorio'
+import type { PriceAlert, Scan, Winner } from '../types/repositorio'
 import type { OfertaEnganosa } from './ofertaAritmetica'
 import type { ConfigIva, Promo } from './promosIva'
 import type { Reduflacion } from './reduflacion'
@@ -7,7 +7,7 @@ import type { UnidadLocal } from './unidadesEcuador'
 
 /** Tipos del motor único (evaluarDuelo.ts). Solo tipos: sin lógica. */
 
-export type Winner = 'A' | 'B' | 'empate'
+export type { Winner }
 
 export interface CostBreakdown {
   product_name: string

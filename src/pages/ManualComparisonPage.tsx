@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
-import type { PlantillaManual } from '../features/shell/CasosOffline'
+import type { PlantillaManual } from '../types/navegacion'
 import { ManualCompareForm } from '../components/ManualCompareForm'
 import { calculateRealCost } from '../lib/calculateRealCost'
 import type { Category, ManualCompareInput, ProductInput } from '../schemas/rinde.schemas'
-import { obtenerRepositorio } from '../features/radar/repositorioRadar'
+import { obtenerRepositorio } from '../services/repositorio'
 
 export function ManualComparisonPage({ initialProducts, initialCategory, initialTemplate }: {
   initialCategory?: Category
