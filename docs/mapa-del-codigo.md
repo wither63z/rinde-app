@@ -84,7 +84,7 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | `colaSincronizacion` | Subir después lo hecho sin red |
 | `configPublica`, `featureRegistry` | Configuración, y bloques encendidos |
 | `cargaDiferida`, `serviceWorker` | Descargar pestañas y usar la web sin conexión |
-| `geminiRinde`, `cacheLecturas`, `cuotaIa` | Lectura de fotos, su copia y el cupo |
+| `geminiRinde`, `mensajesLectura`, `cacheLecturas`, `cuotaIa` | Lectura de fotos, sus mensajes de error, su copia y el cupo |
 | `guiaRindi`, `abrirRindi` | Consultas a Rindi y abrirlo desde otra pantalla |
 | `boletinRadar`, `boletinVistos`, `alertasDescartadas`, `visitaRadar` | Noticias y lo ya visto en el Radar |
 | `listaLocal`, `borradorManual`, `codigosLocales`, `historialPreciosLocal`, `preferenciasLocal`, `onboardingLocal` | Datos del teléfono |
