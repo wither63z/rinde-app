@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import { marcarOnboardingVisto, onboardingVisto } from '../../services/onboardingLocal'
 
 const PASOS = [
-  { titulo: 'Compara con fotos', texto: 'Toma una foto con los dos productos y sus precios. Si no caben, usa dos fotos.' },
-  { titulo: 'Compara el precio por la misma cantidad', texto: 'Mira lo que cuesta cada opción por la misma cantidad. Si las medidas no se pueden comparar, puedes anotar cuánto te dura cada producto.' },
-  { titulo: 'También puedes comparar a mano', texto: 'Escribe los precios y las cantidades, incluso sin internet. Para leer fotos, necesitas conexión.' },
+  { titulo: 'Compara con fotos', texto: 'Que se vean los precios y las cantidades. Si no caben los dos, toma una foto de cada uno.' },
+  { titulo: 'Mira cuál te conviene', texto: 'Mira cuál cuesta menos por la misma cantidad. Si las medidas son distintas, compara cuánto te dura cada uno.' },
+  { titulo: 'Compara a mano', texto: 'Escribe el precio y la cantidad. Si ya abriste Rinde, puedes comparar sin internet.' },
 ] as const
 
 /** Entrada: primera visita · Proceso: 3 pasos en lenguaje simple, descartable · Salida: rinde:onboarding:v1. */

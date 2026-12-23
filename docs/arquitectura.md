@@ -72,3 +72,5 @@ Cambiar de base de datos sería escribir otro archivo con el mismo [contrato](..
 - **`App.tsx` importa muchas piezas.** Es el tablero que las conecta. No debe tener cálculos ni consultas.
 - **La landing usa el cálculo de la app.** Así sus ejemplos nunca contradicen a Rinde.
 - **Las categorías y unidades están en el código y en la base de datos.** La base debe validar por su cuenta; [contratoSql.test.ts](../server/contratoSql.test.ts) avisa si dejan de coincidir.
+
+La versión visible se lee de `app.json` solo en `services/configPublica.ts` (metadatos de la misma app). Las pantallas no importan ese archivo directamente.

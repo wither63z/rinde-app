@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+
+const appConfig = JSON.parse(readFileSync(new URL('../../app.json', import.meta.url), 'utf8')) as { expo: { version: string } }
 
 const SALUDO = '¡Hola! Soy Rindi, ¿en qué puedo ayudarte hoy?'
 
@@ -29,6 +32,7 @@ test('el Escáner queda al centro de la barra y Rindi puede ir en la barra desde
   expect(Math.abs((caja?.x ?? 0) + (caja?.width ?? 0) / 2 - 375 / 2)).toBeLessThan(4)
   await expect(nav.getByRole('button', { name: 'Manual' })).toHaveCount(0)
   await nav.getByRole('button', { name: 'Cuenta', exact: true }).click()
+  await expect(page.getByText(`Rinde v${appConfig.expo.version}`, { exact: true })).toBeVisible()
   await page.getByRole('switch', { name: 'Rindi en la barra de abajo' }).click()
   await expect(nav.getByRole('button', { name: 'Rindi', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Abrir Rindi, tu ayudante' })).toHaveCount(0)
@@ -45,9 +49,11 @@ test('el recorrido pide confirmación, recorre las secciones y se puede cancelar
   await page.getByRole('button', { name: 'Sí, empezar' }).click()
   const guia = page.getByRole('dialog', { name: 'Escáner' })
   await expect(guia).toContainText('Paso 1 de 6')
+  await expect(guia).toContainText('Toma la foto y revisa que los precios y las cantidades estén bien.')
   await expect(page.locator('.tour-foco')).toHaveAttribute('data-tour', 'escaner')
   await guia.getByRole('button', { name: 'Siguiente' }).click()
   await expect(page.locator('.tour-foco')).toHaveAttribute('data-tour', 'galeria')
+  await expect(page.getByRole('dialog', { name: 'Usa una foto guardada' })).toContainText('Elígela de tu galería.')
   await page.getByRole('dialog').getByRole('button', { name: 'Siguiente' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Siguiente' }).click()
   await expect(page.getByRole('dialog', { name: 'Radar' })).toBeVisible()

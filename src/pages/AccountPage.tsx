@@ -1,3 +1,4 @@
+import { configuracionPublica } from '../services/configPublica'
 import { LimiteBloque } from '../components/LimiteBloque'
 import { DocumentosCuenta } from '../features/legal/Terminos'
 import { SignIn } from '@clerk/react'
@@ -88,6 +89,7 @@ export function AccountPage({ conectado, online, iaLista, onAbrirRindi, repetir 
       </div>
       <div className="order-6 lg:col-span-2"><LimiteBloque nombre="tus datos"><TarjetaDatos prefs={prefs} onCambio={cambiar} onExportar={(f) => void exportar(f)} onLimpiar={limpiar} mensaje={mensaje} /></LimiteBloque></div>
       <LimiteBloque nombre="los documentos"><DocumentosCuenta /></LimiteBloque>
+      <p className="order-8 text-center text-sm text-gris lg:col-span-2">Rinde v{configuracionPublica.version}</p>
     </div>
   )
 }

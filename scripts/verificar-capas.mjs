@@ -57,6 +57,8 @@ function revisar(f, destino) {
     if (zona !== zonaDestino && !VECINOS[zona].test(destino)) errores.push(`${f} no puede usar ${destino}`)
     return
   }
+  // app.json es metadato de la app, no otro proyecto; solo la configuración pública lo lee.
+  if (f === 'src/services/configPublica.ts' && destino === 'app.json') return
   if (zonaDestino !== 'src') return void errores.push(`${f} no puede usar ${destino}: src/ no depende de otros proyectos`)
   if (destino === 'src/services/supabaseClient.ts' && !USAN_SUPABASE.has(f)) errores.push(`${f} usa Supabase directo: pasa por obtenerRepositorio()`)
   // src/App.tsx, src/main.tsx y src/expo/ están arriba de todo: pueden usar cualquier capa.
