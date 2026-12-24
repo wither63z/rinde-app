@@ -32,11 +32,25 @@ async function precargar() {
 
 const guardada = (ruta) => caches.match(ruta, { cacheName: CACHE })
 
-/** Páginas: primero la red, para ver la versión publicada. Sin red o con el servidor caído (5xx), la copia de esta versión. */
+/**
+ * ¿La página pide solo archivos de esta versión? Una publicación nueva trae otros nombres de JS y CSS;
+ * si su HTML se abre con este service worker y la red se cae, esos archivos no están guardados y queda en blanco.
+ */
+async function esDeEstaVersion(respuesta) {
+  if (!respuesta.ok || !(respuesta.headers.get('content-type') ?? '').includes('text/html')) return true
+  const html = await respuesta.clone().text()
+  return [...html.matchAll(/(?:src|href)=["'](\/_expo\/static\/[^"'?#]+)["']/g)].every(([, ruta]) => RECURSOS.has(ruta))
+}
+
+/**
+ * Páginas: primero la red, para ver la versión publicada. Sin red, con el servidor caído (5xx) o si la página
+ * es de otra publicación, la copia de esta versión: así página y archivos siempre son de la misma.
+ */
 async function abrirPagina(peticion, pagina) {
   try {
     const respuesta = await fetch(peticion)
-    return respuesta.status >= 500 ? (await guardada(pagina)) ?? respuesta : respuesta
+    if (respuesta.status < 500 && (await esDeEstaVersion(respuesta))) return respuesta
+    return (await guardada(pagina)) ?? respuesta
   } catch {
     return (await guardada(pagina)) ?? Response.error()
   }
