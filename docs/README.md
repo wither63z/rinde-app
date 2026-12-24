@@ -12,6 +12,7 @@ Empieza aquí. Si quieres cambiar algo, ve directo a la segunda fila.
 | Colores, textos y componentes visuales | [DESIGN.md](../DESIGN.md) |
 | Reglas del equipo y reparto de carpetas | [CLAUDE.md](../CLAUDE.md) |
 | Qué se probó y cómo repetirlo | [guia-revision.md](guia-revision.md) |
+| Probar la APK y el iPhone en un teléfono real | [prueba-fisica.md](prueba-fisica.md) |
 
 ## Temas concretos
 
