@@ -1,5 +1,7 @@
 import { PREFERENCIAS_INICIALES, preferenciasSchema, type Preferencias } from '../schemas/preferencias.schemas'
 import type { ConfigIva } from '../lib/promosIva'
+import { CLAVE_COLA } from './colaSincronizacion'
+import { claveRespaldo } from './almacenLocal'
 
 export const CLAVE_PREFERENCIAS = 'rinde:preferencias:v1'
 /** Evento para que App y las pantallas abiertas apliquen el cambio al instante. */
@@ -49,12 +51,27 @@ export function aplicarPreferencias(p: Preferencias = leerPreferencias()): void 
   raiz.dataset.texto = p.textoGrande ? 'grande' : 'normal'
 }
 
+/** Una cola vieja o ilegible puede contener envíos de otra cuenta. No la interpretamos ni la borramos. */
+function colaNoVacia(clave: string): boolean {
+  const crudo = localStorage.getItem(clave)
+  if (crudo === null) return false
+  try {
+    const datos: unknown = JSON.parse(crudo)
+    return !Array.isArray(datos) || datos.length > 0
+  } catch {
+    return true
+  }
+}
+
 /**
- * Entrada: nada · Proceso: borra las claves rinde:* de este dispositivo salvo las preferencias
+ * Entrada: nada · Proceso: protege la cola de todas las cuentas antes de borrar las claves rinde:* salvo las preferencias
  * Salida: cuántas claves se borraron (lista, duelos de demo, marcas de visita).
  */
 export function limpiarCacheLocal(): number {
   if (!hayAlmacen()) return 0
+  if (colaNoVacia(CLAVE_COLA) || colaNoVacia(claveRespaldo(CLAVE_COLA))) {
+    throw new Error('No se borró nada. Hay datos pendientes de enviar o recuperar en este dispositivo. Si son de una cuenta, entra con ella y espera a que se envíen.')
+  }
   const claves = Object.keys(localStorage).filter((k) => k.startsWith('rinde:') && k !== CLAVE_PREFERENCIAS)
   for (const k of claves) localStorage.removeItem(k)
   return claves.length

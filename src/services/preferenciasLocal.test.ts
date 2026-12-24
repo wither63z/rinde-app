@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CLAVE_COLA } from './colaSincronizacion'
+import { claveRespaldo } from './almacenLocal'
 import { PREFERENCIAS_INICIALES } from '../schemas/preferencias.schemas'
 import { CLAVE_PREFERENCIAS, guardarPreferencias, ivaPreferido, leerPreferencias, limpiarCacheLocal } from './preferenciasLocal'
 
@@ -40,5 +42,33 @@ describe('preferenciasLocal', () => {
     expect(limpiarCacheLocal()).toBe(1)
     expect(localStorage.getItem(CLAVE_PREFERENCIAS)).not.toBeNull()
     expect(localStorage.getItem('otra-app')).toBe('x')
+  })
+  it('limpia si la cola está explícitamente vacía', () => {
+    localStorage.setItem(CLAVE_COLA, '[]')
+    localStorage.setItem('rinde:lista:v1', '{}')
+    expect(limpiarCacheLocal()).toBe(2)
+    expect(localStorage.getItem(CLAVE_COLA)).toBeNull()
+  })
+  it.each([
+    JSON.stringify([{ dueno: 'ana_demo' }, { dueno: 'beto_demo' }]),
+    JSON.stringify([{ dueno: null }]), JSON.stringify([{}]), '{incompleto', '{}', 'null',
+  ])('no borra ningún dato si existe una cola no vacía o ilegible: %s', (cola) => {
+    localStorage.setItem(CLAVE_COLA, cola)
+    localStorage.setItem('rinde:mock:v1:ana_demo', 'copia de Ana')
+    localStorage.setItem('rinde:mock:v1:beto_demo', 'copia de Beto')
+    localStorage.setItem('rinde:lista:v1', 'lista')
+    expect(() => limpiarCacheLocal()).toThrow('No se borró nada.')
+    expect(localStorage.getItem(CLAVE_COLA)).toBe(cola)
+    expect(localStorage.getItem('rinde:mock:v1:ana_demo')).toBe('copia de Ana')
+    expect(localStorage.getItem('rinde:mock:v1:beto_demo')).toBe('copia de Beto')
+    expect(localStorage.getItem('rinde:lista:v1')).toBe('lista')
+  })
+  it('protege también una copia de recuperación de la cola', () => {
+    const clave = claveRespaldo(CLAVE_COLA)
+    localStorage.setItem(clave, 'no interpretable')
+    localStorage.setItem('rinde:lista:v1', 'lista')
+    expect(() => limpiarCacheLocal()).toThrow('No se borró nada.')
+    expect(localStorage.getItem(clave)).toBe('no interpretable')
+    expect(localStorage.getItem('rinde:lista:v1')).toBe('lista')
   })
 })

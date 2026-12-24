@@ -28,7 +28,7 @@ Cada dato lo maneja el archivo indicado. Para cambiar uno, toca ese archivo y na
 | `rinde:respaldo:…` | Copia de un dato que no se entendió completo | `services/almacenLocal.ts` |
 | `rinde-landing-tema` | Color de la landing que le tocó | `landing/src/temas.ts` |
 
-«Limpiar caché» en Cuenta borra todo lo que empieza por `rinde:` menos las preferencias. Incluye lo pendiente de subir, de cualquier cuenta, y las copias.
+«Borrar datos de este dispositivo» en Cuenta borra las claves `rinde:*` menos las preferencias, sin borrar la cuenta ni el historial en línea. Si existe una cola pendiente de cualquier cuenta o una copia de recuperación no vacía o ilegible, se detiene antes de borrar nada. Así no se pierden datos que aún no llegaron al servidor.
 
 ### Varias cuentas en un teléfono
 
