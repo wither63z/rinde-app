@@ -29,15 +29,16 @@ interface Props {
   id: string
   valor: Ajustes
   onCambio: (valor: Ajustes) => void
+  compacto?: boolean
+  abrirAjustes?: boolean
 }
 
 /** Controles compartidos de Manual y Escáner: unidad, precio final y promoción, en palabras simples. */
-export function ControlesDuelo({ id, valor, onCambio }: Props) {
+export function ControlesDuelo({ id, valor, onCambio, compacto = false, abrirAjustes = false }: Props) {
   const { unidad, iva, promo } = valor
   const producto = id.slice(-1)
   const esFinal = iva.incluido || iva.tasa === 0
-  return (
-    <div className="grid grid-cols-2 gap-3">
+  const selectorUnidad = (
       <label className={etiqueta}>
         ¿En qué viene?
         <select aria-label={`¿En qué viene? Producto ${producto}`} className={control} value={unidad}
@@ -48,7 +49,9 @@ export function ControlesDuelo({ id, valor, onCambio }: Props) {
           </optgroup>
         </select>
       </label>
-      <label className={etiqueta}>
+  )
+  const ajustesExtra = (<>
+      <label className={`${etiqueta} ${compacto ? 'col-span-2' : ''}`}>
         ¿Tiene promoción?
         <select aria-label={`¿Tiene promoción? Producto ${producto}`} className={control} value={promo.tipo}
           onChange={(e) => {
@@ -99,6 +102,15 @@ export function ControlesDuelo({ id, valor, onCambio }: Props) {
           })}
         </div>
       </fieldset>
+  </>)
+  const activos = [promo.tipo !== 'ninguna' ? PROMO_TEXTO[promo.tipo] : '', valor.descuento ? `Descuento ${valor.descuento} %` : '', !esFinal ? 'Falta IVA' : ''].filter(Boolean)
+  return compacto ? (
+    <div className="space-y-2">
+      {selectorUnidad}
+      <details open={abrirAjustes || activos.length > 0} className="rounded-xl border border-borde px-3">
+        <summary className="cursor-pointer py-3 text-sm font-semibold text-tinta">Promoción, descuento e IVA{activos.length > 0 && <span className="block font-normal">{activos.join(' · ')}</span>}</summary>
+        <div className="grid grid-cols-2 gap-3 pb-3">{ajustesExtra}</div>
+      </details>
     </div>
-  )
+  ) : <div className="grid grid-cols-2 gap-3">{selectorUnidad}{ajustesExtra}</div>
 }

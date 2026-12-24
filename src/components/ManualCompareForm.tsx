@@ -126,9 +126,9 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
       <BarraDeshacer mensaje={deshacer ? 'Quitaste los dos productos del formulario.' : null} onCerrar={cerrarDeshacer}
         onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores); setAjustes(deshacer.ajustes); cambiar(deshacer.rendimiento); setDeshacer(null) }} />
       <div className="grid gap-4 md:grid-cols-2">
-        <CampoProductoManual clave="productA" onCantidad={n => setValue('productA.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}
+        <CampoProductoManual clave="productA" cantidad={a.quantity} abrirAjustes={initialTemplate === '3x2'} onCantidad={n => setValue('productA.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}
           onAjustes={(n) => cambiarAjustes('A', n)} costo={costo('a')} />
-        <CampoProductoManual clave="productB" onCantidad={n => setValue('productB.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productB')} ajustes={ajustes.B}
+        <CampoProductoManual clave="productB" cantidad={b.quantity} onCantidad={n => setValue('productB.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productB')} ajustes={ajustes.B}
           onAjustes={(n) => cambiarAjustes('B', n)} costo={costo('b')} />
       </div>
       <CompararRendimiento a={a} b={b} ajustes={ajustes} valor={rendimiento} cambiar={cambiar} />
@@ -136,7 +136,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
         {ev?.ok && <ResultadoComparacion estado={{ tipo: 'listo', comparacion: ev.comparacion, lados: ev }} />}
         {ev?.ok && ev.proyeccion4Compras > 0 && (
           <p className="panel-rinde text-sm text-tinta">
-            En 4 compras ahorras <strong className="precio text-rinde">{dinero(ev.proyeccion4Compras)}</strong> con el producto {ev.ganador}.
+            Por la misma cantidad, en 4 compras ahorras <strong className="precio text-rinde">{dinero(ev.proyeccion4Compras)}</strong> con el producto {ev.ganador}.
           </p>
         )}
         {ev && !ev.ok && <ResultadoComparacion estado={{ tipo: 'invalido', mensaje: ev.mensaje }} />}

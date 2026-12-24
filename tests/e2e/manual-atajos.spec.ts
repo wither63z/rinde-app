@@ -19,6 +19,7 @@ test('una libra contra medio kilo, precio de afiliado y borrador tras recargar',
   await expect(resultado).toContainText('Conviene B')
   await expect(resultado).toContainText('Te ahorras 4 %')
   const descuento = a.getByLabel(/descuento de afiliado/)
+  await a.getByText('Promoción, descuento e IVA', { exact: true }).click()
   await descuento.selectOption('10')
   await expect(resultado).toContainText('Conviene A')
   await expect(resultado).toContainText('Te ahorras 7 %')
@@ -44,6 +45,7 @@ test('al reabrir Manual, el 3x2 no cambia de ganador y se conservan los ajustes 
   await b.getByLabel('Precio del cartel').fill('2,70')
   await b.getByLabel('Cantidad').fill('500')
   await expect(resultado).toContainText('Conviene B')
+  await a.getByText('Promoción, descuento e IVA', { exact: true }).click()
   await a.getByLabel('¿Tiene promoción?').selectOption('3x2')
   await expect(resultado).toContainText('Conviene A')
   await expect(resultado).toContainText('Te ahorras 26 %')
@@ -54,6 +56,7 @@ test('al reabrir Manual, el 3x2 no cambia de ganador y se conservan los ajustes 
   await expect(resultado).toContainText('Conviene A')
   await expect(resultado).toContainText('Te ahorras 26 %')
 
+  await b.getByText('Promoción, descuento e IVA', { exact: true }).click()
   await b.getByLabel('¿Tiene promoción?').selectOption('lleva_n_por_x')
   await b.getByText('Falta sumar 15 %', { exact: true }).click()
   await b.getByLabel('¿Cuántas llevas?').fill('3')

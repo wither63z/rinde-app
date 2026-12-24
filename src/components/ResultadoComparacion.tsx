@@ -16,6 +16,13 @@ export type EstadoResultado =
 
 const montoUnidad = (n: number) => dinero(n, n < 0.1 ? 3 : 2)
 
+/** Solo presentación: dar la misma precisión a ambos si el redondeo tapa una diferencia real. */
+function precisionComparada(a: number, b: number, empate: boolean) {
+  if (empate || montoUnidad(a) !== montoUnidad(b)) return null
+  for (let d = 3; d <= 6; d++) if (dinero(a, d) !== dinero(b, d)) return d
+  return 6
+}
+
 /** Aviso para estados sin veredicto: siempre icono + texto, nunca solo color. */
 function SinVeredicto({ titulo, mensaje }: { titulo: string; mensaje: string }) {
   return (
@@ -38,6 +45,7 @@ export function ResultadoComparacion({ estado }: { estado: EstadoResultado }) {
   const { comparacion: c, lados, ajustado } = estado
   const empate = c.winner === 'empate'
   const ref = costoComparable(1, c.unit).por
+  const precision = precisionComparada(costoComparable(c.a.unitCost, c.unit).valor, costoComparable(c.b.unitCost, c.unit).valor, empate)
   const filas = (['A', 'B'] as const)
     .map((letra) => ({ letra, costo: letra === 'A' ? c.a : c.b, lado: lados ? (letra === 'A' ? lados.a : lados.b) : undefined }))
     .sort((x, y) => (x.letra === c.winner ? -1 : y.letra === c.winner ? 1 : 0))
@@ -51,12 +59,12 @@ export function ResultadoComparacion({ estado }: { estado: EstadoResultado }) {
           {empate ? 'Da igual cuál lleves' : `Conviene ${c.winner}`}
         </p>
         <p className="mt-1 font-semibold text-tinta">
-          {empate ? `Cuestan lo mismo por ${ref}.` : `Te ahorras ${Math.round(c.savingsPercent)} % en cada ${ref}.`}
+          {empate ? `Cuestan lo mismo por ${ref}.` : c.savingsPercent < 1 ? `Menos del 1 % de diferencia por ${ref}.` : c.savingsPercent > 99 ? `Más del 99 % de diferencia por ${ref}.` : `Te ahorras ${Math.round(c.savingsPercent)} % en cada ${ref}.`}
         </p>
       </div>
 
       <ol className="mt-4 divide-y divide-borde border-y border-borde" aria-label={`Costo por ${ref}`}>
-        {filas.map(({ letra, costo }) => {
+        {filas.map(({ letra, costo, lado }) => {
           const gana = letra === c.winner
           const comp = costoComparable(costo.unitCost, c.unit)
           return (
@@ -65,17 +73,21 @@ export function ResultadoComparacion({ estado }: { estado: EstadoResultado }) {
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{costo.product_name}</span>
                 <span className={`text-sm font-semibold ${gana ? 'text-rinde' : 'text-gris'}`}>
-                  {gana ? 'Conviene' : empate ? 'Igual' : 'Cuesta más'}<span className="sr-only"> · producto {letra}</span>
+                  {gana ? 'Conviene' : empate ? 'Igual' : `Más caro por ${ref}`}<span className="sr-only"> · producto {letra}</span>
                 </span>
+                {lado && <span className="block text-sm text-tinta">
+                  Pagas {dinero(lado.total)}{lado.paquetes > 1 ? ` por ${lado.paquetes} paquetes` : ''}.
+                </span>}
               </span>
               <span className="text-right">
-                <span className={`precio block text-2xl ${gana ? 'text-rinde' : 'text-tinta'}`}>{montoUnidad(comp.valor)}</span>
+                <span className={`precio block text-2xl ${gana ? 'text-rinde' : 'text-tinta'}`}>{precision === null ? montoUnidad(comp.valor) : dinero(comp.valor, precision)}</span>
                 <span className="text-xs font-semibold text-gris">por {comp.por}</span>
               </span>
             </li>
           )
         })}
       </ol>
+      {precision !== null && <p className="mt-2 text-sm text-gris">Comparamos sin redondear los precios por {ref}.</p>}
 
       {(condiciones.length > 0 || ajustado) && (
         <div className="mt-3 flex gap-2 text-sm text-tinta">

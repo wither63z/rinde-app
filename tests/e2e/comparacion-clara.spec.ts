@@ -1,0 +1,111 @@
+import { expect, test, type Page } from '@playwright/test'
+
+async function manual(page: Page) {
+  await page.goto('/app/')
+  await page.getByRole('button', { name: 'Escribir los precios a mano' }).click()
+  return {
+    a: page.getByRole('group', { name: 'Producto A', exact: true }),
+    b: page.getByRole('group', { name: 'Producto B', exact: true }),
+    resultado: page.getByRole('region', { name: 'Resultado', exact: true }),
+  }
+}
+
+test('las diferencias inferiores al uno por ciento no son empates ni cero de ahorro', async ({ page }) => {
+  const { a, b, resultado } = await manual(page)
+  await a.getByLabel('Precio del cartel').fill('2,25')
+  await a.getByLabel('Cantidad').fill('450')
+  await b.getByLabel('Precio del cartel').fill('2,51')
+  await b.getByLabel('Cantidad').fill('500')
+  await expect(resultado).toContainText('Conviene A')
+  await expect(resultado).toContainText('Menos del 1 %')
+  await expect(resultado).toContainText('0,500')
+  await expect(resultado).toContainText('0,502')
+  await a.getByLabel('Precio del cartel').fill('2,00')
+  await a.getByLabel('Cantidad').fill('400')
+  await b.getByLabel('Precio del cartel').fill('2,50')
+  await expect(resultado).toContainText('Da igual cuál lleves')
+  await expect(resultado).not.toContainText('Menos del 1 %')
+})
+
+test('se distingue lo que pagas en caja del precio por cada 100 g', async ({ page }) => {
+  const { a, b, resultado } = await manual(page)
+  await expect(a.getByLabel('¿Tiene promoción?')).toBeHidden()
+  await a.getByLabel('Precio del cartel').fill('1,60')
+  await a.getByLabel('Cantidad').fill('250')
+  await b.getByLabel('Precio del cartel').fill('2,70')
+  await b.getByLabel('Cantidad').fill('500')
+  await expect(resultado).toContainText('Conviene B')
+  await a.getByText('Promoción, descuento e IVA', { exact: true }).click()
+  await a.getByLabel('¿Tiene promoción?').selectOption('3x2')
+  await expect(resultado).toContainText('Conviene A')
+  await expect(resultado).toContainText('Pagas $3,20 por 3 paquetes')
+  await expect(resultado).toContainText('Pagas $2,70')
+  await expect(resultado).toContainText('Más caro por 100 g')
+  await expect(resultado).toContainText('por 100 g')
+  await expect(resultado).toContainText('21 %')
+  await a.locator('summary').click()
+  await expect(a.getByLabel('¿Tiene promoción?')).toBeHidden()
+  await expect(a.locator('summary')).toContainText('Lleva 3, paga 2')
+  await expect(resultado).toContainText('Conviene A')
+  await a.locator('summary').click()
+  await expect(a.getByRole('radio', { name: 'Falta sumar 15 %' })).toBeAttached()
+})
+
+test('una cantidad ambigua muestra lo que Rinde leyó sin cambiar las conversiones', async ({ page }) => {
+  const { a, b, resultado } = await manual(page)
+  await a.getByLabel('Precio del cartel').fill('3,00')
+  await a.getByLabel('Cantidad').fill('1.250')
+  await b.getByLabel('Precio del cartel').fill('2,70')
+  await b.getByLabel('¿En qué viene?').selectOption('kg')
+  await b.getByLabel('Cantidad').fill('1')
+  await expect(a).toContainText('Cantidad leída: 1,25 g')
+  await expect(resultado).toContainText('Conviene B')
+  await expect(resultado).toContainText('Más del 99 %')
+  await expect(resultado).not.toContainText('Te ahorras 100 %')
+  await a.getByLabel('Cantidad').fill('1250')
+  await expect(resultado).toContainText('Conviene A')
+  await a.getByLabel('¿En qué viene?').selectOption('l')
+  await b.getByLabel('¿En qué viene?').selectOption('ml')
+  await a.getByLabel('Cantidad').fill('1.250')
+  await b.getByLabel('Cantidad').fill('1000')
+  await expect(a).toContainText('Cantidad leída: 1,25 L')
+  await expect(resultado).toContainText('Conviene A')
+})
+
+test('una libra no se interpreta como 500 g', async ({ page }) => {
+  const { a, b, resultado } = await manual(page)
+  await a.getByLabel('Precio del cartel').fill('1,30')
+  await a.getByLabel('¿En qué viene?').selectOption('lb')
+  await a.getByLabel('Cantidad').fill('1')
+  await b.getByLabel('Precio del cartel').fill('1,36')
+  await b.getByLabel('Cantidad').fill('500')
+  await expect(resultado).toContainText('Conviene B')
+  await expect(resultado).toContainText('Pagas $1,30')
+  await expect(resultado).toContainText('Pagas $1,36')
+  await expect(resultado).toContainText('por 100 g')
+})
+
+test('en 320px con texto grande el ayudante no tapa Manual', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/app/')
+  await page.getByRole('navigation').getByRole('button', { name: 'Cuenta', exact: true }).click()
+  await page.getByRole('switch', { name: /Texto grande/ }).click()
+  await page.getByRole('navigation').getByRole('button', { name: 'Escáner', exact: true }).click()
+  await page.getByRole('button', { name: 'Escribir los precios a mano' }).click()
+  const boton = page.getByRole('button', { name: 'Abrir Rindi, tu ayudante' })
+  await expect(boton).toHaveCSS('position', 'static')
+  for (const letra of ['A', 'B']) {
+    const grupo = page.getByRole('group', { name: 'Producto ' + letra, exact: true })
+    await grupo.getByLabel('Precio del cartel').fill(letra === 'A' ? '1,39' : '2,79')
+    await grupo.getByLabel('Cantidad').fill(letra === 'A' ? '200' : '500')
+  }
+  const resultado = page.getByRole('region', { name: 'Resultado', exact: true })
+  await expect(resultado).toContainText('Conviene B')
+  await expect(resultado).toContainText('Pagas $1,39')
+  await expect(resultado).toContainText('Pagas $2,79')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  await page.getByRole('button', { name: 'Guardar comparación' }).click()
+  await expect(page.getByText('Comparación guardada.')).toBeVisible()
+  await boton.click()
+  await expect(page.getByRole('heading', { name: 'Preguntas rápidas' })).toBeVisible()
+})

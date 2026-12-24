@@ -102,7 +102,7 @@ function Contenido() {
         </Suspense>
         </LimitePestana>
       </main>
-      {rindiFlota && <LimiteBloque silencioso nombre="el botón de Rindi"><RindiFlotante onAbrir={() => setTab('rindi')} /></LimiteBloque>}
+      {rindiFlota && <LimiteBloque silencioso nombre="el botón de Rindi"><RindiFlotante onAbrir={() => setTab('rindi')} enPagina={tab === 'manual'} /></LimiteBloque>}
       {recorrido === null && <LimiteBloque silencioso key={bienvenida} nombre="la bienvenida"><BienvenidaInicial /></LimiteBloque>}
       {recorrido !== null && <LimiteBloque silencioso nombre="el recorrido"><RecorridoGuiado paso={recorrido} onPaso={setRecorrido} onSalir={salirRecorrido} onIr={setTab} /></LimiteBloque>}
       {historial.barra.mensaje && (
