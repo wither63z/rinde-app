@@ -17,8 +17,8 @@ import { conIdentidad } from './identidadEnvios'
 
 const forzarMock = configuracionPublica.mock
 
-/** Sin respaldo: borrar solo en este dispositivo parecería un borrado real, y el dato volvería al recuperar la red. */
-const SIN_RESPALDO: ReadonlySet<keyof RepositorioRinde> = new Set(['eliminarEscaneo', 'eliminarAlertaPropia'])
+/** Sin respaldo: borrar solo en este dispositivo parecería un borrado real, y el dato volvería al recuperar la red. Una foto sin subir no tiene ruta real. */
+const SIN_RESPALDO: ReadonlySet<keyof RepositorioRinde> = new Set(['eliminarEscaneo', 'eliminarAlertaPropia', 'subirFotoEtiqueta'])
 
 /**
  * Envuelve cada método: si el real falla por red, ejecuta el mismo método en el respaldo (salvo SIN_RESPALDO).
