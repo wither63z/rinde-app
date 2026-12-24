@@ -1,4 +1,4 @@
-import type { ProductInput, ProductoCompra, Unit } from '../schemas/rinde.schemas'
+import type { ProductoCompra, Unit } from '../schemas/rinde.schemas'
 import type { PriceAlert, Scan, Winner } from '../types/repositorio'
 import type { OfertaEnganosa } from './ofertaAritmetica'
 import type { ConfigIva, Promo } from './promosIva'
