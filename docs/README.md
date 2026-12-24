@@ -20,4 +20,4 @@ Empieza aquí. Si quieres cambiar algo, ve directo a la segunda fila.
 - Términos y privacidad pendientes: [terminos-revision.md](terminos-revision.md)
 - Celulares: [migración a Expo](migracion-expo.md) y [iPhone](iphone.md)
 - Servidor de Gemini: [worker/README.md](../worker/README.md)
-- Historia y propuestas: [contratos de diciembre](bitacora-contratos-dic-2026.md), [lista y comprado](propuesta-lista-comprado.md), [piloto en mercado](piloto-mercado.md), [piloto del Radar](piloto-radar.md) y [demo de 90 segundos](demo-90s.md)
+- Historia y propuestas: [contratos de diciembre](bitacora-contratos-dic-2026.md), [lista y comprado](propuesta-lista-comprado.md), [token sin red](propuesta-token-sin-red.md), [piloto en mercado](piloto-mercado.md), [piloto del Radar](piloto-radar.md) y [demo de 90 segundos](demo-90s.md)

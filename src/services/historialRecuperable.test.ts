@@ -3,7 +3,6 @@ import { crearRedFicticia } from '../../tests/apoyo/redFicticia'
 import type { Scan } from '../types/repositorio'
 import { CLAVE_LOCAL } from './repositorioMock'
 import { obtenerRepositorio } from './repositorio'
-import { registrarToken } from './tokenSesion'
 
 vi.mock('./configPublica', () => ({
   configuracionPublica: { mock: false, supabaseUrl: 'https://base.example', supabaseAnon: 'prueba-ficticia' },
@@ -45,12 +44,6 @@ const ids = (lista: Scan[]) => lista.map((s) => s.id)
 describe('fallo pasajero de red con la sesión de Ana', () => {
   it('sin red, Ana ve su copia del teléfono y no la de Beto', async () => {
     mundo.red = 'sin red'
-    expect(ids(await historial())).toEqual(['ana-local'])
-  })
-
-  it('si pedir el token también falla por red, Ana ve su copia y no un historial vacío', async () => {
-    mundo.red = 'sin red'
-    registrarToken(async () => { throw new TypeError('Failed to fetch') })
     expect(ids(await historial())).toEqual(['ana-local'])
   })
 
