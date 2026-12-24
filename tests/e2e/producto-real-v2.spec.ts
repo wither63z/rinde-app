@@ -49,7 +49,7 @@ test('ahorro de la semana y un precio recordado se agrega a la lista', async ({ 
   await page.evaluate(() => Object.defineProperty(navigator, 'canShare', { value: () => false }))
   const descarga = page.waitForEvent('download')
   await lista.getByRole('button', { name: 'Compartir como imagen' }).click()
-  expect((await descarga).suggestedFilename()).toBe('rinde-tarjeta.png')
+  expect((await descarga).suggestedFilename()).toBe('rinde-lista.png')
 })
 
 test('Atrás y Adelante recorren las secciones dentro de la app', async ({ page }) => {
@@ -87,7 +87,7 @@ test('código en vivo simulado se rellena y libera la cámara', async ({ page })
   await expect(page.locator('html')).toHaveAttribute('data-camara', 'cerrada')
 })
 
-test('el reporte de texto sigue disponible cuando la foto no se puede subir', async ({ page }) => {
+test('el reporte en modo demo admite una foto ficticia', async ({ page }) => {
   await page.setContent('<p>Cartel de prueba $2,50</p>')
   const buffer = await page.locator('p').screenshot()
   await page.goto('/app/')
@@ -96,6 +96,6 @@ test('el reporte de texto sigue disponible cuando la foto no se puede subir', as
   await page.getByLabel('Descripción').fill('El precio final de prueba quedó por debajo del cartel anterior.')
   await page.getByLabel('Adjuntar foto del cartel (opcional)').setInputFiles({ name: 'cartel.png', mimeType: 'image/png', buffer })
   await page.getByRole('button', { name: 'Enviar reporte' }).click()
-  await expect(page.getByText(/No pudimos adjuntar la foto/)).toBeVisible()
+  await expect(page.getByText(/No pudimos adjuntar la foto/)).toHaveCount(0)
   await expect(page.getByText(/Reporte recibido/)).toBeVisible()
 })

@@ -1,8 +1,7 @@
 import { Monto } from './Decimal'
 import { CalculadoraVuelto } from './CalculadoraVuelto'
 import ImageUp from 'lucide-react/icons/image-up'
-import { AVISO_COMPARTIR, compartirTarjeta } from '../services/compartirImagen'
-import { COLORES } from '../lib/tarjetaCompartir'
+import { AVISO_COMPARTIR, compartirReciboLista } from '../services/compartirImagen'
 import ClipboardCopy from 'lucide-react/icons/clipboard-copy'
 import ClipboardPaste from 'lucide-react/icons/clipboard-paste'
 import ShoppingBasket from 'lucide-react/icons/shopping-basket'
@@ -54,12 +53,7 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
     setMensaje((await onCopiar()) ? { ok: true, texto: 'Lista copiada. Pégala en WhatsApp.' } : { ok: false, texto: 'No se copió la lista. Intenta otra vez.' })
   }
   async function compartir() {
-    const resultado = await compartirTarjeta({
-      etiqueta: 'Lista de compras',
-      titular: `Gasto previsto: ${dinero(e.gasto)}`,
-      detalle: `${lista.presupuesto ? `Límite ${dinero(lista.presupuesto)}` : 'Sin límite'} · Ahorro ${dinero(e.ahorro)}`,
-      acento: COLORES.tinta,
-    })
+    const resultado = await compartirReciboLista(lista)
     setMensaje(resultado === 'cancelada' ? null : { ok: resultado !== 'fallo', texto: AVISO_COMPARTIR[resultado] })
   }
   function importar() {

@@ -1,9 +1,8 @@
 import Camera from 'lucide-react/icons/camera'
 import { useEffect, useRef, useState } from 'react'
 import { useEntornoExpo } from '../../contextos/entornoExpo'
-import { hayLectorNativo, leerCodigoDeFoto } from '../../services/lectorBarras'
+import { hayEscaneoEnVivo, hayLectorNativo, iniciarEscaneoEnVivo, leerCodigoDeFoto } from '../../services/lectorBarras'
 
-import { codigoValido } from '../../lib/buscarPorCodigo'
 import { vibrar } from '../../services/vibracion'
 
 /** Botón para fotografiar el código (solo si el navegador trae BarcodeDetector). Devuelve los dígitos. */
@@ -32,7 +31,7 @@ export function FotoCodigo({ onCodigo }: { onCodigo: (codigo: string) => void })
   const clase = 'inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-tinta px-4 font-semibold text-white'
   return (
     <div className="space-y-2">
-      {typeof navigator.mediaDevices?.getUserMedia === 'function' && !enVivo && (
+      {hayEscaneoEnVivo() && !enVivo && (
         <button type="button" className={clase} onClick={() => { setAviso(''); abrir(true) }}>Escanear en vivo</button>
       )}
       {enVivo && <VisorCodigoVivo onCerrar={() => abrir(false)} onError={() => {
@@ -49,10 +48,6 @@ export function FotoCodigo({ onCodigo }: { onCodigo: (codigo: string) => void })
   )
 }
 
-type DetectorVideo = new (opciones: { formats: string[] }) => {
-  detect(video: HTMLVideoElement): Promise<{ rawValue: string }[]>
-}
-
 function VisorCodigoVivo({ onCerrar, onError, onCodigo }: {
   onCerrar: () => void; onError: () => void; onCodigo: (codigo: string) => void
 }) {
@@ -60,47 +55,16 @@ function VisorCodigoVivo({ onCerrar, onError, onCodigo }: {
   const eventos = useRef({ onError, onCodigo })
   useEffect(() => { eventos.current = { onError, onCodigo } }, [onError, onCodigo])
   useEffect(() => {
-    let activo = true
-    let stream: MediaStream | undefined
-    let turno: ReturnType<typeof setTimeout> | undefined
-    const cuadro = video.current
-    const detener = () => {
-      activo = false
-      clearTimeout(turno)
-      stream?.getTracks().forEach(pista => pista.stop())
-      stream = undefined
-      if (cuadro) cuadro.srcObject = null
+    if (!video.current) return
+    const detener = iniciarEscaneoEnVivo(
+      video.current,
+      codigo => { detener(); eventos.current.onCodigo(codigo) },
+      () => eventos.current.onError(),
+    )
+    const alOcultar = () => {
+      if (document.hidden) { detener(); eventos.current.onError() }
     }
-    const perder = () => {
-      detener()
-      eventos.current.onError()
-    }
-
-    async function abrirCamara() {
-      const Detector = (globalThis as { BarcodeDetector?: DetectorVideo }).BarcodeDetector
-      if (!Detector || !cuadro) { perder(); return }
-      const detector = new Detector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] })
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-      if (!activo) { detener(); return }
-      cuadro.srcObject = stream
-      await cuadro.play()
-      async function leer() {
-        if (!activo || !cuadro) return
-        try {
-          if (cuadro.readyState >= 2) {
-            const hallados = await detector.detect(cuadro)
-            if (!activo) return
-            const codigo = hallados.map(h => h.rawValue.trim()).find(codigoValido)
-            if (codigo) { detener(); eventos.current.onCodigo(codigo); return }
-          }
-          turno = setTimeout(() => void leer(), 180)
-        } catch { if (activo) perder() }
-      }
-      void leer()
-    }
-    const alOcultar = () => { if (document.hidden && activo) perder() }
     document.addEventListener('visibilitychange', alOcultar)
-    void abrirCamara().catch(() => { if (activo) perder() })
     return () => { document.removeEventListener('visibilitychange', alOcultar); detener() }
   }, [])
   return (

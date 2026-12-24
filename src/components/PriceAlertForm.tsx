@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { comprimirFoto } from '../lib/imagen'
 import { obtenerRepositorio } from '../services/repositorio'
 import { Decimal, TecladoDecimal } from './Decimal'
 import { leerCantidad, leerMonto } from '../lib/decimal'
@@ -41,11 +40,9 @@ export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: 
       setAvisoFoto('')
       if (foto) {
         try {
-          const img = await comprimirFoto(foto)
-          const blob = new Blob([Uint8Array.from(atob(img.base64), c => c.charCodeAt(0))], { type: img.mimeType })
-          path = await obtenerRepositorio().subirFotoEtiqueta(blob)
+          path = await obtenerRepositorio().subirFotoEtiqueta(foto)
         } catch {
-          setAvisoFoto('No pudimos adjuntar la foto. Puedes enviar el reporte de texto.')
+          setAvisoFoto('No pudimos adjuntar la foto. El reporte se envía como texto.')
         }
       }
       await onReport({ ...data, photo_path: path })
@@ -77,6 +74,7 @@ export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: 
         <input className={input} type="file" accept="image/*" disabled={formState.isSubmitting}
           onChange={e => { setFoto(e.target.files?.[0] ?? null); e.target.value = '' }} />
       </label>
+      {foto && <p className="break-all text-sm text-gris">{foto.name}</p>}
       {foto && <button type="button" className="min-h-11 underline" disabled={formState.isSubmitting} onClick={() => setFoto(null)}>Quitar foto del reporte</button>}
       {avisoFoto && <p role="status" className="text-sm text-aviso">{avisoFoto}</p>}
       <TecladoDecimal>
