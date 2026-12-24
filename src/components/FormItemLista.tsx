@@ -51,14 +51,14 @@ export function FormItemLista({ onAgregar, habitual }: { onAgregar: (item: Nuevo
         <input className={control} value={ciudad} maxLength={60} list="ciudades-lista" onChange={(e) => setCiudad(e.target.value)} />
         <datalist id="ciudades-lista">{CIUDADES_SUGERIDAS.map((c) => <option key={c} value={c} />)}</datalist>
       </label>
-      <label className={etiqueta}>
+      <label className={`${etiqueta} col-span-2 min-[360px]:col-span-1`}>
         Local
         <select className={control} value={local} onChange={(e) => setLocal(e.target.value)}>
           <option value="">Sin indicar</option>
           {TIPOS_LOCAL.map((t) => <option key={t} value={t}>{ETIQUETA_LOCAL[t]}</option>)}
         </select>
       </label>
-      <label className={etiqueta}>
+      <label className={`${etiqueta} col-span-2 min-[360px]:col-span-1`}>
         Pago
         <select className={control} value={marca} onChange={(e) => setMarca(e.target.value)}>
           <option value="">Sin indicar</option>
