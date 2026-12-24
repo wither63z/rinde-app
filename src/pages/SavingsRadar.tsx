@@ -21,8 +21,9 @@ import { useSesion } from '../contextos/sesion'
 import { InvitacionSesion } from '../features/sesion/InvitacionSesion'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
-export function SavingsRadar({ historial, isInspector = false, onOpenScanner, onComparar, onIngresar }: {
+export function SavingsRadar({ historial, isInspector = false, onOpenScanner, onComparar, onIngresar, enfocarHistorial = false }: {
   historial: ReturnType<typeof useQuitar>
+  enfocarHistorial?: boolean
   onComparar: (registro: Scan) => void
   isInspector?: boolean; onOpenScanner: () => void; onIngresar?: () => void
 }) {
@@ -129,7 +130,7 @@ export function SavingsRadar({ historial, isInspector = false, onOpenScanner, on
       {historial.error && <p role="alert">{historial.error}</p>}
       {loading && <SkeletonHistorial />}
       {moduloActivo('radar_historial') && scans && (
-        <LimiteBloque nombre="el historial"><HistorialComparaciones quitar={historial.quitar} historial={scans} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} /></LimiteBloque>
+        <LimiteBloque nombre="el historial"><HistorialComparaciones quitar={historial.quitar} historial={scans} enfocar={enfocarHistorial} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} /></LimiteBloque>
       )}
       {moduloActivo('radar_alertas') && <LimiteBloque nombre="las alertas"><MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
         ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} /></LimiteBloque>}
