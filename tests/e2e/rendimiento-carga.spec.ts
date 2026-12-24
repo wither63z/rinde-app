@@ -21,14 +21,15 @@ for (const perfil of PERFILES) {
     test.setTimeout(420_000)
     const filas: Record<string, number>[] = []
     for (let i = 0; i < perfil.veces; i++) {
-      const contexto = await browser.newContext({ ...devices['Pixel 7'], baseURL: 'http://127.0.0.1:4175', serviceWorkers: 'block' })
+      const contexto = await browser.newContext({ ...devices['Pixel 7'], baseURL: 'http://127.0.0.1:4175', serviceWorkers: 'block',
+        storageState: { cookies: [], origins: [] } })
       const page = await contexto.newPage()
       await page.route('**/api/gemini/boletin', r => r.fulfill({ json: { notas: [] } }))
       page.on('pageerror', e => console.log(`RINDE-MEDIDA error-de-pagina ${e.message}`))
       await page.addInitScript(sensores)
       await limitar(page, perfil)
 
-      // Primera visita: hasta ver los términos.
+      // Primera visita (sin el estado inicial que la configuración pone a cada contexto): hasta ver los términos.
       await page.goto('/app/', { waitUntil: 'commit' })
       const primera = await leerCarga(page, 'Términos y Condiciones de Rinde')
       // Quien ya aceptó: la app lista para comparar, con caché vacía.
