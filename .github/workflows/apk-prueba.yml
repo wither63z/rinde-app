@@ -1,0 +1,44 @@
+# SOLO EN LA RAMA DE PRUEBA: compila la APK 2.3.0 de prueba (arm64) con todos los PR en borrador juntos.
+# No crea Release ni etiqueta: deja la APK como artefacto de la corrida. No unir este archivo a main.
+name: APK de prueba
+
+on:
+  push:
+    branches: ['prueba/v2-integracion-borradores']
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run apk:preparar
+      - name: Compilar APK arm64
+        run: chmod +x android/gradlew && node scripts/compilar-apk.mjs
+      - name: Comprobar versión, firma y tamaño
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          BADGE=$("$BT/aapt2" dump badging "$APK" | grep -E "^package:|^native-code:" | tr '\n' ' ')
+          CERT=$(java -jar "$BT/lib/apksigner.jar" verify --print-certs "$APK" | grep -E "SHA-256|SHA-1" | tr '\n' ' ')
+          SIZE=$(stat -c %s "$APK")
+          echo "::notice title=APK badging::$BADGE"
+          echo "::notice title=APK firma::$CERT"
+          echo "::notice title=APK tamaño::$SIZE bytes"
+          cp "$APK" Rinde-2.3.0-prueba-arm64.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rinde-2.3.0-prueba-arm64
+          path: Rinde-2.3.0-prueba-arm64.apk
+          retention-days: 30
