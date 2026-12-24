@@ -25,7 +25,9 @@ Qué significa:
 - La 2.3.0 (versionCode 2) se instala **encima** de cualquier v2 de GitHub sin perder datos: misma clave y número mayor.
 - Quien tenga la **v1.0.1** no puede actualizar a ninguna v2: Android la rechaza por la firma. No desinstalar: dejarla como está y anotar el caso.
 - La APK de la web no se pudo descargar desde el entorno de revisión. Antes de publicar, comprobar en una PC: `apksigner verify --print-certs Rinde.apk` y `aapt2 dump badging Rinde.apk`.
-- Si se cambia a una clave de firma propia (PR #67), la primera APK con esa clave **no** se instalará encima de las actuales. Decidirlo antes de publicar.
+- La de la web es solo arm64: no se instala en teléfonos de 32 bits. Para esos queda la de Releases.
+- La clave de depuración de Expo es pública: cualquiera puede firmar una APK que Android acepte como actualización de Rinde. Es una razón para pasar a una clave propia.
+- Si se cambia a una clave propia (PR #67), la primera APK con esa clave **no** se instalará encima de las actuales. La rotación de firma (esquema v3, `apksigner rotate` y `--lineage`) permitiría actualizar sin desinstalar desde Android 9; en Android 7 y 8 seguiría sin poder. Sin probar en un teléfono. Decidirlo antes de publicar.
 
 En el teléfono, ver la versión instalada en Ajustes > Aplicaciones > Rinde.
 
