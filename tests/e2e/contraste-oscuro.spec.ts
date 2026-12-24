@@ -71,3 +71,43 @@ for (const apariencia of ['oscuro', 'claro'] as const) {
     expect.soft(await fallos(page), 'Cuenta').toEqual([])
   })
 }
+
+test('precios, memoria y visor mantienen contraste con texto grande', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.addInitScript(() => {
+    const clave = 'rinde:preferencias:v1'
+    localStorage.setItem(clave, JSON.stringify({
+      version: 1, apariencia: 'oscuro', textoGrande: true, ciudad: '', local: null,
+      iva: 15, ivaIncluido: true, unidadPeso: 'metrico', presupuestoSemanal: 0, globoRadar: true, ahorroDatos: false,
+    }))
+    localStorage.setItem('rinde:precios_historia:v1', JSON.stringify([{
+      nombre: 'Avena ficticia', nombreNormalizado: 'avena ficticia', unidad: 'g',
+      puntos: [{ cantidad: 250, precio: 2, precioUnitario: 0.008, fecha: new Date().toISOString() }],
+    }]))
+    Object.defineProperty(window, 'BarcodeDetector', { value: class { detect() { return Promise.resolve([]) } } })
+    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => new MediaStream() })
+    Object.defineProperty(HTMLVideoElement.prototype, 'play', { value: async () => {} })
+  })
+  await page.goto('/app/')
+  await expect(page.locator('html')).toHaveAttribute('data-texto', 'grande')
+  await page.getByRole('button', { name: /Leer código de barras/ }).click()
+  const abrir = page.getByRole('button', { name: 'Escanear en vivo' })
+  expect((await abrir.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  await abrir.click()
+  const cerrar = page.getByRole('button', { name: 'Cerrar cámara' })
+  expect((await cerrar.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  expect.soft(await fallos(page), 'Visor de código').toEqual([])
+  await cerrar.click()
+  await page.getByLabel('Números del código').fill('2000000000015')
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click()
+  const codigo = page.getByRole('region', { name: 'Código de barras' })
+  await codigo.getByLabel('Producto', { exact: true }).fill('Avena ficticia')
+  await codigo.getByLabel('Precio en percha hoy (USD)').fill('1,50')
+  await codigo.getByLabel('Cantidad', { exact: true }).fill('250')
+  await expect(page.getByText('Precio más bajo que has registrado')).toBeVisible()
+  expect.soft(await fallos(page), 'Memoria de precio').toEqual([])
+  await page.getByRole('navigation', { name: 'Secciones de Rinde' }).getByRole('button', { name: 'Radar', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Precios recordados' })).toContainText('Avena ficticia')
+  expect.soft(await fallos(page), 'Precios recordados').toEqual([])
+})

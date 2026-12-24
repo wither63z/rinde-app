@@ -6,7 +6,6 @@ import Wifi from 'lucide-react/icons/wifi'
 import type { LucideIcon } from 'lucide-react'
 
 type Tono = 'ok' | 'aviso' | 'neutro' | 'conteo'
-const PUNTO: Record<Exclude<Tono, 'conteo'>, string> = { ok: 'bg-rinde', aviso: 'bg-amber-500', neutro: 'bg-gris/50' }
 const TONO: Record<Tono, string> = { ok: 'text-tinta', aviso: 'text-aviso', neutro: 'text-gris', conteo: 'text-gris' }
 
 function Fila({ Icono, nombre, valor, tono }: { Icono: LucideIcon; nombre: string; valor: string; tono: Tono }) {
@@ -16,7 +15,6 @@ function Fila({ Icono, nombre, valor, tono }: { Icono: LucideIcon; nombre: strin
         <Icono aria-hidden="true" size={18} className="text-gris" /> {nombre}
       </dt>
       <dd className={`flex items-center gap-2 text-sm font-semibold ${TONO[tono]}`}>
-        {tono !== 'conteo' && <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${PUNTO[tono]}`} />}
         {valor}
       </dd>
     </div>

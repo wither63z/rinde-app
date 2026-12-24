@@ -1,3 +1,6 @@
+import CircleCheck from 'lucide-react/icons/circle-check'
+import WifiOff from 'lucide-react/icons/wifi-off'
+import Calculator from 'lucide-react/icons/calculator'
 import { useEffect, useState } from 'react'
 
 /** Solo la web instalada anuncia la preparación de la copia local. */
@@ -27,15 +30,15 @@ function usePreparacion() {
 
 export function EstadoApp({ online, iaLista }: { online: boolean; iaLista: boolean }) {
   const aviso = usePreparacion()
-  const [color, texto] = !online
-    ? ['bg-amber-500', 'Sin conexión']
+  const [Icono, color, texto] = !online
+    ? [WifiOff, 'text-aviso', 'Sin conexión'] as const
     : iaLista
-      ? ['bg-rinde', 'Listo']
-      : ['bg-gris', 'Modo local']
+      ? [CircleCheck, 'text-rinde', 'Listo'] as const
+      : [Calculator, 'text-gris', 'Modo local'] as const
   return (
     <div role="status" className="min-w-0 text-sm">
       <p className="flex items-center gap-2 rounded-full bg-white px-3 py-1.5 font-medium shadow-[0_0_0_1px_var(--color-borde)]">
-        <span aria-hidden="true" data-estado={online ? 'conectado' : 'sin-red'} className={`size-2.5 shrink-0 rounded-full ${color}`} />
+        <Icono size={16} aria-hidden="true" data-estado={online ? 'conectado' : 'sin-red'} className={`shrink-0 ${color}`} />
         {texto}
       </p>
       {aviso && <p className="mt-2 max-w-44 text-xs">{aviso}</p>}

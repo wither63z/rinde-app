@@ -101,13 +101,13 @@ test('Rindi flota a la derecha, encima de la barra, y no mueve Cuenta', async ({
   expect(cuenta.width).toBeCloseTo(radar.width, 0)
 })
 
-test('el punto de estado cambia de color al perder y recuperar la conexión', async ({ page, context }) => {
+test('el estado cambia de icono y texto al perder y recuperar la conexión', async ({ page, context }) => {
   await page.goto('/app/')
   const estado = page.getByRole('banner').getByRole('status').first()
   await expect(estado.locator('[data-estado="conectado"]')).toBeVisible()
   await context.setOffline(true)
   await expect(estado).toContainText('Sin conexión')
-  await expect(estado.locator('[data-estado="sin-red"]')).toHaveClass(/bg-amber-500/)
+  await expect(estado.locator('[data-estado="sin-red"]')).toHaveClass(/text-aviso/)
   await context.setOffline(false)
   await expect(estado.locator('[data-estado="conectado"]')).toBeVisible()
 })

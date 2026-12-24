@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { BarraDeshacer } from './components/BarraDeshacer'
 import { useQuitar } from './features/radar/useQuitar'
 import { LimiteBloque } from './components/LimiteBloque'
@@ -42,10 +42,27 @@ export default function App() {
 /** Une las piezas: qué pestaña se ve y qué recibe cada una. La lógica vive en features/ y services/. */
 function Contenido() {
   const [{ tab, enfocarHistorial }, setDestino] = useState<{ tab: Tab; enfocarHistorial: boolean }>({ tab: 'escaner', enfocarHistorial: false })
-  const setTab = useCallback((tab: Tab) => setDestino({ tab, enfocarHistorial: false }), [])
+  const activa = useRef<Tab>('escaner')
+  const setTab = useCallback((nueva: Tab) => {
+    if (activa.current !== nueva) window.history.pushState(window.history.state, '', `#${nueva}`)
+    activa.current = nueva
+    setDestino({ tab: nueva, enfocarHistorial: false })
+  }, [])
+  useEffect(() => {
+    const restaurar = () => {
+      const hash = window.location.hash.slice(1)
+      const tab = Object.hasOwn(NOMBRES, hash) ? hash as Tab : 'escaner'
+      activa.current = tab
+      setDestino({ tab, enfocarHistorial: false })
+    }
+    restaurar()
+    window.addEventListener('popstate', restaurar)
+    return () => window.removeEventListener('popstate', restaurar)
+  }, [])
   // Cada sección abre desde arriba: volver de Cuenta no deja el Escáner a media página.
   useEffect(() => { window.scrollTo(0, 0) }, [tab])
   function abrirHistorial() {
+    setTab('radar')
     setDestino({ tab: 'radar', enfocarHistorial: true })
   }
   const verHistorial = moduloActivo('radar_historial') ? abrirHistorial : undefined
@@ -88,6 +105,7 @@ function Contenido() {
       <main className="flex-1">
         <LimitePestana key={tab} nombre={NOMBRES[tab]}>
         <Suspense fallback={<SkeletonPantalla pantalla={tab} />}>
+        <div className="entrada-pestana">
         {tab === 'escaner' && (
           <div className="space-y-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 lg:space-y-0">
             <ScannerScreen onAjusteManual={openManual} onSignIn={() => setTab('cuenta')} onAbrirRadar={() => setTab('radar')} />
@@ -104,6 +122,7 @@ function Contenido() {
           onComparar={s => openManual([s.product_a, s.product_b], s.category ?? 'otro')} onOpenScanner={() => setTab('escaner')} onIngresar={() => setTab('cuenta')} />}
         {tab === 'rindi' && <RindiPage onIr={setTab} onRecorrido={() => setRecorrido(0)} preguntaInicial={preguntaRindi} />}
         {tab === 'cuenta' && <AccountPage repetir={mostrarBienvenida} conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} onAbrirRindi={() => setTab('rindi')} onAbrirHistorial={verHistorial} />}
+        </div>
         </Suspense>
         </LimitePestana>
       </main>

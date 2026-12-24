@@ -1,5 +1,8 @@
 import { Monto } from './Decimal'
 import { CalculadoraVuelto } from './CalculadoraVuelto'
+import ImageUp from 'lucide-react/icons/image-up'
+import { AVISO_COMPARTIR, compartirTarjeta } from '../services/compartirImagen'
+import { COLORES } from '../lib/tarjetaCompartir'
 import ClipboardCopy from 'lucide-react/icons/clipboard-copy'
 import ClipboardPaste from 'lucide-react/icons/clipboard-paste'
 import ShoppingBasket from 'lucide-react/icons/shopping-basket'
@@ -49,6 +52,15 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
 
   async function copiar() {
     setMensaje((await onCopiar()) ? { ok: true, texto: 'Lista copiada. Pégala en WhatsApp.' } : { ok: false, texto: 'No se copió la lista. Intenta otra vez.' })
+  }
+  async function compartir() {
+    const resultado = await compartirTarjeta({
+      etiqueta: 'Lista de compras',
+      titular: `Gasto previsto: ${dinero(e.gasto)}`,
+      detalle: `${lista.presupuesto ? `Límite ${dinero(lista.presupuesto)}` : 'Sin límite'} · Ahorro ${dinero(e.ahorro)}`,
+      acento: COLORES.tinta,
+    })
+    setMensaje(resultado === 'cancelada' ? null : { ok: resultado !== 'fallo', texto: AVISO_COMPARTIR[resultado] })
   }
   function importar() {
     const error = onImportar(texto)
@@ -112,6 +124,9 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
       <div className="grid grid-cols-2 gap-2">
         <button type="button" className={boton} disabled={lista.items.length === 0} onClick={() => void copiar()}>
           <ClipboardCopy aria-hidden="true" size={18} /> Copiar para WhatsApp
+        </button>
+        <button type="button" className={boton} disabled={!lista.items.length} onClick={() => void compartir()}>
+          <ImageUp aria-hidden="true" size={18} /> Compartir como imagen
         </button>
         <button type="button" className={boton} aria-expanded={importando} onClick={() => setImportando((v) => !v)}>
           <ClipboardPaste aria-hidden="true" size={18} /> Pegar una lista

@@ -7,12 +7,12 @@ const nombre = 'He leído y estoy de acuerdo con los Términos y Condiciones de 
 const titulo = 'Términos y Condiciones de Rinde'
 
 test('desde la portada se puede leer y navegar, pero solo se entra al aceptar', async ({ page }) => {
-  const envios: string[] = []
+  const envios: { metodo: string; ruta: string }[] = []
   await page.route('**/*', route => {
     const req = route.request()
     const url = new URL(req.url())
     if (url.pathname.includes('/gemini/') || req.method() === 'POST') {
-      envios.push(url.pathname)
+      envios.push({ metodo: req.method(), ruta: url.pathname })
       return route.abort()
     }
     return url.hostname === '127.0.0.1' ? route.continue() : route.abort()
@@ -51,18 +51,19 @@ test('desde la portada se puede leer y navegar, pero solo se entra al aceptar', 
   await page.keyboard.press('Space')
   await page.keyboard.press('Tab')
   await expect(continuar).toBeFocused()
+  expect(envios).toEqual([])
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog')).toContainText('Paso 1 de 3')
   await page.getByRole('dialog').getByRole('button', { name: 'Empezar' }).click()
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Comparar con fotos' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Radar', exact: true })).toBeVisible()
   expect(await page.evaluate(k => localStorage.getItem(k), CLAVE_TERMINOS)).toBe(VERSION_TERMINOS)
   await page.getByRole('navigation').getByRole('button', { name: 'Cuenta', exact: true }).click()
   await page.getByText(titulo, { exact: true }).click()
   await expect(page.getByText('Participa en Radar con respeto.')).toBeVisible()
   await page.getByText('Aviso de privacidad', { exact: true }).click()
   await expect(page.getByText(/Google Gemini/)).toBeVisible()
-  expect(envios).toEqual([])
+  expect(envios.filter(({ metodo, ruta }) => metodo !== 'GET' || ruta !== '/api/gemini/boletin')).toEqual([])
 })
 
 test('una versión anterior exige aceptar de nuevo aunque ya se vio la bienvenida', async ({ page }) => {

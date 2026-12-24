@@ -124,9 +124,9 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
         onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores, { keepFieldsRef: true }); setAjustes(deshacer.ajustes); cambiar(deshacer.rendimiento); setDeshacer(null) }} />
       <div className="grid gap-4 md:grid-cols-2">
         <CampoProductoManual clave="productA" entrada={entradas.productA?.quantity} cantidad={a.quantity} abrirAjustes={initialTemplate === '3x2'} onCantidad={n => setValue('productA.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}
-          onAjustes={(n) => cambiarAjustes('A', n)} costo={costo('a')} />
+          onAjustes={(n) => cambiarAjustes('A', n)} costo={costo('a')} compra={ev?.ok ? ev.a.compra : undefined} />
         <CampoProductoManual clave="productB" entrada={entradas.productB?.quantity} cantidad={b.quantity} onCantidad={n => setValue('productB.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productB')} ajustes={ajustes.B}
-          onAjustes={(n) => cambiarAjustes('B', n)} costo={costo('b')} />
+          onAjustes={(n) => cambiarAjustes('B', n)} costo={costo('b')} compra={ev?.ok ? ev.b.compra : undefined} />
       </div>
       <CompararRendimiento a={a} b={b} ajustes={ajustes} valor={rendimiento} cambiar={cambiar} />
       <div aria-live="polite" className="space-y-2">

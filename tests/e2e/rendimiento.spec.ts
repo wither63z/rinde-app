@@ -106,7 +106,7 @@ test('el borrador de apertura vuelve solo con su par y acompaña al producto al 
   const inicio = page.getByLabel('Apertura del envase A')
   await inicio.fill('2026-02-28')
   await page.reload()
-  await page.getByRole('button', { name: 'Escribir los precios a mano' }).click()
+  await expect(page).toHaveURL(/#manual$/)
   await base.selectOption('dias')
   await expect(inicio).toHaveValue('2026-02-28')
   await b.getByLabel('Nombre').fill('Otro producto')

@@ -134,7 +134,7 @@ export function SavingsRadar({ historial, isInspector = false, onOpenScanner, on
           Simular vista de inspector
         </label>
       )}
-      {moduloActivo('radar_resumen') && <LimiteBloque nombre="el resumen de la semana"><RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} /></LimiteBloque>}
+      {moduloActivo('radar_resumen') && <LimiteBloque nombre="el resumen de la semana"><RadarSummary summary={summary} scans={scans} consulta={filtro.producto} hasAlerts={alerts !== null} hasScans={scans !== null} /></LimiteBloque>}
       {historial.error && <p role="alert">{historial.error}</p>}
       {moduloActivo('radar_historial') && (
         <LimiteBloque nombre="el historial"><HistorialComparaciones quitar={historial.quitar} historial={scans} errorCarga={errorHistorial} onReintentar={reintentarHistorial} enfocar={enfocarHistorial} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} /></LimiteBloque>
