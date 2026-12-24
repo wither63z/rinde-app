@@ -2,7 +2,7 @@ import Trash2 from 'lucide-react/icons/trash-2'
 import { historialCsv } from '../../lib/exportarHistorial'
 import { descargarTexto } from '../../services/descargas'
 import RotateCcw from 'lucide-react/icons/rotate-ccw'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { calculateRealCost } from '../../lib/calculateRealCost'
 import { matchesSearch } from '../../lib/normalizeText'
 import { CATEGORIES, categorySchema, type Category } from '../../schemas/rinde.schemas'
@@ -15,13 +15,21 @@ interface Props {
   quitar?: (id: string) => void
   historial: readonly Scan[]
   consulta: string
+  enfocar?: boolean
   onEscanear: () => void
   onComparar: (registro: Scan) => void
 }
 
 /** Entrada: historial y búsqueda · Proceso: combinar filtros · Salida: comparaciones reutilizables. */
-export function HistorialComparaciones({ quitar, historial, consulta, onEscanear, onComparar }: Props) {
+export function HistorialComparaciones({ quitar, historial, consulta, enfocar = false, onEscanear, onComparar }: Props) {
   const [categoria, elegir] = useState<Category | ''>('')
+  const titulo = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (enfocar) {
+      titulo.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      titulo.current?.focus({ preventScroll: true })
+    }
+  }, [enfocar])
   const visibles = historial.filter(({ category, product_a, product_b }) =>
     (!categoria || (category ?? 'otro') === categoria) &&
     matchesSearch(`${product_a.product_name} ${product_b.product_name}`, consulta))
@@ -29,7 +37,7 @@ export function HistorialComparaciones({ quitar, historial, consulta, onEscanear
   return (
     <section className="space-y-3" aria-labelledby="historial-radar">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="titular text-lg" id="historial-radar">Historial de comparaciones</h3>
+        <h3 className="titular scroll-mt-4 text-lg" id="historial-radar" ref={titulo} tabIndex={-1}>Historial de comparaciones</h3>
         {historial.length > 0 && (
           <button type="button" className="min-h-11 px-2 font-semibold underline"
             onClick={() => descargarTexto('historial.csv', historialCsv(historial), 'text/csv')}>Descargar CSV</button>
