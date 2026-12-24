@@ -5,7 +5,7 @@ import { detectarReduflacion } from './reduflacion'
 // Datos 100 % ficticios.
 const scan = (nombre: string, cantidad: number, unit: Scan['unit'] = 'g'): Scan => ({
   id: 's1', created_at: '2026-12-01T10:00:00Z', unit, winner: 'A', savings_percent: 5, source: 'manual',
-  product_a: { product_name: nombre, price: 2, quantity: cantidad, unit },
+  product_a: { product_name: nombre, price: 2, quantity: cantidad, unit, package_quantity: cantidad },
   product_b: { product_name: 'Otro Demo', price: 3, quantity: 900, unit },
 })
 

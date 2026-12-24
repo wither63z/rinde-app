@@ -48,7 +48,7 @@ describe('evaluarDuelo', () => {
   it('cruza el historial para avisar de reduflación (unidad base, sin tildes)', () => {
     const previo: Scan = {
       id: 's', created_at: '2026-12-01T00:00:00Z', unit: 'g', winner: 'A', savings_percent: 1, source: 'manual',
-      product_a: { product_name: 'ARROZ demo 2 kg', price: 3, quantity: 2500, unit: 'g' },
+      product_a: { product_name: 'ARROZ demo 2 kg', price: 3, quantity: 2500, unit: 'g', package_quantity: 2500 },
       product_b: { product_name: 'Otro Demo', price: 1, quantity: 100, unit: 'g' },
     }
     const r = evaluarDuelo(entrada({ productoB: { ...arrozKg, product_name: 'Arroz Démo 2 kg' }, historial: { scans: [previo], alertas: [] } }))

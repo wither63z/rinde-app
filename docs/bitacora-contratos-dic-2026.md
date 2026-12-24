@@ -77,3 +77,9 @@ Pendientes de copiar a la Bitácora de MASTER_SPEC_RINDE. Autor: Claude (pedido 
 
 - Un fallo inesperado (p. ej. Supabase caído) responde 503 `{ error }` con CORS; antes salía el error de Cloudflare. La ruta desconocida responde 404 en JSON.
 - Cada petición deja un registro `{ evento: 'peticion', ruta, metodo, estado, ms }`, sin cuerpos, tokens ni datos de usuarios.
+
+## 11. Contenido de un envase en los duelos guardados (24/12/2026)
+
+- **Contrato:** `product_a` y `product_b` de `NewScan` pasan a `ProductoCompra` (`src/schemas/rinde.schemas.ts`): `ProductInput` con `package_quantity?` opcional, el contenido de un envase en la unidad base. `quantity` y `price` siguen siendo los de toda la compra con su promoción (un 3×2 de 200 g guarda 600 g y el precio pagado), así el costo por unidad es el efectivo.
+- **Lectura:** «Trae menos que antes» solo compara contra `package_quantity`. Un duelo guardado antes no lo tiene y no se usa para eso (no se deduce de la cantidad total); para el precio por unidad sí se usa.
+- **SQL:** sin cambios ni migración: `scans.product_a` y `product_b` son `jsonb`.

@@ -24,7 +24,7 @@ describe('ajustesProducto', () => {
     expect(ev.ok).toBe(true)
     if (ev.ok) {
       expect(ev.ganador).toBe('B')
-      expect(ev.b.compra).toEqual({ product_name: 'Arroz demo', price: 1.2, quantity: 1000, unit: 'g' })
+      expect(ev.b.compra).toEqual({ product_name: 'Arroz demo', price: 1.2, quantity: 1000, unit: 'g', package_quantity: 500 })
     }
   })
 

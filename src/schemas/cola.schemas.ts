@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { categorySchema, priceAlertSchema, productInputSchema, unitSchema } from './rinde.schemas'
+import { categorySchema, priceAlertSchema, productoCompraSchema, unitSchema } from './rinde.schemas'
 
 /** Opcional: lo guardado por una versión anterior no lo tiene. */
 const idEnvio = z.uuid().optional()
@@ -7,8 +7,8 @@ const idEnvio = z.uuid().optional()
 /** Duelo pendiente de subir: mismo contenido que NewScan (src/types/repositorio.ts). */
 export const nuevoEscaneoSchema = z.object({
   id: idEnvio,
-  product_a: productInputSchema,
-  product_b: productInputSchema,
+  product_a: productoCompraSchema,
+  product_b: productoCompraSchema,
   unit: unitSchema,
   winner: z.enum(['A', 'B', 'empate']),
   savings_percent: z.number(),
