@@ -37,6 +37,8 @@ jobs:
           }
           paso npm ci
           paso npm run apk:preparar
+          # compilar-apk.mjs pide CMake 3.31.6, que la máquina de GitHub no trae.
+          paso bash -c 'yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.31.6"'
           chmod +x android/gradlew
           paso node scripts/compilar-apk.mjs
       - name: Comprobar versión, firma y tamaño
