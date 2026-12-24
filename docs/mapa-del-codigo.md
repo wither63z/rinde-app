@@ -102,6 +102,7 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | `historialPrecios`, `resumenInicio`, `exportarHistorial` | Precio habitual, ahorro acumulado y exportar |
 | `listaCompra`, `listaTexto`, `efectivoEcuador` | Lista, texto para WhatsApp y vuelto |
 | `radar`, `radarNotificaciones`, `deduplicarAlertas`, `frescuraPrecio`, `rotarBoletin` | Resumen, avisos, repetidos y antigüedad |
+| `fechaNoticia` | Día de una noticia en la zona de quien lee, nunca futuro |
 | `buscarAyuda`, `filtroGuia` | Respuestas rápidas y filtro de consultas |
 | `buscarPorCodigo`, `busquedaAproximada`, `normalizeText`, `textoNormal`, `nombresManual` | Códigos, búsquedas y nombres |
 | `imagen`, `hashImagen`, `tarjetaCompartir` | Preparar fotos y la tarjeta para compartir |

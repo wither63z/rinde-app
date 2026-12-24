@@ -1,3 +1,4 @@
+import { diaEn } from '../../src/lib/fechaNoticia.ts'
 import { boletinSchema, type Boletin } from '../../src/schemas/boletin.schemas.ts'
 
 /** Resultado de Gemini con Google Search: texto JSON y las fuentes que de verdad consultó. */
@@ -27,7 +28,7 @@ function jsonDe(texto: string): unknown {
 
 /**
  * Entrada: respuesta de Gemini con sus fuentes y la hora actual
- * Proceso: descarta notas cuya fuente no está entre los resultados de búsqueda, sin fecha válida o de hace más de 30 días;
+ * Proceso: descarta notas cuya fuente no está entre los resultados de búsqueda, sin fecha válida, con fecha futura en Ecuador o de hace más de 30 días;
  *          enlaza cada nota con la URL real de la búsqueda; valida todo con Zod
  * Salida: boletín de noticias verificables, o null si no queda ninguna
  */
@@ -40,7 +41,7 @@ export function validarNoticias(inv: Investigacion, ahora: Date): Boletin | null
     const { titulo, resumen, tema, fecha, fuente } = n as Record<string, unknown>
     if (typeof fuente !== 'string' || typeof fecha !== 'string') return []
     const t = Date.parse(`${fecha}T12:00:00Z`)
-    if (!Number.isFinite(t) || t < limite || t > ahora.getTime() + 86_400_000) return []
+    if (!Number.isFinite(t) || t < limite || fecha > diaEn(ahora)) return []
     const medio = inv.fuentes.find((f) => dominio(f.titulo) === dominio(fuente) || dominio(f.titulo).endsWith(`.${dominio(fuente)}`))
     if (!medio) return []
     return [{ id: `n${i + 1}`, titulo, resumen, tema, fecha, fuente: { nombre: dominio(fuente), url: medio.uri } }]
