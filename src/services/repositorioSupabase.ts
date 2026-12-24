@@ -1,9 +1,10 @@
 import { limiteVerificacion } from '../lib/frescuraPrecio'
 import { tokenSesion } from './tokenSesion'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { prepararFotoEvidencia } from '../lib/fotoEvidencia'
 import { matchesSearch } from '../lib/normalizeText'
+import { subirFotoAStorage } from './storageFotos'
 import {
-  NoImplementadoError,
   type AlertFilters,
   type NewAlert,
   type NewScan,
@@ -98,8 +99,8 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
       return data as PriceAlert
     },
 
-    async subirFotoEtiqueta() {
-      throw new NoImplementadoError('subirFotoEtiqueta (supabase)')
+    async subirFotoEtiqueta(foto: Blob) {
+      return subirFotoAStorage(await prepararFotoEvidencia(foto))
     },
   }
 }

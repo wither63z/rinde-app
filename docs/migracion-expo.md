@@ -9,7 +9,27 @@ La landing sigue en `/` y la app en `/app/`. Expo Router y Metro empaquetan amba
 | Cámara, comparación y Radar | [src/features/scanner/](../src/features/scanner/), [src/pages/](../src/pages/) |
 | Clerk, Supabase y Gemini | [Configuración pública](../src/services/configPublica.ts), [Worker](../worker/) |
 
-El esquema de Supabase, las migraciones y el Worker se conservan. El cliente nativo usa el JWT de Clerk y el mismo endpoint de Gemini. El puente de red procesa únicamente las rutas REST del proyecto configurado y el endpoint HTTPS de Gemini.
+El esquema de Supabase, las migraciones y el Worker se conservan. El cliente nativo usa el JWT de Clerk y el mismo endpoint de Gemini. El puente de red procesa únicamente las rutas REST del proyecto configurado y el endpoint HTTPS de Gemini. Para subir fotos desde el celular falta permitir en `src/expo/serviciosNativos.ts` el `POST` a `/storage/v1/object/label-photos/` y convertir `cuerpoBase64` en bytes.
+
+## Peso de la web
+
+Medido el 24/12/2026 con `npm run build` y `node scripts/medir-bundle.mjs`, antes (`e0f66c5`) y después de los recortes. Son bytes exactos; gzip al nivel 9. Cloudflare puede comprimir distinto.
+
+| Archivo | Antes | Después | Antes gzip | Después gzip |
+| --- | --- | --- | --- | --- |
+| `entry` (React, Expo Router) | 1.129.042 | 937.240 | 296.856 | 249.020 |
+| `__common` | 479.358 | 409.151 | 127.803 | 110.483 |
+| `ClerkSesion` (bajo demanda) | 359.578 | 359.340 | 83.486 | 83.513 |
+| `app` | 125.537 | 128.186 | 35.083 | 36.017 |
+| **Abrir la landing `/`** | 1.681.554 | 1.419.424 | 446.566 | 381.406 |
+| **Abrir la app `/app/`** | 1.744.341 | 1.484.981 | 463.850 | 399.628 |
+| **Todo el JavaScript** | 2.260.717 | 2.000.973 | 594.515 | 530.319 |
+
+- **Duplicados:** los mapas de código no muestran ningún módulo repetido entre landing y app; lo común está en `__common`.
+- **Recortes:** `scripts/metro/recortesWeb.cjs` quita piezas de Zod, Expo Router y React Native Web que Rinde no usa. Solo actúa en la web publicada: ni en desarrollo ni en el celular. Si algún día se usa una, falla con un mensaje que dice qué recorte retirar.
+- **Al actualizar Expo o Zod:** compila, vuelve a medir y ejecuta `npm run test:e2e`; los recortes dependen de rutas internas de esas librerías.
+- **Descartado:** el «tree shaking» experimental de Expo bajaba `entry` a 1.116.842 bytes, pero subía `__common` a unos 523 KB.
+- `vite.config.ts` no cambia: solo sirve para desarrollo y no genera la web publicada.
 
 ## Desarrollo y comprobación
 

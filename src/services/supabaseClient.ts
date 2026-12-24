@@ -30,11 +30,9 @@ const anonKey = configuracionPublica.supabaseAnon
  * La sesión la da Clerk (proveedor externo de Supabase): cada petición lleva su token y RLS
  * identifica al usuario con auth.jwt()->>'sub' (migración 0007). Sin sesión se usa la clave publicable.
  * El tipo SupabaseClient se conserva por las pantallas que lo piden, pero en ejecución solo existen from() y rpc():
- * si hace falta Storage, cargar @supabase/supabase-js con import() (pesa unos 290 kB).
+ * las fotos van a Storage por HTTP directo (storageFotos.ts), sin los 290 kB de @supabase/supabase-js.
  */
 export const supabase: SupabaseClient | null =
   url && anonKey ? (crearClienteDatos(url, anonKey, tokenSesion, fetchRinde) as unknown as SupabaseClient) : null
 
 export const isSupabaseConfigured = supabase !== null
-
-export const LABEL_PHOTOS_BUCKET = 'label-photos'

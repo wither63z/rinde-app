@@ -1,6 +1,7 @@
 import { leerCantidadTexto, normalizarCantidad } from '../lib/cantidadNeta'
 import { CAMPOS_OFF, fichaOffSchema, respuestaOffSchema, type FichaOff, type ProductoOff } from '../schemas/openFoodFacts.schemas'
 import { fichaOffEnCache, guardarFichaOff } from './cacheFichasOff'
+import { anotarAhorroRed } from './registroSalud'
 import { fetchRinde } from './transporte'
 
 export const ORIGEN_OFF = 'https://world.openfoodfacts.org'
@@ -35,7 +36,10 @@ export function fichaDesdeProducto(p: ProductoOff): FichaOff | null {
 export async function buscarEnOpenFoodFacts(codigo: string, espera = ESPERA_OFF_MS): Promise<FichaOff | null> {
   if (!/^\d{8,14}$/.test(codigo)) return null
   const guardada = fichaOffEnCache(codigo)
-  if (guardada) return guardada
+  if (guardada) {
+    anotarAhorroRed('fichas')
+    return guardada
+  }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return null
   const control = new AbortController()
   const reloj = setTimeout(() => control.abort(), espera)
