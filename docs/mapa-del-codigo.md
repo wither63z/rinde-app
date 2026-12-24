@@ -39,7 +39,7 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | | `ResumenInicio`, `BloqueLista`, `useDatosInicio` | Bloques de abajo: ahorro, alertas y lista |
 | | `casosLectura` | Casos ficticios para pruebas |
 | `radar` | `useQuitar` | Quitar una comparación con «Deshacer» |
-| `offline` | `useOnline`, `useColaSincronizacion`, `IndicadorSincronizacion` | Saber si hay red, subir lo pendiente y mostrarlo |
+| `offline` | `useOnline`, `useDuenoSesion`, `useColaSincronizacion`, `IndicadorSincronizacion` | Saber si hay red y de quién es lo guardado, subir lo pendiente y mostrarlo |
 | `sesion` | `ProveedorSesion`, `ClerkSesion`, `almacenClerk`, `clerkDiferido` | Cargar Clerk sin frenar la app |
 | | `PantallaIngreso`, `InvitacionSesion`, `apariencia` | Pantalla e invitación a entrar, y sus colores |
 | `legal` | `Terminos`, `useAceptacion` | Textos legales y su aceptación |
@@ -82,6 +82,7 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | `repositorio`, `repositorioMock`, `repositorioSupabase`, `supabaseClient` | Guardar y leer datos |
 | `almacenLocal` | Leer lo guardado sin perder datos |
 | `colaSincronizacion`, `identidadEnvios` | Subir después lo hecho sin red, y dar a cada guardado su id para no duplicarlo |
+| `duenoSesion` | Recordar qué cuenta guarda, para no mezclar personas |
 | `errorRed` | Decide qué es un fallo de red y corta las esperas largas |
 | `configPublica`, `featureRegistry` | Configuración, y bloques encendidos |
 | `cargaDiferida`, `serviceWorker` | Descargar pestañas y usar la web sin conexión |

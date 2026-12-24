@@ -62,6 +62,18 @@ select pg_temp.entrar('beto_demo');
 select pg_temp.igual('otra persona no puede usar ese id', pg_temp.guardar('00000000-0000-4000-8000-000000000001'), '23505');
 select pg_temp.igual('ni ver de quien es', (select count(*)::int from public.scans), 0);
 
+-- La app escribe el autor: si la sesión cambió a mitad del envío, la base lo rechaza en vez de dárselo a otra cuenta.
+create function pg_temp.guardar_de(autor text) returns text language plpgsql as $$
+begin
+  insert into public.scans (user_id, product_a, product_b, unit, winner, savings_percent) values (autor, '{}', '{}', 'g', 'A', 10);
+  insert into public.price_alerts (reporter_id, product_name, category, alert_type, description)
+    values (autor, 'Cafe ficticio', 'despensa', 'oferta_falsa', 'Reporte ficticio de prueba');
+  return 'guardado';
+exception when insufficient_privilege then return sqlstate;
+end $$;
+select pg_temp.igual('beto no guarda a nombre de ana', pg_temp.guardar_de('ana_demo'), '42501');
+select pg_temp.igual('beto guarda a su nombre', pg_temp.guardar_de('beto_demo'), 'guardado');
+
 -- Cupo: consultar no gasta y cada persona ve solo el suyo.
 select pg_temp.entrar('ana_demo');
 select pg_temp.igual('cupo sin usar', public.estado_cuota_gemini(), '{"usadas":0,"restantes":30,"limite":30}'::jsonb);

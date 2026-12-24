@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useSesion } from '../../contextos/sesion'
 import { estadoCola, sincronizarCola, suscribirCola, type EstadoCola } from '../../services/colaSincronizacion'
 import { repositorioParaSubir } from '../../services/repositorio'
+import { useDuenoSesion } from './useDuenoSesion'
 
 /** Tiempo que se muestra «Sincronizado» tras una subida. */
 const AVISO_MS = 4000
@@ -12,7 +12,6 @@ const REINTENTO_MS = 20_000
  * (con mala señal el teléfono no siempre avisa) y al cargar la sesión, que llega después de abrir · Salida: pendientes y si la última subida fue reciente.
  */
 export function useColaSincronizacion(online: boolean) {
-  const { usuario } = useSesion()
   const [estado, setEstado] = useState<EstadoCola>(() => estadoCola())
   const [reciente, setReciente] = useState(false)
 
@@ -22,6 +21,8 @@ export function useColaSincronizacion(online: boolean) {
       return nuevo
     })
   }), [])
+
+  const cuenta = useDuenoSesion()
 
   useEffect(() => {
     if (!reciente) return
@@ -35,14 +36,14 @@ export function useColaSincronizacion(online: boolean) {
     subir()
     document.addEventListener('visibilitychange', subir)
     return () => document.removeEventListener('visibilitychange', subir)
-  }, [online, usuario?.id])
+  }, [online, cuenta])
 
   // Algo quedó pendiente aunque el teléfono dice tener red (respuesta perdida): un solo reintento, sin insistir.
   useEffect(() => {
     if (!online || !estado.pendientes) return
     const t = setTimeout(() => void sincronizarCola(repositorioParaSubir()), REINTENTO_MS)
     return () => clearTimeout(t)
-  }, [online, estado.pendientes])
+  }, [online, estado.pendientes, cuenta])
 
   return { pendientes: estado.pendientes, reciente }
 }

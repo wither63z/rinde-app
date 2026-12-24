@@ -12,6 +12,8 @@ export interface EstadoSesion {
   clerk: boolean
   cargando: boolean
   usuario: UsuarioRinde | null
+  /** true si no se pudo comprobar quién es (sin red): «sin usuario» no significa invitado. */
+  sinComprobar?: boolean
   ingresoNativo?: () => Promise<void>
   salirNativo?: () => Promise<void>
 }

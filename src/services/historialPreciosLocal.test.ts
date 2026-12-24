@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { NewScan } from '../types/repositorio'
 import { guardarCodigo } from './codigosLocales'
+import { registrarDueno } from './duenoSesion'
 import { sincronizarCola, encolar } from './colaSincronizacion'
 import { CLAVE_HISTORIAL_PRECIOS, evaluarPrecioHoy, historialDe, leerHistorialPrecios, registrarPrecios } from './historialPreciosLocal'
 import { conCodigos, repositorioParaSubir } from './repositorio'
@@ -61,8 +62,10 @@ describe('se actualiza sola', () => {
   })
 
   it('subir la cola no vuelve a anotar precios viejos con fecha de hoy', async () => {
+    registrarDueno('ana_demo')
     encolar('escaneo', duelo)
     expect(await sincronizarCola(repositorioParaSubir())).toBe(1)
     expect(leerHistorialPrecios()).toEqual([])
+    registrarDueno(null)
   })
 })

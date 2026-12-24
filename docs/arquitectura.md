@@ -72,6 +72,8 @@ Si el servidor guarda pero la respuesta se pierde, la app no puede saberlo. Por 
 
 La cola se sube al volver la red, al regresar a la app, al cargar la sesión y una vez a los 20 segundos.
 
+Cada envío lleva escrita la cuenta que lo guardó ([duenoSesion](../src/services/duenoSesion.ts)). Solo se sube con esa cuenta, y si la sesión cambia a mitad del envío, la base lo rechaza y queda pendiente. El historial de un invitado no se envía.
+
 ## Seguridad
 
 - Los permisos los impone la base de datos (RLS); lo que oculta la app es solo comodidad.

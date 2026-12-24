@@ -3,9 +3,10 @@ import type { NewScan, RepositorioRinde } from '../types/repositorio'
 import { actualizarCodigosDesdeDuelo } from './codigosLocales'
 import { registrarPreciosDeDuelo } from './historialPreciosLocal'
 import { supabase } from './supabaseClient'
-import { crearRepositorioMock } from './repositorioMock'
+import { claveLocal, crearRepositorioMock } from './repositorioMock'
 import { crearRepositorioSupabase } from './repositorioSupabase'
 import { encolar } from './colaSincronizacion'
+import { esInvitado } from './duenoSesion'
 import { esErrorDeRed } from './errorRed'
 import { conIdentidad } from './identidadEnvios'
 
@@ -45,24 +46,37 @@ export function conRespaldo(
 
 /** Sin red, el duelo o reporte queda en rinde:cola:v1 con el mismo id que la copia del teléfono. */
 function encolarSinRed(error: unknown, metodo: keyof RepositorioRinde, args: unknown[]) {
-  if (metodo === 'guardarEscaneo') encolar('escaneo', args[0])
-  if (metodo === 'reportarAlerta') encolar('alerta', args[0])
+  // El dueño es quien guardó, aunque la sesión haya cambiado mientras se esperaba la respuesta.
+  const dueno = (args[0] as { dueno?: string | null } | undefined)?.dueno
+  if (metodo === 'guardarEscaneo') encolar('escaneo', args[0], dueno)
+  if (metodo === 'reportarAlerta') encolar('alerta', args[0], dueno)
   console.warn('[Rinde] usando respaldo offline', error)
 }
 
 /** En este dispositivo cada operación lee la copia vigente: así no se reinsertan datos ya eliminados. */
 export function repositorioLocal(demo: boolean): RepositorioRinde {
-  const abrir = () => crearRepositorioMock({ demo })
+  const abrir = (dueno?: string | null) => crearRepositorioMock({ demo, clave: claveLocal(dueno) })
   return {
     nombre: 'mock',
     listarEscaneos: () => abrir().listarEscaneos(),
-    guardarEscaneo: (scan) => abrir().guardarEscaneo(scan),
+    guardarEscaneo: ({ dueno, ...scan }) => abrir(dueno).guardarEscaneo(scan),
     eliminarEscaneo: (id) => abrir().eliminarEscaneo(id),
     listarAlertas: (filtros) => abrir().listarAlertas(filtros),
-    reportarAlerta: (alerta) => abrir().reportarAlerta(alerta),
+    reportarAlerta: ({ dueno, ...alerta }) => abrir(dueno).reportarAlerta(alerta),
     eliminarAlertaPropia: (id) => abrir().eliminarAlertaPropia(id),
     verificarAlerta: (id) => abrir().verificarAlerta(id),
     subirFotoEtiqueta: (foto) => abrir().subirFotoEtiqueta(foto),
+  }
+}
+
+/** Sin cuenta, el historial vive en el teléfono: el servidor no acepta comparaciones sin autor. Publicar en el Radar sí la pide. */
+function conHistorialDeInvitado(real: RepositorioRinde, local: RepositorioRinde): RepositorioRinde {
+  const elegir = () => (esInvitado() ? local : real)
+  return {
+    ...real,
+    listarEscaneos: () => elegir().listarEscaneos(),
+    guardarEscaneo: (scan) => elegir().guardarEscaneo(scan),
+    eliminarEscaneo: (id) => elegir().eliminarEscaneo(id),
   }
 }
 
@@ -76,8 +90,10 @@ export function obtenerRepositorio(): RepositorioRinde {
   const base =
     demo || !supabase
       ? local
-      : conRespaldo(crearRepositorioSupabase(supabase), local, encolarSinRed)
-  instancia = conCodigos(conIdentidad(base))
+      : conHistorialDeInvitado(conRespaldo(crearRepositorioSupabase(supabase), local, encolarSinRed), local)
+  // Con servidor, lo borrado allá también sale de la copia del teléfono (si no estaba, no pasa nada).
+  const olvidarCopia = (id: string) => Promise.allSettled([local.eliminarEscaneo(id), local.eliminarAlertaPropia(id)])
+  instancia = conCodigos(conIdentidad(base, base === local ? undefined : olvidarCopia))
   return instancia
 }
 

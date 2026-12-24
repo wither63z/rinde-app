@@ -1,6 +1,8 @@
 import { limiteVerificacion } from '../lib/frescuraPrecio'
 import { demoAlerts } from '../data/demoAlerts'
 import { alertaGuardadaSchema, escaneoGuardadoSchema } from '../schemas/guardado.schemas'
+import { configuracionPublica } from './configPublica'
+import { duenoActual } from './duenoSesion'
 import { almacen, leerJson, respaldar, soloValidos } from './almacenLocal'
 import { nuevoId } from '../lib/nuevoId'
 import { matchesSearch } from '../lib/normalizeText'
@@ -21,29 +23,35 @@ import {
 
 export const CLAVE_LOCAL = 'rinde:mock:v1'
 
+const { mock, supabaseUrl, supabaseAnon } = configuracionPublica
+const conCuentas = !mock && supabaseUrl !== '' && supabaseAnon !== ''
+
+/** Con cuentas reales, cada una tiene su copia en el teléfono: sin red, nadie ve lo que guardó otra persona. */
+export const claveLocal = (dueno = duenoActual()) => (conCuentas && dueno ? `${CLAVE_LOCAL}:${dueno}` : CLAVE_LOCAL)
+
 interface Estado {
   scans: Scan[]
   alerts: PriceAlert[]
 }
 
-function cargar(persistir: boolean): Estado {
-  const datos = persistir ? leerJson(CLAVE_LOCAL) : undefined
+function cargar(persistir: boolean, clave: string): Estado {
+  const datos = persistir ? leerJson(clave) : undefined
   if (datos === undefined) return { scans: [], alerts: [] }
   const { scans, alerts } = (datos ?? {}) as Partial<Record<keyof Estado, unknown>>
   const s = soloValidos(escaneoGuardadoSchema, scans)
   const a = soloValidos(alertaGuardadaSchema, alerts)
-  if (s.descartados + a.descartados > 0) respaldar(CLAVE_LOCAL)
+  if (s.descartados + a.descartados > 0) respaldar(clave)
   return { scans: s.validos, alerts: a.validos }
 }
 
 /** Cuántas comparaciones hay guardadas en este dispositivo (Cuenta → Estado del servicio). */
-export const contarEscaneosLocales = () => cargar(true).scans.length
+export const contarEscaneosLocales = () => cargar(true, claveLocal()).scans.length
 
-export function crearRepositorioMock({ persistir = true, demo = false } = {}): RepositorioRinde {
-  const estado = cargar(persistir)
+export function crearRepositorioMock({ persistir = true, demo = false, clave = CLAVE_LOCAL } = {}): RepositorioRinde {
+  const estado = cargar(persistir, clave)
   const examples = demo ? demoAlerts() : []
   const guardar = () => {
-    if (persistir) almacen()?.setItem(CLAVE_LOCAL, JSON.stringify(estado))
+    if (persistir) almacen()?.setItem(clave, JSON.stringify(estado))
   }
 
   return {

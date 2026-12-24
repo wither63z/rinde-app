@@ -1,6 +1,6 @@
 import { almacen, leerJson, respaldar, soloValidos } from './almacenLocal'
+import { duenoActual } from './duenoSesion'
 import { esErrorDeRed } from './errorRed'
-import { nuevoId } from '../lib/nuevoId'
 import { itemColaSchema, type ItemCola, type TipoCola } from '../schemas/cola.schemas'
 import type { RepositorioRinde } from '../types/repositorio'
 
@@ -12,6 +12,7 @@ import type { RepositorioRinde } from '../types/repositorio'
 export const CLAVE_COLA = 'rinde:cola:v1'
 
 export interface EstadoCola {
+  /** Solo los de la cuenta actual: los de otra persona, de invitado o sin dueño no se suben ni se anuncian. */
   pendientes: number
   /** Hora (ms) de la última subida con al menos un elemento; null si aún no hubo. */
   sincronizadoEn: number | null
@@ -21,6 +22,7 @@ type Oyente = (estado: EstadoCola) => void
 const oyentes = new Set<Oyente>()
 let sincronizadoEn: number | null = null
 let sincronizando = false
+let otraVez = false
 let contador = 0
 
 /** Un elemento que ya no se entiende se aparta con copia; los demás se envían igual. */
@@ -30,8 +32,11 @@ export function leerCola(): ItemCola[] {
   return validos
 }
 
+/** Un envío sin dueño nunca es de la cuenta actual, sea cual sea. */
+const esDe = (dueno: string | null) => (item: ItemCola) => dueno !== null && item.dueno === dueno
+
 export function estadoCola(): EstadoCola {
-  return { pendientes: leerCola().length, sincronizadoEn }
+  return { pendientes: leerCola().filter(esDe(duenoActual())).length, sincronizadoEn }
 }
 
 function escribir(cola: ItemCola[]) {
@@ -40,6 +45,11 @@ function escribir(cola: ItemCola[]) {
     if (cola.length) a.setItem(CLAVE_COLA, JSON.stringify(cola))
     else a.removeItem(CLAVE_COLA)
   }
+  avisarCola()
+}
+
+/** Repite el estado a las pantallas; también al cambiar de cuenta. */
+export function avisarCola() {
   const estado = estadoCola()
   oyentes.forEach((oyente) => oyente(estado))
 }
@@ -49,10 +59,10 @@ export function suscribirCola(oyente: Oyente): () => void {
   return () => { oyentes.delete(oyente) }
 }
 
-/** Entrada: tipo y datos · Proceso: valida con Zod y añade al final · Salida: true si quedó en la cola. */
-export function encolar(tipo: TipoCola, datos: unknown): boolean {
+/** Entrada: tipo, datos y la cuenta que lo guardó · Proceso: valida con Zod y añade al final · Salida: true si quedó en la cola. */
+export function encolar(tipo: TipoCola, datos: unknown, dueno: string | null = duenoActual()): boolean {
   contador += 1
-  const item = itemColaSchema.safeParse({ id: `${Date.now().toString(36)}-${contador}`, creado: new Date().toISOString(), tipo, datos })
+  const item = itemColaSchema.safeParse({ id: `${Date.now().toString(36)}-${contador}`, creado: new Date().toISOString(), tipo, datos, dueno })
   if (!item.success) return false
   escribir([...leerCola(), item.data])
   return true
@@ -65,46 +75,39 @@ export function quitarDeCola(idEnvio: string) {
   if (resto.length < cola.length) escribir(resto)
 }
 
-/** Lo guardado por una versión anterior no trae identificador: se anota antes de enviar, para poder repetir sin duplicar. */
-function colaIdentificada(): ItemCola[] {
-  const cola = leerCola()
-  if (cola.every((item) => item.datos.id)) return cola
-  const lista = cola.map((item) => ({ ...item, datos: { ...item.datos, id: item.datos.id ?? nuevoId() } }) as ItemCola)
-  escribir(lista)
-  return lista
-}
-
 /**
- * Entrada: repositorioParaSubir() · Proceso: sube en orden; si falta red se detiene y
- * conserva el resto; un rechazo (p. ej. sesión) deja ese elemento pendiente · Salida: cuántos subió.
+ * Entrada: repositorioParaSubir() · Proceso: sube en orden lo de la cuenta actual. Si falta red o cambia la
+ * sesión, se detiene y conserva el resto; un rechazo deja ese elemento pendiente · Salida: cuántos subió.
  */
 export async function sincronizarCola(repo: RepositorioRinde): Promise<number> {
-  if (sincronizando) return 0
-  const cola = colaIdentificada()
+  if (sincronizando) {
+    otraVez = true
+    return 0
+  }
+  const dueno = duenoActual()
+  const cola = leerCola().filter(esDe(dueno))
   if (!cola.length) return 0
   sincronizando = true
-  const pendientes: ItemCola[] = []
-  let subidos = 0
+  const hechos = new Set<string>()
   try {
-    for (const [i, item] of cola.entries()) {
+    for (const item of cola) {
+      if (duenoActual() !== dueno) break
       try {
-        if (item.tipo === 'escaneo') await repo.guardarEscaneo(item.datos)
-        else await repo.reportarAlerta(item.datos)
-        subidos += 1
+        if (item.tipo === 'escaneo') await repo.guardarEscaneo({ ...item.datos, dueno })
+        else await repo.reportarAlerta({ ...item.datos, dueno })
+        hechos.add(item.id)
       } catch (error) {
-        if (esErrorDeRed(error)) {
-          pendientes.push(...cola.slice(i))
-          break
-        }
-        pendientes.push(item)
+        if (esErrorDeRed(error)) break
       }
     }
   } finally {
     sincronizando = false
   }
-  if (subidos > 0) sincronizadoEn = Date.now()
+  if (hechos.size > 0 && duenoActual() === dueno) sincronizadoEn = Date.now()
   // Se parte de la cola actual: conserva lo que se guardó, y respeta lo que se borró, mientras se subía.
-  const hechos = new Set(cola.filter((item) => !pendientes.includes(item)).map((item) => item.id))
   escribir(leerCola().filter((item) => !hechos.has(item.id)))
-  return subidos
+  // Alguien pidió subir mientras tanto (p. ej. entró otra cuenta): se atiende al terminar.
+  if (!otraVez) return hechos.size
+  otraVez = false
+  return hechos.size + await sincronizarCola(repo)
 }

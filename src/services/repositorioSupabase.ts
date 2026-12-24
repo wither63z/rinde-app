@@ -15,6 +15,9 @@ import {
 /** Código de PostgreSQL para una clave primaria que ya existe. */
 const ID_REPETIDO = '23505'
 
+/** Columna del autor. Se envía escrita: si la sesión cambió a mitad del envío, RLS lo rechaza (42501). */
+const AUTOR = { scans: 'user_id', price_alerts: 'reporter_id' } as const
+
 /** Adapter real. La seguridad la imponen las políticas RLS de supabase/migrations. */
 export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
   // Asegura el perfil antes de escribir (las FK de scans/price_alerts lo exigen). Idempotente.
@@ -24,7 +27,8 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
   }
 
   // Id repetido = un envío anterior sí llegó y se perdió la respuesta: se devuelve esa fila (RLS decide si es visible).
-  const insertarUnaVez = async (tabla: 'scans' | 'price_alerts', fila: NewScan | NewAlert): Promise<unknown> => {
+  const insertarUnaVez = async (tabla: 'scans' | 'price_alerts', { dueno, ...datos }: NewScan | NewAlert): Promise<unknown> => {
+    const fila = dueno === undefined ? datos : { ...datos, [AUTOR[tabla]]: dueno }
     await asegurarPerfil()
     const { data, error } = await db.from(tabla).insert(fila as NewScan).select().single()
     if (!error) return data

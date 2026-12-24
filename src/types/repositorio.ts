@@ -14,6 +14,8 @@ export type AlertStatus = 'pendiente' | 'verificado'
 export interface NewScan {
   /** UUID que pone la app antes de enviar: repetir el envío con el mismo id no crea otra comparación. */
   id?: string
+  /** Cuenta que lo guardó (null = invitado). La base rechaza el envío si lo firma otra persona. */
+  dueno?: string | null
   product_a: ProductInput
   product_b: ProductInput
   unit: Unit
@@ -30,8 +32,8 @@ export interface Scan extends NewScan {
   created_at: string
 }
 
-/** Reporte por enviar; `id` cumple lo mismo que en NewScan. */
-export type NewAlert = PriceAlertInput & { id?: string }
+/** Reporte por enviar; `id` y `dueno` cumplen lo mismo que en NewScan. */
+export type NewAlert = PriceAlertInput & Pick<NewScan, 'id' | 'dueno'>
 
 export interface PriceAlert extends PriceAlertInput {
   id: string

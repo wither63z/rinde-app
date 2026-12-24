@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CLAVE_COLA, encolar, estadoCola, leerCola, sincronizarCola } from './colaSincronizacion'
+import { registrarDueno } from './duenoSesion'
 import { conRespaldo } from './repositorio'
 import { crearRepositorioMock } from './repositorioMock'
 import type { NewScan, RepositorioRinde } from '../types/repositorio'
@@ -23,7 +24,8 @@ describe('colaSincronizacion', () => {
     const m = new Map<string, string>()
     vi.stubGlobal('localStorage', { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) })
   })
-  afterEach(() => vi.unstubAllGlobals())
+  beforeEach(() => registrarDueno('ana_demo'))
+  afterEach(() => { registrarDueno(null); vi.unstubAllGlobals() })
 
   it('encola duelos y reportes válidos y rechaza datos fuera de esquema', () => {
     expect(encolar('escaneo', duelo)).toBe(true)
