@@ -22,10 +22,22 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: npm ci
-      - run: npm run apk:preparar
-      - name: Compilar APK arm64
-        run: chmod +x android/gradlew && node scripts/compilar-apk.mjs
+      - name: Instalar, preparar y compilar la APK arm64
+        shell: bash
+        run: |
+          # Si un paso falla, deja sus últimas líneas como anotación (el registro completo está en la corrida).
+          paso() {
+            "$@" > paso.log 2>&1; rc=$?
+            if [ $rc -ne 0 ]; then
+              tail -40 paso.log | sed -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' > cola.txt
+              echo "::error title=Falló $1 $2::$(cat cola.txt)"
+              exit $rc
+            fi
+          }
+          paso npm ci
+          paso npm run apk:preparar
+          chmod +x android/gradlew
+          paso node scripts/compilar-apk.mjs
       - name: Comprobar versión, firma y tamaño
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
