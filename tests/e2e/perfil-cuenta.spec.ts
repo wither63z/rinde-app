@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { createServer, type ViteDevServer } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { resolve } from 'node:path'
+
+const appConfig = JSON.parse(readFileSync(new URL('../../app.json', import.meta.url), 'utf8')) as { expo: { version: string } }
 
 let servidor: ViteDevServer
 let url: string
@@ -40,6 +43,7 @@ test('Cuenta muestra el nombre y correo completos junto a un avatar fácil de to
   const email = tarjeta.getByText(correo, { exact: true })
   const rol = tarjeta.getByText('Usuario', { exact: true })
   await expect(email).toBeVisible()
+  await expect(page.getByText(`Rinde v${appConfig.expo.version}`, { exact: true })).toBeVisible()
 
   for (const width of [402, 320, 1024]) {
     await page.setViewportSize({ width, height: 874 })

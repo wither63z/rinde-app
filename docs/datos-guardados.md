@@ -7,8 +7,10 @@ Cada dato lo maneja el archivo indicado. Para cambiar uno, toca ese archivo y na
 | Clave | Contenido | Archivo en `src/` |
 | --- | --- | --- |
 | `rinde:lista:v1` | Lista de compras y presupuesto | `services/listaLocal.ts` |
-| `rinde:cola:v1` | Comparaciones y reportes por subir | `services/colaSincronizacion.ts` |
-| `rinde:mock:v1` | Comparaciones y reportes guardados sin Supabase o sin red | `services/repositorioMock.ts` |
+| `rinde:cola:v1` | Comparaciones y reportes por subir, cada uno con la cuenta que lo guardó | `services/colaSincronizacion.ts` |
+| `rinde:mock:v1` | Comparaciones del invitado; sin Supabase, también los reportes | `services/repositorioMock.ts` |
+| `rinde:mock:v1:<cuenta>` | Copia de lo que esa cuenta guardó sin red | `services/repositorioMock.ts` |
+| `rinde:dueno:v1` | Id de la última cuenta comprobada; se borra al salir | `services/duenoSesion.ts` |
 | `rinde:preferencias:v1` | Tema, texto, ciudad, IVA, lugar de Rindi | `services/preferenciasLocal.ts` |
 | `rinde:codigos:v1` | Productos por código de barras | `services/codigosLocales.ts` |
 | `rinde:precios_historia:v1` | Precios vistos por producto | `services/historialPreciosLocal.ts` |
@@ -26,7 +28,13 @@ Cada dato lo maneja el archivo indicado. Para cambiar uno, toca ese archivo y na
 | `rinde:respaldo:…` | Copia de un dato que no se entendió completo | `services/almacenLocal.ts` |
 | `rinde-landing-tema` | Color de la landing que le tocó | `landing/src/temas.ts` |
 
-«Limpiar caché» en Cuenta borra todo lo que empieza por `rinde:` menos las preferencias. Incluye lo pendiente de subir y las copias.
+«Borrar datos de este dispositivo» en Cuenta borra las claves `rinde:*` menos las preferencias, sin borrar la cuenta ni el historial en línea. Si existe una cola pendiente de cualquier cuenta o una copia de recuperación no vacía o ilegible, se detiene antes de borrar nada. Así no se pierden datos que aún no llegaron al servidor.
+
+### Varias cuentas en un teléfono
+
+- Lo pendiente se sube solo con la cuenta que lo guardó. Si entra otra persona, espera a que vuelva su dueño.
+- Lo de un invitado, y lo pendiente de una versión anterior (que no decía de quién era), se queda en el teléfono: no pasa a ninguna cuenta.
+- La lista, los códigos y los precios vistos son del teléfono, no de una cuenta.
 
 ### Cambiar la forma de un dato sin borrar lo de nadie
 
@@ -41,6 +49,8 @@ Quien actualiza ya tiene datos guardados con la forma anterior.
 Prueba el caso en `src/services/almacenLocal.test.ts`.
 
 ## En la base de datos (Supabase)
+
+El `id` de `scans` y `price_alerts` lo pone la app; las APK anteriores lo dejan vacío y lo pone la base.
 
 | Tabla | Contenido | Quién puede verla |
 | --- | --- | --- |

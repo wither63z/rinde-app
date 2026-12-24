@@ -14,7 +14,10 @@ export const notaBoletinSchema = z.object({
   titulo: z.string().trim().min(3).max(100),
   resumen: z.string().trim().min(10).max(320),
   tema: z.enum(TEMAS_BOLETIN),
+  /** Día de publicación en Ecuador. */
   fecha: z.iso.date().optional(),
+  /** Momento exacto, si el medio lo da: la app muestra el día en la zona de quien lee. */
+  publicada: z.iso.datetime().optional(),
   fuente: fuenteSchema.optional(),
 })
 export type NotaBoletin = z.infer<typeof notaBoletinSchema>

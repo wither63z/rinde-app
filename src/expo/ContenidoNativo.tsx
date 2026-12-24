@@ -26,6 +26,8 @@ interface Props {
   ingresar: () => Promise<void>
   salir: () => Promise<void>
   usaClerk: boolean
+  /** Clerk ya respondió si hay sesión. Sin red puede no llegar a saberse. */
+  sesionComprobada: boolean
   alAceptar?: () => Promise<void>
   /** Acción nativa: la app ya pintó y se puede quitar la portada con el logo. */
   alListo?: () => Promise<void>
@@ -71,7 +73,7 @@ export default function ContenidoNativo(props: Props) {
   return (
     <EntornoExpo.Provider value={{ online: props.online, tomarFoto: props.tomarFoto }}>
       <SesionContext.Provider value={{
-        clerk: props.usaClerk, cargando: false, usuario, ingresoNativo: props.ingresar, salirNativo: props.salir,
+        clerk: props.usaClerk, cargando: false, usuario, sinComprobar: !props.sesionComprobada, ingresoNativo: props.ingresar, salirNativo: props.salir,
       }}>
         <App />
       </SesionContext.Provider>

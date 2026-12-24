@@ -41,11 +41,16 @@ export default function App() {
 
 /** Une las piezas: qué pestaña se ve y qué recibe cada una. La lógica vive en features/ y services/. */
 function Contenido() {
-  const [tab, setTab] = useState<Tab>('escaner')
+  const [{ tab, enfocarHistorial }, setDestino] = useState<{ tab: Tab; enfocarHistorial: boolean }>({ tab: 'escaner', enfocarHistorial: false })
+  const setTab = useCallback((tab: Tab) => setDestino({ tab, enfocarHistorial: false }), [])
   // Cada sección abre desde arriba: volver de Cuenta no deja el Escáner a media página.
   useEffect(() => { window.scrollTo(0, 0) }, [tab])
+  function abrirHistorial() {
+    setDestino({ tab: 'radar', enfocarHistorial: true })
+  }
+  const verHistorial = moduloActivo('radar_historial') ? abrirHistorial : undefined
   const [preguntaRindi, setPreguntaRindi] = useState('')
-  useEffect(() => alPedirRindi((p) => { setPreguntaRindi(p); setTab('rindi') }), [])
+  useEffect(() => alPedirRindi((p) => { setPreguntaRindi(p); setTab('rindi') }), [setTab])
   const [draft, setDraft] = useState<{ products: readonly Partial<ProductInput>[]; category?: Category; plantilla?: PlantillaManual }>({ products: [] })
   useAplicarPreferencias()
   useVibracionToques()
@@ -92,17 +97,17 @@ function Contenido() {
         {tab === 'manual' && (
           <div className="space-y-4">
             <button type="button" onClick={() => setTab('escaner')} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Volver al Escáner</button>
-            <ManualComparisonPage initialProducts={draft.products} initialCategory={draft.category} initialTemplate={draft.plantilla} />
+            <ManualComparisonPage initialProducts={draft.products} initialCategory={draft.category} initialTemplate={draft.plantilla} onAbrirHistorial={verHistorial} />
           </div>
         )}
-        {tab === 'radar' && <SavingsRadar historial={historial} key={user?.id ?? 'guest'} isInspector={isInspector}
+        {tab === 'radar' && <SavingsRadar historial={historial} key={user?.id ?? 'guest'} isInspector={isInspector} enfocarHistorial={enfocarHistorial}
           onComparar={s => openManual([s.product_a, s.product_b], s.category ?? 'otro')} onOpenScanner={() => setTab('escaner')} onIngresar={() => setTab('cuenta')} />}
         {tab === 'rindi' && <RindiPage onIr={setTab} onRecorrido={() => setRecorrido(0)} preguntaInicial={preguntaRindi} />}
-        {tab === 'cuenta' && <AccountPage repetir={mostrarBienvenida} conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} onAbrirRindi={() => setTab('rindi')} />}
+        {tab === 'cuenta' && <AccountPage repetir={mostrarBienvenida} conectado={supabase !== null} online={online} iaLista={isGeminiConfigured()} onAbrirRindi={() => setTab('rindi')} onAbrirHistorial={verHistorial} />}
         </Suspense>
         </LimitePestana>
       </main>
-      {rindiFlota && <LimiteBloque silencioso nombre="el botón de Rindi"><RindiFlotante onAbrir={() => setTab('rindi')} /></LimiteBloque>}
+      {rindiFlota && <LimiteBloque silencioso nombre="el botón de Rindi"><RindiFlotante onAbrir={() => setTab('rindi')} enPagina={tab === 'manual'} /></LimiteBloque>}
       {recorrido === null && <LimiteBloque silencioso key={bienvenida} nombre="la bienvenida"><BienvenidaInicial /></LimiteBloque>}
       {recorrido !== null && <LimiteBloque silencioso nombre="el recorrido"><RecorridoGuiado paso={recorrido} onPaso={setRecorrido} onSalir={salirRecorrido} onIr={setTab} /></LimiteBloque>}
       {historial.barra.mensaje && (

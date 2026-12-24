@@ -28,7 +28,7 @@ function SesionDiferida({ children }: { children: ReactNode }) {
   }, [pedido])
 
   const valor = useMemo<EstadoSesion>(
-    () => estado ?? { clerk: true, cargando: pedido && !fallo, usuario: null },
+    () => estado ?? { clerk: true, cargando: pedido && !fallo, usuario: null, sinComprobar: fallo },
     [estado, pedido, fallo],
   )
   return (

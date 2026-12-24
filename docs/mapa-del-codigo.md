@@ -39,7 +39,7 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | | `ResumenInicio`, `BloqueLista`, `useDatosInicio` | Bloques de abajo: ahorro, alertas y lista |
 | | `casosLectura` | Casos ficticios para pruebas |
 | `radar` | `useQuitar` | Quitar una comparación con «Deshacer» |
-| `offline` | `useOnline`, `useColaSincronizacion`, `IndicadorSincronizacion` | Saber si hay red, subir lo pendiente y mostrarlo |
+| `offline` | `useOnline`, `useDuenoSesion`, `useColaSincronizacion`, `IndicadorSincronizacion` | Saber si hay red y de quién es lo guardado, subir lo pendiente y mostrarlo |
 | `sesion` | `ProveedorSesion`, `ClerkSesion`, `almacenClerk`, `clerkDiferido` | Cargar Clerk sin frenar la app |
 | | `PantallaIngreso`, `InvitacionSesion`, `apariencia` | Pantalla e invitación a entrar, y sus colores |
 | `legal` | `Terminos`, `useAceptacion` | Textos legales y su aceptación |
@@ -54,7 +54,7 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | --- | --- |
 | `LimiteBloque`, `LimitePestana` | Aíslan los fallos |
 | `Skeleton`, `SkeletonSesion` | Siluetas mientras carga |
-| `ManualCompareForm`, `CampoProductoManual`, `GuardarManual` | Formulario de Manual |
+| `ManualCompareForm`, `CampoProductoManual`, `GuardarManual`, `cantidadManual`, `ConfirmarCantidad` | Formulario de Manual y confirmación de cantidades |
 | `ControlesDuelo`, `Decimal`, `categoryLabels` | Unidad, IVA y promo; teclado decimal; nombres de categorías |
 | `ResultadoComparacion`, `afiliacion` | Veredicto y descuento de afiliado |
 | `CompararRendimiento`, `rendimiento`, `FechasEnvases`, `fechasRendimiento` | Comparar por usos o por días que dura |
@@ -81,10 +81,12 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | --- | --- |
 | `repositorio`, `repositorioMock`, `repositorioSupabase`, `supabaseClient` | Guardar y leer datos |
 | `almacenLocal` | Leer lo guardado sin perder datos |
-| `colaSincronizacion` | Subir después lo hecho sin red |
+| `colaSincronizacion`, `identidadEnvios` | Subir después lo hecho sin red, y dar a cada guardado su id para no duplicarlo |
+| `duenoSesion` | Recordar qué cuenta guarda, para no mezclar personas |
+| `errorRed` | Decide qué es un fallo de red y corta las esperas largas |
 | `configPublica`, `featureRegistry` | Configuración, y bloques encendidos |
 | `cargaDiferida`, `serviceWorker` | Descargar pestañas y usar la web sin conexión |
-| `geminiRinde`, `cacheLecturas`, `cuotaIa` | Lectura de fotos, su copia y el cupo |
+| `geminiRinde`, `mensajesLectura`, `cacheLecturas`, `cuotaIa` | Lectura de fotos, sus mensajes de error, su copia y el cupo |
 | `guiaRindi`, `abrirRindi` | Consultas a Rindi y abrirlo desde otra pantalla |
 | `boletinRadar`, `boletinVistos`, `alertasDescartadas`, `visitaRadar` | Noticias y lo ya visto en el Radar |
 | `listaLocal`, `borradorManual`, `codigosLocales`, `historialPreciosLocal`, `preferenciasLocal`, `onboardingLocal` | Datos del teléfono |
@@ -102,10 +104,11 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | `historialPrecios`, `resumenInicio`, `exportarHistorial` | Precio habitual, ahorro acumulado y exportar |
 | `listaCompra`, `listaTexto`, `efectivoEcuador` | Lista, texto para WhatsApp y vuelto |
 | `radar`, `radarNotificaciones`, `deduplicarAlertas`, `frescuraPrecio`, `rotarBoletin` | Resumen, avisos, repetidos y antigüedad |
+| `fechaNoticia` | Día de una noticia en la zona de quien lee, nunca futuro |
 | `buscarAyuda`, `filtroGuia` | Respuestas rápidas y filtro de consultas |
 | `buscarPorCodigo`, `busquedaAproximada`, `normalizeText`, `textoNormal`, `nombresManual` | Códigos, búsquedas y nombres |
 | `imagen`, `hashImagen`, `tarjetaCompartir` | Preparar fotos y la tarjeta para compartir |
-| `formato`, `decimal`, `etiquetas`, `sesionGuardada` | Dinero, coma decimal, textos visibles y sesión previa |
+| `formato`, `decimal`, `cantidadEtiqueta`, `etiquetas`, `sesionGuardada`, `nuevoId` | Dinero, coma decimal, textos visibles, sesión previa e identificadores |
 | `ayudaRinde`, `ayudaRindeMas`, `boletinLocal`, `demoAlerts`, `offlineComparisons` | Textos de ayuda, consejos y ejemplos ficticios |
 
 ## `schemas/` y `types/` · forma de los datos

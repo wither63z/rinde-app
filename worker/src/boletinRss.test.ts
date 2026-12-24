@@ -28,6 +28,16 @@ describe('boletín por RSS', () => {
     expect(b?.notas[0]).toMatchObject({ tema: 'precios', fecha: '2026-12-14', fuente: { nombre: 'a.ec' } })
   })
 
+  it('publicada entre las 19:00 y las 23:59 de Ecuador lleva el día de Ecuador, no el de UTC', () => {
+    const ahora = new Date('2026-12-24T03:57:00Z')
+    const nota = (pubDate: string) => elegirNoticias(leerFeed(xml(item('Precio del pavo para Navidad', pubDate)), 'a.ec'), ahora)?.notas[0]
+    expect(nota('Wed, 23 Dec 2026 19:00:00 -0500')).toMatchObject({ fecha: '2026-12-23', publicada: '2026-12-24T00:00:00.000Z' })
+    expect(nota('Thu, 24 Dec 2026 03:30:00 GMT')).toMatchObject({ fecha: '2026-12-23', publicada: '2026-12-24T03:30:00.000Z' })
+    // Reloj del medio adelantado: se queda en la hora actual.
+    expect(nota('Thu, 24 Dec 2026 00:10:00 -0500') ?? null).toBeNull()
+    expect(nota('Wed, 23 Dec 2026 23:30:00 -0500')).toMatchObject({ fecha: '2026-12-23', publicada: ahora.toISOString() })
+  })
+
   it('mismoTema detecta titulares parecidos aunque cambie el orden', () => {
     expect(mismoTema(palabras('Sube el precio de la gasolina'), palabras('Gasolina: el precio sube desde hoy'))).toBe(true)
     expect(mismoTema(palabras('Sube el precio de la gasolina'), palabras('Inflación de noviembre'))).toBe(false)

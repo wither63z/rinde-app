@@ -1,6 +1,5 @@
 import { LimiteBloque } from '../components/LimiteBloque'
 import type { useQuitar } from '../features/radar/useQuitar'
-import { SkeletonHistorial } from '../components/SkeletonSesion'
 import { useEffect, useState } from 'react'
 import { HistorialComparaciones } from '../components/radar/HistorialComparaciones'
 import { PriceAlertForm } from '../components/PriceAlertForm'
@@ -21,8 +20,9 @@ import { useSesion } from '../contextos/sesion'
 import { InvitacionSesion } from '../features/sesion/InvitacionSesion'
 import type { PriceAlert, Scan } from '../types/repositorio'
 
-export function SavingsRadar({ historial, isInspector = false, onOpenScanner, onComparar, onIngresar }: {
+export function SavingsRadar({ historial, isInspector = false, onOpenScanner, onComparar, onIngresar, enfocarHistorial = false }: {
   historial: ReturnType<typeof useQuitar>
+  enfocarHistorial?: boolean
   onComparar: (registro: Scan) => void
   isInspector?: boolean; onOpenScanner: () => void; onIngresar?: () => void
 }) {
@@ -32,7 +32,10 @@ export function SavingsRadar({ historial, isInspector = false, onOpenScanner, on
   const [registros, setScans] = useState<Scan[] | null>(null)
   const scans = registros?.filter(s => historial.visible(s.id)) ?? null
   const [alerts, setAlerts] = useState<PriceAlert[] | null>(null)
-  const [loadErrors, setLoadErrors] = useState<string[]>([])
+  const [errorHistorial, setErrorHistorial] = useState(false)
+  const [errorRadar, setErrorRadar] = useState(false)
+  const [reintentoHistorial, setReintentoHistorial] = useState(0)
+  const [reintentoRadar, setReintentoRadar] = useState(0)
   const [status, setStatus] = useState('')
   const [enviados, setEnviados] = useState(leerMisReportes)
   const [busy, setBusy] = useState<string | null>(null)
@@ -46,26 +49,34 @@ export function SavingsRadar({ historial, isInspector = false, onOpenScanner, on
     : conEstadoActual(enviados, alerts)
   const canModerate = isInspector || (repo.nombre === 'mock' && demoInspector)
 
+  // El historial no espera al muro ni se vuelve a pedir al cambiar la moderación.
   useEffect(() => {
     let active = true
-
-    void Promise.allSettled([
-      repo.listarEscaneos(),
-      repo.listarAlertas(canModerate || remoto ? undefined : { status: 'verificado' }),
-    ]).then(([history, radar]) => {
-      if (!active) return
-      const errors: string[] = []
-      if (history.status === 'fulfilled') setScans(history.value)
-      else errors.push('No se pudo cargar el historial.')
-      if (radar.status === 'fulfilled') setAlerts(radar.value)
-      else {
-        setAlerts(null)
-        errors.push('No se pudo cargar el radar.')
-      }
-      setLoadErrors(errors)
-    })
+    void Promise.resolve().then(() => repo.listarEscaneos()).then(
+      (history) => { if (active) { setScans(history); setErrorHistorial(false) } },
+      () => { if (active) setErrorHistorial(true) },
+    )
     return () => { active = false }
-  }, [repo, canModerate, remoto])
+  }, [repo, reintentoHistorial])
+
+  useEffect(() => {
+    let active = true
+    void Promise.resolve().then(() => repo.listarAlertas(canModerate || remoto ? undefined : { status: 'verificado' })).then(
+      (radar) => { if (active) { setAlerts(radar); setErrorRadar(false) } },
+      () => { if (active) setErrorRadar(true) },
+    )
+    return () => { active = false }
+  }, [repo, canModerate, remoto, reintentoRadar])
+
+  function reintentarHistorial() {
+    setErrorHistorial(false)
+    setReintentoHistorial(n => n + 1)
+  }
+
+  function reintentarRadar() {
+    setErrorRadar(false)
+    setReintentoRadar(n => n + 1)
+  }
 
   async function report(data: PriceAlertInput) {
     setStatus('')
@@ -104,7 +115,6 @@ export function SavingsRadar({ historial, isInspector = false, onOpenScanner, on
     }
   }
 
-  const loading = scans === null && alerts === null && !loadErrors.length
   const summary = resumenRadar(alerts ?? [], scans ?? [])
   const visibleAlerts = alerts?.filter((alert) =>
     (canModerate || alert.status === 'verificado') &&
@@ -125,13 +135,11 @@ export function SavingsRadar({ historial, isInspector = false, onOpenScanner, on
         </label>
       )}
       {moduloActivo('radar_resumen') && <LimiteBloque nombre="el resumen de la semana"><RadarSummary summary={summary} hasAlerts={alerts !== null} hasScans={scans !== null} /></LimiteBloque>}
-      {loadErrors.length > 0 && <p role="alert">{loadErrors.join(' ')}</p>}
       {historial.error && <p role="alert">{historial.error}</p>}
-      {loading && <SkeletonHistorial />}
-      {moduloActivo('radar_historial') && scans && (
-        <LimiteBloque nombre="el historial"><HistorialComparaciones quitar={historial.quitar} historial={scans} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} /></LimiteBloque>
+      {moduloActivo('radar_historial') && (
+        <LimiteBloque nombre="el historial"><HistorialComparaciones quitar={historial.quitar} historial={scans} errorCarga={errorHistorial} onReintentar={reintentarHistorial} enfocar={enfocarHistorial} consulta={filtro.producto} onEscanear={onOpenScanner} onComparar={onComparar} /></LimiteBloque>
       )}
-      {moduloActivo('radar_alertas') && <LimiteBloque nombre="las alertas"><MuroRadar alertas={visibleAlerts ?? []} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
+      {moduloActivo('radar_alertas') && <LimiteBloque nombre="las alertas"><MuroRadar alertas={visibleAlerts ?? []} estadoCarga={errorRadar ? 'error' : alerts === null ? 'cargando' : 'lista'} onReintentar={reintentarRadar} boletin={boletinVisible} vistoAntes={vistoAntes} moderar={canModerate}
         ocupado={busy} onVerificar={(id) => void verify(id)} error={moderationError} /></LimiteBloque>}
       {moduloActivo('radar_reportar') && (sesion.clerk && !sesion.usuario
         ? <InvitacionSesion motivo="radar" onIngresar={onIngresar} /> : <LimiteBloque nombre="el formulario de reporte"><PriceAlertForm onReport={report} existentes={visibleAlerts ?? []} /></LimiteBloque>)}

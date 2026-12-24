@@ -3,9 +3,7 @@ import { CompararRendimiento } from './CompararRendimiento'
 import { requiereRendimiento, SIN_RENDIMIENTO, type Rendimiento } from './rendimiento'
 import ArrowLeftRight from 'lucide-react/icons/arrow-left-right'
 import Eraser from 'lucide-react/icons/eraser'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useCallback, useEffect, useState } from 'react'
-import { z } from 'zod'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { borrarBorrador, leerBorrador } from '../services/borradorManual'
 import { ivaPreferido } from '../services/preferenciasLocal'
@@ -13,9 +11,9 @@ import { evaluarAfiliacion, guardarManual, recuperar, type Ajuste, type Par } fr
 import { ajustesDesde } from '../lib/ajustesProducto'
 import { UNIDAD_SINGULAR } from '../lib/etiquetas'
 import { costoUnitario, dinero } from '../lib/formato'
-import { rellenarNombres } from '../lib/nombresManual'
 import { unidadBase } from '../lib/unidadesEcuador'
-import { manualCompareSchema, type Category, type ManualCompareInput, type ProductInput } from '../schemas/rinde.schemas'
+import type { Category, ManualCompareInput, ProductInput } from '../schemas/rinde.schemas'
+import { conNombres, normalizarManual, resolverManual, type EntradaManual } from './cantidadManual'
 import { BarraDeshacer } from './BarraDeshacer'
 import { CampoProductoManual } from './CampoProductoManual'
 import { ResultadoComparacion } from './ResultadoComparacion'
@@ -24,9 +22,6 @@ import { GuardarManual } from './GuardarManual'
 import type { PlantillaManual } from '../types/navegacion'
 
 type Clave = 'productA' | 'productB'
-
-// Los nombres vacíos pasan como «Producto A/B»: precio y cantidad bastan para el resultado.
-const conNombres = z.preprocess(rellenarNombres, manualCompareSchema) as unknown as typeof manualCompareSchema
 
 interface Props {
   initialCategory?: Category
@@ -40,7 +35,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
   // Lo que viene del Escáner manda; si no, se recupera el borrador del pasillo.
   const [inicial] = useState(() => (initialProducts?.length ? initialProducts : (() => { const b = leerBorrador(); return b ? [b.productA, b.productB] : undefined })()))
   const [category, setCategory] = useState<Category>(initialCategory ?? 'otro')
-  const [deshacer, setDeshacer] = useState<{ valores: ManualCompareInput; ajustes: Par; rendimiento: Rendimiento } | null>(null)
+  const [deshacer, setDeshacer] = useState<{ valores: EntradaManual; ajustes: Par; rendimiento: Rendimiento } | null>(null)
   const [ajustes, setAjustes] = useState<Par>(() => {
     // El historial guarda precios finales. Evitar que se vuelva a sumar el IVA.
     const iva = initialCategory ? undefined : ivaPreferido()
@@ -50,15 +45,17 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
     const a = recuperar('A', A)
     return { A: initialTemplate === '3x2' && !inicial ? { ...a, promo: { tipo: '3x2' } } : a, B: recuperar('B', B) }
   })
-  const { register, control, handleSubmit, formState, setError, clearErrors, getValues, reset, setValue } = useForm<ManualCompareInput>({
-    resolver: zodResolver(conNombres),
+  const { register, control, handleSubmit, formState, setError, clearErrors, getValues, reset, setValue } = useForm<EntradaManual, unknown, ManualCompareInput>({
+    resolver: resolverManual(ajustes),
     defaultValues: {
       productA: { ...inicial?.[0], unit: unidadBase(ajustes.A.unidad) },
       productB: { ...inicial?.[1], unit: unidadBase(ajustes.B.unidad) },
     },
     mode: 'onChange',
   })
-  const valores = useWatch({ control })
+  const entradas = useWatch({ control })
+  // Guardar/evaluar únicamente lo confirmado; el texto pendiente vive en el propio formulario.
+  const valores = useMemo(() => normalizarManual(entradas, ajustes), [entradas, ajustes])
   useEffect(() => { guardarManual(valores, ajustes) }, [valores, ajustes])
   const [rendimiento, cambiar] = useState(() => initialTemplate === 'usos' ? { ...SIN_RENDIMIENTO, base: 'usos' as const } : SIN_RENDIMIENTO)
   const a = valores.productA ?? {}
@@ -71,7 +68,6 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
     return { product_name: e?.product_name?.message, price: e?.price?.message, quantity: e?.quantity?.message, unit: estimado ? undefined : e?.unit?.message }
   }
   const costo = (lado: 'a' | 'b') => (ev?.ok ? { valor: costoUnitario(ev[lado].costoUnitario), unidad: UNIDAD_SINGULAR[ev.unit] } : null)
-
   const cambiarAjustes = (lado: 'A' | 'B', nuevo: Ajuste) => {
     setAjustes((previo) => ({ ...previo, [lado]: nuevo }))
     setValue(lado === 'A' ? 'productA.unit' : 'productB.unit', unidadBase(nuevo.unidad), { shouldValidate: true })
@@ -86,20 +82,21 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
   const intercambiar = () => {
     cambiar(r => ({ ...r, A: r.B, B: r.A }))
     const v = getValues()
-    reset({ productA: v.productB, productB: v.productA }, { keepDefaultValues: true })
+    reset({ productA: v.productB, productB: v.productA }, { keepDefaultValues: true, keepFieldsRef: true })
     setAjustes(({ A, B }) => ({ A: B, B: A }))
   }
 
   const limpiar = () => {
-    setDeshacer({ valores: getValues(), ajustes, rendimiento })
+    const v = getValues()
+    setDeshacer({ valores: { productA: { ...v.productA }, productB: { ...v.productB } }, ajustes, rendimiento })
     cambiar(SIN_RENDIMIENTO)
     borrarBorrador()
-    reset({ productA: { unit: 'g' }, productB: { unit: 'g' } })
+    // Conserva las referencias para vaciar también los inputs registrados que no tienen valor.
+    reset({ productA: { unit: 'g' }, productB: { unit: 'g' } }, { keepFieldsRef: true })
     setAjustes({ A: ajustesDesde('g', ivaPreferido()), B: ajustesDesde('g', ivaPreferido()) })
   }
 
   const cerrarDeshacer = useCallback(() => setDeshacer(null), [])
-
   const save = handleSubmit(async () => {
     clearErrors('root.save')
     if (!ev?.ok) return
@@ -124,11 +121,11 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
       </div>
       <TecladoDecimal>
       <BarraDeshacer mensaje={deshacer ? 'Quitaste los dos productos del formulario.' : null} onCerrar={cerrarDeshacer}
-        onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores); setAjustes(deshacer.ajustes); cambiar(deshacer.rendimiento); setDeshacer(null) }} />
+        onDeshacer={() => { if (!deshacer) return; reset(deshacer.valores, { keepFieldsRef: true }); setAjustes(deshacer.ajustes); cambiar(deshacer.rendimiento); setDeshacer(null) }} />
       <div className="grid gap-4 md:grid-cols-2">
-        <CampoProductoManual clave="productA" onCantidad={n => setValue('productA.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}
+        <CampoProductoManual clave="productA" entrada={entradas.productA?.quantity} cantidad={a.quantity} abrirAjustes={initialTemplate === '3x2'} onCantidad={n => setValue('productA.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productA')} ajustes={ajustes.A}
           onAjustes={(n) => cambiarAjustes('A', n)} costo={costo('a')} />
-        <CampoProductoManual clave="productB" onCantidad={n => setValue('productB.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productB')} ajustes={ajustes.B}
+        <CampoProductoManual clave="productB" entrada={entradas.productB?.quantity} cantidad={b.quantity} onCantidad={n => setValue('productB.quantity', n, { shouldValidate: true })} register={register} onSumar={sumarPrecio} errores={errores('productB')} ajustes={ajustes.B}
           onAjustes={(n) => cambiarAjustes('B', n)} costo={costo('b')} />
       </div>
       <CompararRendimiento a={a} b={b} ajustes={ajustes} valor={rendimiento} cambiar={cambiar} />
@@ -136,7 +133,7 @@ export function ManualCompareForm({ initialProducts, initialCategory, initialTem
         {ev?.ok && <ResultadoComparacion estado={{ tipo: 'listo', comparacion: ev.comparacion, lados: ev }} />}
         {ev?.ok && ev.proyeccion4Compras > 0 && (
           <p className="panel-rinde text-sm text-tinta">
-            En 4 compras ahorras <strong className="precio text-rinde">{dinero(ev.proyeccion4Compras)}</strong> con el producto {ev.ganador}.
+            Por la misma cantidad, en 4 compras ahorras <strong className="precio text-rinde">{dinero(ev.proyeccion4Compras)}</strong> con el producto {ev.ganador}.
           </p>
         )}
         {ev && !ev.ok && <ResultadoComparacion estado={{ tipo: 'invalido', mensaje: ev.mensaje }} />}

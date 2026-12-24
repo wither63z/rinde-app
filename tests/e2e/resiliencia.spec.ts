@@ -27,9 +27,9 @@ async function fallarUnaVez(page: Page, fallar: (route: Route) => Promise<void>)
 }
 
 const casos: [string, (route: Route) => Promise<void>, RegExp][] = [
-  ['429 (cupo agotado)', (r) => r.fulfill({ status: 429, json: {} }), /cupo gratuito/],
+  ['429 (servicio saturado)', (r) => r.fulfill({ status: 429, json: {} }), /muchas lecturas/],
   ['503 (servicio caído)', (r) => r.fulfill({ status: 503, json: {} }), /no responde ahora/],
-  ['sin red', (r) => r.abort('internetdisconnected'), /Sin conexión con la IA/],
+  ['sin red', (r) => r.abort('internetdisconnected'), /No hay internet para leer la foto/],
 ]
 
 for (const [nombre, fallar, mensaje] of casos) {
@@ -66,7 +66,7 @@ test('una respuesta tardía no reaparece tras salir de la pantalla', async ({ pa
   await expect(page.getByRole('button', { name: 'Comparar', exact: true })).toBeDisabled()
 })
 
-for (const [status, mensaje] of [[400, /no es una imagen válida/], [413, /demasiado grandes/]] as const) {
+for (const [status, mensaje] of [[400, /No se pudo abrir esa foto/], [413, /pesan demasiado/]] as const) {
   test(`foto rechazada (${status}): explica el motivo, no ofrece reintentar y lleva al ajuste manual`, async ({ page }) => {
     await page.route('**/api/gemini/scan', (route) => route.fulfill({ status, json: { error: 'rechazada' } }))
     await cargarFotos(page)

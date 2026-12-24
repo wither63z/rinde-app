@@ -8,6 +8,7 @@ import TriangleAlert from 'lucide-react/icons/triangle-alert'
 import Users from 'lucide-react/icons/users'
 import ExternalLink from 'lucide-react/icons/external-link'
 import { TIPO_ALERTA } from '../../lib/etiquetas'
+import { fechaNoticia } from '../../lib/fechaNoticia'
 import { AVISO_VENCIDO, frescura } from '../../lib/frescuraPrecio'
 import type { Boletin, NotaBoletin } from '../../schemas/boletin.schemas'
 import type { PriceAlert } from '../../types/repositorio'
@@ -20,8 +21,6 @@ const TIPO = {
   cobro_irregular: { Icono: ReceiptText, clase: 'text-oferta' },
   reduflacion: { Icono: PackageMinus, clase: 'text-aviso' },
 } as const
-/** «2026-03-10» → «10 mar 2026» (sin depender de la zona horaria). */
-const fechaCorta = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const TEMA = { precios: 'Precios', ahorro: 'Ahorro', consumo: 'Consumo responsable' } as const
 
 /**
@@ -62,6 +61,7 @@ export function TarjetaAlerta({ alerta, nueva = false, moderar, ocupado, onVerif
 
 /** Nota del boletín: titular RSS del medio o noticia resumida por la IA (ambos con medio, fecha y enlace), o consejo local sin conexión. */
 export function TarjetaBoletin({ nota, origen }: { nota: NotaBoletin; origen: Boletin['origen'] }) {
+  const fecha = fechaNoticia(nota)
   return (
     <article className="py-4">
       <p className="flex items-center gap-2 text-xs font-bold">
@@ -77,7 +77,7 @@ export function TarjetaBoletin({ nota, origen }: { nota: NotaBoletin; origen: Bo
           <a aria-label={`${nota.fuente.nombre}: ${nota.titulo} (abre en otra pestaña)`} href={nota.fuente.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 font-semibold text-tinta underline">
             {nota.fuente.nombre} <ExternalLink aria-hidden="true" size={14} /><span className="sr-only">(abre en otra pestaña)</span>
           </a>
-          {nota.fecha && <> · {fechaCorta(nota.fecha)}</>}
+          {fecha && <> · {fecha}</>}
         </p>
       )}
     </article>

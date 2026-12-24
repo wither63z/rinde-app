@@ -25,7 +25,7 @@ export const AYUDA_MAS: readonly Ayuda[] = [
   { id: 'ciudad', categoria: 'Radar', destino: 'cuenta', palabras: ['ciudad', 'mi ciudad', 'otras ciudades', 'filtro', 'lugar'], pregunta: '¿Por qué el Radar muestra mi ciudad primero?',
     respuesta: 'Usa la ciudad que guardaste en Cuenta. Toca «Ver todas las ciudades» para quitar ese filtro.' },
   { id: 'invitado', categoria: 'Cuenta y datos', destino: 'cuenta', palabras: ['cuenta', 'invitado', 'registrarme', 'iniciar sesion', 'gratis'], pregunta: '¿Necesito crear una cuenta?',
-    respuesta: 'No para comparar ni usar la lista. La cuenta sirve para enviar reportes al Radar y guardar tu historial en la nube.' },
+    respuesta: 'No para comparar ni usar la lista. Las comparaciones sin cuenta se quedan en este dispositivo. Con una cuenta puedes guardar nuevas comparaciones en línea y publicar en el Radar.' },
   { id: 'sin-red-guardar', categoria: 'Cuenta y datos', destino: null, palabras: ['sin red', 'pendiente', 'sincronizar', 'se cayo', 'conexion'], pregunta: '¿Qué pasa si se cae la red al guardar?',
-    respuesta: 'Lo que guardas queda en tu teléfono y se envía solo cuando vuelve la conexión. No tienes que repetirlo.' },
+    respuesta: 'Queda en tu teléfono. Si tienes cuenta, se envía cuando vuelve la conexión y estás en esa misma cuenta. Sin cuenta, se queda en el dispositivo.' },
 ]

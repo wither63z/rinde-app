@@ -3,6 +3,7 @@ import { useEntornoExpo } from '../../contextos/entornoExpo'
 import { comprimirFoto, LADO_AHORRO } from '../../lib/imagen'
 import { leerPreferencias } from '../../services/preferenciasLocal'
 import { isGeminiConfigured, scanProducts, type ScanOutcome } from '../../services/geminiRinde'
+import { SIN_IA } from '../../services/mensajesLectura'
 import { productInputSchema, type ProductInput } from '../../schemas/rinde.schemas'
 
 import type { Slot } from './duelSlots'
@@ -23,8 +24,8 @@ export interface Fotos {
 
 /** Motivo por el que no se puede usar la IA ahora (null = disponible). */
 export function motivoSinIa(online: boolean, configurada: boolean): string | null {
-  if (!online) return 'Sin conexión: usa el ajuste manual o un caso de demostración.'
-  if (!configurada) return 'Gemini no está configurado en esta versión. Usa el ajuste manual.'
+  if (!online) return 'Sin internet no se pueden leer fotos. Escribe los precios a mano o prueba un caso de demostración.'
+  if (!configurada) return SIN_IA
   return null
 }
 
@@ -91,7 +92,7 @@ export function aEstado(outcome: ScanOutcome): DuelState {
   }
   return {
     fase: 'fallo',
-    motivo: 'La IA devolvió datos incompletos. Revísalos y corrígelos a mano.',
+    motivo: 'No se leyeron todos los datos. Revisa lo que falta y complétalo a mano.',
     parciales: extraerParciales(outcome.raw),
   }
 }

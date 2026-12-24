@@ -21,6 +21,20 @@ test('origen rss: noticia con fuente, medio y enlace', async ({ page }) => {
   await expect(tarjeta.getByRole('link', { name: /medio-de-prueba\.ec/ })).toHaveAttribute('href', 'https://medio-de-prueba.ec/nota')
 })
 
+test.describe('de noche en Ecuador', () => {
+  test.use({ timezoneId: 'America/Guayaquil' })
+  for (const [worker, extra] of [['nuevo', { fecha: '2026-12-23', publicada: '2026-12-24T03:30:00.000Z' }], ['anterior', { fecha: '2026-12-24' }]] as const) {
+    test(`a las 22:57 del 23 no aparece una noticia del 24 (Worker ${worker})`, async ({ page }) => {
+      await page.clock.setFixedTime('2026-12-24T03:57:00Z')
+      const b = boletin('rss', 'Titular de la noche')
+      await abrirRadar(page, (r) => r.fulfill({ json: { ...b, notas: b.notas.map((n) => ({ ...n, ...extra })) } }))
+      const tarjeta = page.getByRole('article').filter({ hasText: 'Titular de la noche' })
+      await expect(tarjeta).toContainText('23 dic 2026')
+      await expect(tarjeta).not.toContainText('24 dic')
+    })
+  }
+})
+
 test('origen ia (Worker anterior): se sigue mostrando como resumen IA', async ({ page }) => {
   await abrirRadar(page, (r) => r.fulfill({ json: boletin('ia', 'Titular IA de prueba') }))
   await expect(page.getByRole('article').filter({ hasText: 'Titular IA de prueba' }).getByText('Resumen IA')).toBeVisible()

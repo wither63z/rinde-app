@@ -17,8 +17,12 @@ export function FotoCodigo({ onCodigo }: { onCodigo: (codigo: string) => void })
     else setAviso('No se encontró un código en la foto. Acércate a las barras o escríbelo.')
   }
   async function conExpo() {
-    const img = await tomarFoto?.()
-    if (img) await procesar(new Blob([Uint8Array.from(atob(img.base64), (c) => c.charCodeAt(0))], { type: img.mimeType }))
+    try {
+      const img = await tomarFoto?.()
+      if (img) await procesar(new Blob([Uint8Array.from(atob(img.base64), (c) => c.charCodeAt(0))], { type: img.mimeType }))
+    } catch {
+      setAviso('No se pudo abrir la cámara. Dale permiso a Rinde o escribe los números del código.')
+    }
   }
 
   const clase = 'inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-tinta px-4 font-semibold text-white'

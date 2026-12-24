@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { CELULAR, sesion } from '../apoyo/appConServidor'
 
 const radar = (page: Page) => page.getByRole('navigation', { name: 'Secciones de Rinde' })
   .getByRole('button', { name: 'Radar', exact: true }).click()
@@ -21,7 +22,8 @@ test('la cola reenvía una sola comparación al recuperar la red', async ({ page
     localStorage.setItem('rinde:terminos', '1.0')
   })
   await page.route('**/rest/v1/price_alerts*', r => r.fulfill({ json: [] }))
-  await page.goto('http://127.0.0.1:4176/app/')
+  await page.goto(CELULAR)
+  await sesion(page, 'entra Ana')
   await prepararDuelo(page)
   await context.setOffline(true)
   await page.getByRole('button', { name: 'Guardar comparación' }).click()
@@ -38,6 +40,7 @@ test('la cola reenvía una sola comparación al recuperar la red', async ({ page
   await expect(page.getByText('Sincronizado', { exact: true })).toBeVisible()
   await expect(page.getByText(/Pendiente de red/)).toHaveCount(0)
   expect(envios).toEqual([expect.objectContaining({
+    user_id: 'ana_demo',
     category: 'ferreteria', product_a: expect.objectContaining({ product_name: 'Clavos ficticios A' }),
   })])
   expect(await page.evaluate(() => localStorage.getItem('rinde:cola:v1'))).toBeNull()

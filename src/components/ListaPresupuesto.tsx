@@ -57,12 +57,12 @@ export function ListaPresupuesto({ lista, onPresupuesto, onAgregar, onQuitar, on
   }
 
   return (
-    <section aria-labelledby="lista-presupuesto" className="space-y-3 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)] sm:col-span-2">
+    <section aria-labelledby="lista-presupuesto" className="min-w-0 space-y-3 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)] sm:col-span-2">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h3 id="lista-presupuesto" className="flex items-center gap-2 titular text-lg">
           <ShoppingBasket aria-hidden="true" size={20} className="text-rinde" /> Lista y presupuesto
         </h3>
-        <label className="flex items-center gap-2 text-xs font-semibold text-gris">
+        <label className="flex min-w-0 flex-wrap items-center gap-2 text-xs font-semibold text-gris">
           Límite de gasto (USD)
           <Monto vacioEsCero className="h-11 w-24 rounded-xl border border-borde-control px-2 text-base text-tinta precio"
             monto={lista.presupuesto} cambiar={onPresupuesto} />

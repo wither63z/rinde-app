@@ -36,9 +36,9 @@
 
 | Comando | Qué cubre | Resultado del 23/12 |
 | --- | --- | --- |
-| `npm run check` | typecheck, ≤ 150 líneas, 519 pruebas Vitest en 71 archivos (cálculo, lectura, repositorio, Radar, lista, memoria de precios, cupo de IA, vuelto, Worker, service worker, formato) y build | ✓ |
+| `npm run check` | typecheck, ≤ 150 líneas, 546 pruebas Vitest en 74 archivos (cálculo, lectura, repositorio, Radar, lista, memoria de precios, cupo de IA, vuelto, Worker, service worker, formato) y build | ✓ |
 | `npm run lint` | oxlint | ✓ sin errores (35 avisos) |
-| `npm run test:e2e` | Playwright con Gemini simulado, 39 archivos: escáner y errores de red, código de barras, lista, Radar, noticias, Rindi, tarjeta compartida, tema oscuro, accesibilidad y tamaños de pantalla | ✓ 119/119 (Chromium) |
+| `npm run test:e2e` | Playwright con Gemini simulado, 40 archivos: escáner y errores de red, código de barras, lista, Radar, noticias, Rindi, tarjeta compartida, tema oscuro, accesibilidad y tamaños de pantalla | ✓ 126/126 (Chromium) |
 | `npm run worker:check` | empaquetado del Worker (dry-run) | ✓ |
 | `bash supabase/pruebas/ejecutar.sh` | migraciones y permisos en PostgreSQL local, con un `auth.jwt()` simulado | ✓ 22 comprobaciones |
 | Android | Cámara real, modo avión real y permisos | No se repitió el 21/12. Emulador ✓ el 06/12 (Codex). **Teléfono físico: pendiente.** |

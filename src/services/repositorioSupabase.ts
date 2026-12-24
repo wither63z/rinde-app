@@ -1,16 +1,22 @@
 import { limiteVerificacion } from '../lib/frescuraPrecio'
 import { tokenSesion } from './tokenSesion'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { PriceAlertInput } from '../schemas/rinde.schemas'
 import { matchesSearch } from '../lib/normalizeText'
 import {
   NoImplementadoError,
   type AlertFilters,
+  type NewAlert,
   type NewScan,
   type PriceAlert,
   type RepositorioRinde,
   type Scan,
 } from '../types/repositorio'
+
+/** Código de PostgreSQL para una clave primaria que ya existe. */
+const ID_REPETIDO = '23505'
+
+/** Columna del autor. Se envía escrita: si la sesión cambió a mitad del envío, RLS lo rechaza (42501). */
+const AUTOR = { scans: 'user_id', price_alerts: 'reporter_id' } as const
 
 /** Adapter real. La seguridad la imponen las políticas RLS de supabase/migrations. */
 export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
@@ -20,14 +26,23 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
     if (error) throw error
   }
 
+  // Id repetido = un envío anterior sí llegó y se perdió la respuesta: se devuelve esa fila (RLS decide si es visible).
+  const insertarUnaVez = async (tabla: 'scans' | 'price_alerts', { dueno, ...datos }: NewScan | NewAlert): Promise<unknown> => {
+    const fila = dueno === undefined ? datos : { ...datos, [AUTOR[tabla]]: dueno }
+    await asegurarPerfil()
+    const { data, error } = await db.from(tabla).insert(fila as NewScan).select().single()
+    if (!error) return data
+    if (error.code !== ID_REPETIDO || !fila.id) throw error
+    const previa = await db.from(tabla).select('*').eq('id', fila.id).maybeSingle()
+    if (previa.error || !previa.data) throw previa.error ?? error
+    return previa.data
+  }
+
   return {
     nombre: 'supabase',
 
     async guardarEscaneo(scan: NewScan) {
-      await asegurarPerfil()
-      const { data, error } = await db.from('scans').insert(scan).select().single()
-      if (error) throw error
-      return data as Scan
+      return await insertarUnaVez('scans', scan) as Scan
     },
 
     async listarEscaneos() {
@@ -45,11 +60,8 @@ export function crearRepositorioSupabase(db: SupabaseClient): RepositorioRinde {
       if (!data.length) throw new Error('Comparación no encontrada')
     },
 
-    async reportarAlerta(alerta: PriceAlertInput) {
-      await asegurarPerfil()
-      const { data, error } = await db.from('price_alerts').insert(alerta).select().single()
-      if (error) throw error
-      return data as PriceAlert
+    async reportarAlerta(alerta: NewAlert) {
+      return await insertarUnaVez('price_alerts', alerta) as PriceAlert
     },
 
     async listarAlertas(filtros: AlertFilters = {}) {

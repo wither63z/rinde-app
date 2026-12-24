@@ -5,6 +5,8 @@ import { clavesFechas } from './fechasRendimiento'
 import { FechasEnvases } from './FechasEnvases'
 import type { Par } from './afiliacion'
 import { Decimal } from './Decimal'
+import { opcionesCantidad } from '../lib/cantidadEtiqueta'
+import { ConfirmarCantidad } from './ConfirmarCantidad'
 
 interface Props {
   a: Datos
@@ -77,11 +79,17 @@ export function CompararRendimiento({ a, b, ajustes, valor, cambiar }: Props) {
           <div className="grid grid-cols-2 gap-3">
             {(['A', 'B'] as const).map(lado => {
               const peso = base === 'peso' && gramos(lado === 'A' ? a : b, ajustes[lado])
+              const opciones = base === 'peso' ? opcionesCantidad(valor[lado], 'g') : null
               return peso ? <p key={lado}>Peso neto {lado} · {numero(peso, 5)} g</p> : (
-                <label key={lado} className="min-w-0 text-sm font-semibold">
-                  {base === 'peso' ? 'Peso neto declarado (g)' : 'Usos por envase'} {lado}
-                  <Decimal className="control-rinde" value={valor[lado]} onChange={e => cambiar({ ...valor, [lado]: e.target.value })} />
-                </label>
+                <div key={lado} className="min-w-0 space-y-2">
+                  <label className="block text-sm font-semibold">
+                    {base === 'peso' ? 'Peso neto declarado (g)' : 'Usos por envase'} {lado}
+                    <Decimal className="control-rinde" value={valor[lado]} aria-invalid={Boolean(opciones)}
+                      aria-describedby={opciones ? `confirmar-peso-${lado}` : undefined}
+                      onChange={e => cambiar({ ...valor, [lado]: e.target.value })} />
+                  </label>
+                  {opciones && <ConfirmarCantidad opciones={opciones} unidad="g" id={`confirmar-peso-${lado}`} elegir={n => cambiar({ ...valor, [lado]: n })} />}
+                </div>
               )
             })}
           </div>
