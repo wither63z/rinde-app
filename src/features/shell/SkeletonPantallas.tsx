@@ -18,13 +18,12 @@ function Manual() {
         {[0, 1].map((i) => (
           <Panel key={i} className="space-y-3">
             <div className="flex items-center justify-between"><span className="h-7 w-24 rounded-md bg-percha/50" /><Barra ancho="w-28" /></div>
-            <Campo etiqueta="w-1/5" />
             <div className="grid grid-cols-2 gap-3"><Campo etiqueta="w-2/3" /><Campo etiqueta="w-1/2" /></div>
-            <Barra ancho="w-full" alto="h-5" />
-            <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }, (_, i) => i).map(n => <Barra key={n} ancho="w-full" alto="h-11" />)}</div>
-            <div className="grid grid-cols-2 gap-3"><Campo etiqueta="w-2/3" /><Campo etiqueta="w-2/3" /></div>
+            <Campo etiqueta="w-1/5" />
+            <div className="grid grid-cols-3 gap-2">{[0, 1, 2].map(n => <Barra key={n} ancho="w-full" alto="h-11" />)}</div>
+            <div className="flex gap-2 overflow-hidden pb-1">{[0, 1, 2, 3, 4, 5].map(n => <span key={n} className="h-11 w-16 shrink-0 rounded-xl bg-borde/70" />)}</div>
             <Campo etiqueta="w-2/3" />
-            <span className="block h-[3.25rem] rounded-xl bg-niebla" />
+            <Barra ancho="w-full" alto="h-12" />
           </Panel>
         ))}
       </div>
