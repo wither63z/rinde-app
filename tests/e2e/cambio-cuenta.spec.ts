@@ -12,14 +12,13 @@ test('lo pendiente de Ana no pasa a Beto y se sube cuando Ana vuelve', async ({ 
   await sesion(page, 'cierra sesión')
   await expect(pendiente(page)).toHaveCount(0)
   estado.red = 'bien'
-  const consulta = page.waitForResponse((r) => r.url().includes('/rest/v1/scans') && r.request().headers().authorization === 'Bearer beto_demo')
   await sesion(page, 'entra Beto')
-  await consulta
+  await guardar(page)
+  await expect.poll(() => base.filas('scans').map((f) => f.user_id)).toEqual(['beto_demo'])
   await expect(pendiente(page)).toHaveCount(0)
-  expect(base.filas('scans')).toHaveLength(0)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('rinde:cola:v1') ?? '[]').length)).toBe(1)
   await sesion(page, 'entra Ana')
-  await expect.poll(() => base.filas('scans').map((f) => f.user_id)).toEqual(['ana_demo'])
+  await expect.poll(() => base.filas('scans').map((f) => f.user_id)).toEqual(['beto_demo', 'ana_demo'])
   await expect.poll(() => page.evaluate(() => localStorage.getItem('rinde:cola:v1'))).toBeNull()
 })
 
