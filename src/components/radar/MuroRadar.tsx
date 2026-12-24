@@ -17,9 +17,10 @@ import RefreshCw from 'lucide-react/icons/refresh-cw'
 const NOMBRE: Record<FiltroMuro, string> = { todas: 'Todas', ofertas: 'Ofertas', engaños: 'Engaños', trae_menos: 'Trae menos', boletin_ia: 'Boletín' }
 
 /** Muro del Radar: boletín arriba y reportes comunitarios, con filtro por tipo. Solo props. */
-export function MuroRadar({ alertas, boletin, vistoAntes = null, moderar, ocupado, onVerificar, error }: {
+export function MuroRadar({ alertas, boletin, vistoAntes = null, moderar, ocupado, onVerificar, error, estadoCarga = 'lista', onReintentar }: {
   alertas: readonly PriceAlert[]; boletin: Boletin | null; vistoAntes?: string | null; moderar: boolean; ocupado: string | null
   onVerificar: (id: string) => void; error: string
+  estadoCarga?: 'cargando' | 'lista' | 'error'; onReintentar?: () => void
 }) {
   const [filtro, setFiltro] = useState<FiltroMuro>('todas')
   const [descartadas, setDescartadas] = useState(leerDescartadas)
@@ -42,6 +43,13 @@ export function MuroRadar({ alertas, boletin, vistoAntes = null, moderar, ocupad
   return (
     <section className="space-y-3" aria-labelledby="muro-radar">
       <h3 id="muro-radar" className="titular text-lg">{moderar ? 'Muro y reportes para moderar' : 'Muro del Radar'}</h3>
+      {estadoCarga === 'cargando' && <p role="status">Cargando los avisos…</p>}
+      {estadoCarga === 'error' && (
+        <div className="space-y-2">
+          <p role="alert">No se pudo cargar el radar.</p>
+          <button type="button" onClick={onReintentar} className="min-h-11 font-semibold underline">Reintentar avisos</button>
+        </div>
+      )}
       <div role="group" aria-label="Filtrar el muro" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {FILTROS_MURO.map((f) => (
           <button key={f} type="button" aria-pressed={filtro === f} onClick={() => setFiltro(f)}
@@ -50,7 +58,7 @@ export function MuroRadar({ alertas, boletin, vistoAntes = null, moderar, ocupad
           </button>
         ))}
       </div>
-      {visibles.length === 0 && (
+      {visibles.length === 0 && estadoCarga === 'lista' && (
         <div className="panel-rinde flex items-start gap-3">
           <SearchX aria-hidden="true" size={22} className="mt-0.5 shrink-0 text-gris" />
           <div>

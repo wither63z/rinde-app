@@ -10,10 +10,13 @@ import type { Scan } from '../../types/repositorio'
 import { CATEGORY_LABEL } from '../categoryLabels'
 import { SmartSavingsIllustration } from '../illustrations'
 import { ResultadoComparacion } from '../ResultadoComparacion'
+import { SkeletonHistorial } from '../SkeletonSesion'
 
 interface Props {
   quitar?: (id: string) => void
-  historial: readonly Scan[]
+  historial: readonly Scan[] | null
+  errorCarga?: boolean
+  onReintentar?: () => void
   consulta: string
   enfocar?: boolean
   onEscanear: () => void
@@ -21,7 +24,7 @@ interface Props {
 }
 
 /** Entrada: historial y búsqueda · Proceso: combinar filtros · Salida: comparaciones reutilizables. */
-export function HistorialComparaciones({ quitar, historial, consulta, enfocar = false, onEscanear, onComparar }: Props) {
+export function HistorialComparaciones({ quitar, historial, consulta, enfocar = false, errorCarga = false, onReintentar, onEscanear, onComparar }: Props) {
   const [categoria, elegir] = useState<Category | ''>('')
   const titulo = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -30,7 +33,8 @@ export function HistorialComparaciones({ quitar, historial, consulta, enfocar = 
       titulo.current?.focus({ preventScroll: true })
     }
   }, [enfocar])
-  const visibles = historial.filter(({ category, product_a, product_b }) =>
+  const registros = historial ?? []
+  const visibles = registros.filter(({ category, product_a, product_b }) =>
     (!categoria || (category ?? 'otro') === categoria) &&
     matchesSearch(`${product_a.product_name} ${product_b.product_name}`, consulta))
 
@@ -38,18 +42,24 @@ export function HistorialComparaciones({ quitar, historial, consulta, enfocar = 
     <section className="space-y-3" aria-labelledby="historial-radar">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="titular scroll-mt-4 text-lg" id="historial-radar" ref={titulo} tabIndex={-1}>Historial de comparaciones</h3>
-        {historial.length > 0 && (
+        {registros.length > 0 && (
           <button type="button" className="min-h-11 px-2 font-semibold underline"
-            onClick={() => descargarTexto('historial.csv', historialCsv(historial), 'text/csv')}>Descargar CSV</button>
+            onClick={() => descargarTexto('historial.csv', historialCsv(registros), 'text/csv')}>Descargar CSV</button>
         )}
       </div>
-      {historial.length === 0 ? (
+      {errorCarga && (
+        <div className="space-y-2">
+          <p role="alert">{historial === null ? 'No se pudo cargar el historial.' : 'No se pudo actualizar el historial. Se muestran las comparaciones de la última consulta.'}</p>
+          <button type="button" onClick={onReintentar} className="min-h-11 font-semibold underline">Reintentar historial</button>
+        </div>
+      )}
+      {historial === null ? (!errorCarga && <SkeletonHistorial />) : registros.length === 0 ? (!errorCarga && (
         <div className="flex flex-col items-center gap-3 border-y border-borde py-4 text-center">
           <SmartSavingsIllustration size={120} />
           <p className="text-gris">Aquí verás las comparaciones que guardes.</p>
           <button type="button" className="boton-rinde" onClick={onEscanear}>Compara tu primer producto</button>
         </div>
-      ) : (
+      )) : (
         <label className="block text-sm font-medium">Categoría del historial
           <select className="control-rinde" value={categoria}
             onChange={({ target }) => elegir(target.value ? categorySchema.parse(target.value) : '')}>
@@ -58,7 +68,7 @@ export function HistorialComparaciones({ quitar, historial, consulta, enfocar = 
           </select>
         </label>
       )}
-      {historial.length > 0 && !visibles.length && (
+      {registros.length > 0 && !visibles.length && (
         <p role="status" className="border-y border-borde py-4 text-center text-gris">Prueba otra categoría o cambia la búsqueda.</p>
       )}
       {visibles.map((registro, indice) => {
