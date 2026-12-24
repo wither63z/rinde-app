@@ -77,3 +77,46 @@ test('al reabrir Manual, el 3x2 no cambia de ganador y se conservan los ajustes 
   await expect(b.getByLabel('¿Cuánto pagas por todas?')).toHaveValue('')
   await expect(resultado).toContainText('La promoción necesita el precio total')
 })
+
+test('Limpiar vacía ambos productos y Deshacer los recupera sin mezclar datos', async ({ page }) => {
+  await page.goto('/app/')
+  const manual = page.getByRole('button', { name: 'Escribir los precios a mano' })
+  await manual.click()
+  const a = page.getByRole('group', { name: 'Producto A', exact: true })
+  const b = page.getByRole('group', { name: 'Producto B', exact: true })
+  const resultado = page.getByRole('region', { name: 'Resultado' })
+  for (const [lado, nombre, precio, cantidad] of [[a, 'Avena A', '1,39', '200'], [b, 'Avena B', '2,79', '500']] as const) {
+    await lado.getByLabel('Nombre').fill(nombre)
+    await lado.getByLabel('Precio del cartel').fill(precio)
+    await lado.getByLabel('Cantidad').fill(cantidad)
+  }
+  await expect(resultado).toContainText('Conviene B')
+  await page.getByRole('button', { name: 'Limpiar', exact: true }).click()
+  await expect(resultado).toHaveCount(0)
+  for (const lado of [a, b]) {
+    await expect(lado.getByLabel('Nombre')).toHaveValue('')
+    await expect(lado.getByLabel('Precio del cartel')).toHaveValue('')
+    await expect(lado.getByLabel('Cantidad')).toHaveValue('')
+  }
+  await page.getByRole('button', { name: 'Deshacer', exact: true }).click()
+  await expect(a.getByLabel('Nombre')).toHaveValue('Avena A')
+  await expect(a.getByLabel('Precio del cartel')).toHaveValue('1.39')
+  await expect(a.getByLabel('Cantidad')).toHaveValue('200')
+  await expect(b.getByLabel('Nombre')).toHaveValue('Avena B')
+  await expect(b.getByLabel('Precio del cartel')).toHaveValue('2.79')
+  await expect(b.getByLabel('Cantidad')).toHaveValue('500')
+  await expect(resultado).toContainText('Conviene B')
+  await page.getByRole('button', { name: 'Limpiar', exact: true }).click()
+  await a.getByLabel('Precio del cartel').fill('6')
+  await expect(resultado).toHaveCount(0)
+  await expect(b.getByLabel('Precio del cartel')).toHaveValue('')
+  await page.getByRole('button', { name: 'Limpiar', exact: true }).click()
+  await page.reload()
+  await manual.click()
+  for (const lado of [a, b]) {
+    await expect(lado.getByLabel('Nombre')).toHaveValue('')
+    await expect(lado.getByLabel('Precio del cartel')).toHaveValue('')
+    await expect(lado.getByLabel('Cantidad')).toHaveValue('')
+  }
+  await expect(resultado).toHaveCount(0)
+})
