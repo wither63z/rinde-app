@@ -27,7 +27,8 @@ jobs:
         run: |
           # Si un paso falla, deja sus últimas líneas como anotación (el registro completo está en la corrida).
           paso() {
-            "$@" > paso.log 2>&1; rc=$?
+            rc=0
+            "$@" > paso.log 2>&1 || rc=$?
             if [ $rc -ne 0 ]; then
               tail -40 paso.log | sed -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' > cola.txt
               echo "::error title=Falló $1 $2::$(cat cola.txt)"
