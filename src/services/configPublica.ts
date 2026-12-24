@@ -1,5 +1,8 @@
+import appConfig from '../../app.json'
+
 /** Configuración publicable. Expo sustituye estas referencias al compilar. */
 export const configuracionPublica = {
+  version: appConfig.expo.version,
   clerk: process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() ?? '',
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL?.trim() ?? '',
   supabaseAnon: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? '',

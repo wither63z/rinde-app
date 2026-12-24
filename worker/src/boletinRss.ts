@@ -1,4 +1,5 @@
 import { porTurno } from './turnosBoletin.ts'
+import { diaEn } from '../../src/lib/fechaNoticia.ts'
 import { boletinSchema, type Boletin, type NotaBoletin } from '../../src/schemas/boletin.schemas.ts'
 
 /** Feeds probados el 15/12/2026 (HTTP 200). Solo se usan titular, entradilla del medio, fecha y enlace. */
@@ -56,6 +57,12 @@ export const MAX_NOTAS = 8
 const tema = (t: string): NotaBoletin['tema'] => (/precio|inflaci|canasta|ipc|iva|arancel|combustible|gasolina|di[eé]sel/i.test(t) ? 'precios' : /ahorr|descuento|subsidio/i.test(t) ? 'ahorro' : 'consumo')
 const recortar = (t: string, max: number) => (t.length <= max ? t : `${t.slice(0, max - 1).trimEnd()}…`)
 
+/** El día es el de Ecuador; si el reloj del medio va adelantado, cuenta la hora actual. */
+function fechas(publicada: Date, ahora: Date) {
+  const momento = publicada > ahora ? ahora : publicada
+  return { fecha: diaEn(momento), publicada: momento.toISOString() }
+}
+
 /**
  * Entrada: ítems de todos los feeds y la hora actual
  * Proceso: solo temas de compra (palabras clave), de los últimos 7 días, sin titulares del mismo tema, más nuevas primero, de medios distintos
@@ -83,7 +90,7 @@ export function elegirNoticias(items: readonly ItemRss[], ahora: Date): Boletin 
       titulo: recortar(i.titulo, 100),
       resumen: recortar(i.entradilla.length >= 10 ? i.entradilla : `Nota de ${i.medio}. Ábrela para leerla completa.`, 300),
       tema: tema(i.titulo),
-      fecha: i.fecha.toISOString().slice(0, 10),
+      ...fechas(i.fecha, ahora),
       fuente: { nombre: i.medio, url: i.enlace },
     }))
   const r = boletinSchema.safeParse({ generado: ahora.toISOString(), origen: 'rss', notas })

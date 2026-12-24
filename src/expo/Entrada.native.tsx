@@ -52,7 +52,7 @@ function SesionNativa() {
 
   return (
     <View style={styles.lleno}>
-      {montar && <ContenidoNativo alAceptar={alAceptar} usaClerk online={conectado} usuario={usuario} obtenerToken={obtenerToken}
+      {montar && <ContenidoNativo alAceptar={alAceptar} usaClerk sesionComprobada={isLoaded} online={conectado} usuario={usuario} obtenerToken={obtenerToken}
         ingresar={ingresar} salir={salir} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />}
       {cargando && (
         <View style={[StyleSheet.absoluteFill, styles.capa]}>
@@ -73,7 +73,7 @@ function SesionNativa() {
 function Contenido() {
   const red = useNetworkState()
   const montar = useMontajeEstable(red.isConnected !== undefined)
-  if (!clave) return !montar ? null : <ContenidoNativo usaClerk={false} online={red.isConnected} usuario={null} obtenerToken={anonimo}
+  if (!clave) return !montar ? null : <ContenidoNativo usaClerk={false} sesionComprobada online={red.isConnected} usuario={null} obtenerToken={anonimo}
     ingresar={sinAccion} salir={sinAccion} solicitar={solicitarNativo} tomarFoto={tomarFotoExpo} vibrar={vibrarNativo} alListo={ocultarPortada} />
   return <ClerkProvider publishableKey={clave} tokenCache={tokenCache}><SesionNativa /></ClerkProvider>
 }

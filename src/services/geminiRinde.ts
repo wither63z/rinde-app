@@ -1,7 +1,8 @@
 import { configuracionPublica } from './configPublica'
 import { tokenSesion } from './tokenSesion'
 import { fetchRinde } from './transporte'
-import { anotarCuota } from './cuotaIa'
+import { CABECERA_CUOTA, anotarCuota } from './cuotaIa'
+import { LECTURA_INCOMPLETA, SIN_IA, SIN_RED, leerCupo, mensajeHttp } from './mensajesLectura'
 import { guardarLectura, lecturaEnCache } from './cacheLecturas'
 import { cabenEnPeticion, huellaFotos } from '../lib/hashImagen'
 import { aiScanResponseSchema, type AiScanResponse } from '../schemas/rinde.schemas'
@@ -28,8 +29,8 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
   if (images.length < 1 || images.length > 2) {
     return { status: 'error', message: 'Envía 1 o 2 imágenes' }
   }
-  if (!isGeminiConfigured()) return { status: 'error', message: 'Gemini no está configurado en esta versión. Usa el ajuste manual.' }
-  if (!cabenEnPeticion(images)) return { status: 'error', message: 'Las fotos son demasiado grandes. Toma la foto un poco más cerca o usa el ajuste manual.' }
+  if (!isGeminiConfigured()) return { status: 'error', message: SIN_IA }
+  if (!cabenEnPeticion(images)) return { status: 'error', message: mensajeHttp(413, false, null).mensaje }
   // Misma foto en las últimas 24 h: se reutiliza la lectura sin red ni cupo.
   const huella = huellaFotos(images)
   const previa = lecturaEnCache(huella)
@@ -44,16 +45,13 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
     })
     anotarCuota(response, token)
     if (!response.ok) {
-      return {
-        status: 'error',
-        message: mensajeDeError(response.status),
-        requiresSignIn: response.status === 401 && Boolean(ENDPOINT_PRODUCCION),
-        reintentable: response.status === 429 || response.status >= 500,
-      }
+      const conSesion = Boolean(ENDPOINT_PRODUCCION)
+      const { mensaje, reintentable } = mensajeHttp(response.status, conSesion, leerCupo(response.headers.get(CABECERA_CUOTA)))
+      return { status: 'error', message: mensaje, requiresSignIn: response.status === 401 && conSesion, reintentable }
     }
     const data: unknown = await response.json()
     if (!data || typeof data !== 'object' || !('text' in data) || typeof data.text !== 'string') {
-      return { status: 'error', message: 'El servidor no devolvió una lectura válida.' }
+      return { status: 'error', message: LECTURA_INCOMPLETA, reintentable: true }
     }
     const outcome = parseAiOutput(data.text)
     if (outcome.status === 'ok') guardarLectura(huella, outcome.extraction)
@@ -61,7 +59,7 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
   } catch {
     return {
       status: 'error',
-      message: signal?.aborted ? 'Análisis cancelado' : 'Sin conexión con la IA. Usa el ajuste manual.',
+      message: signal?.aborted ? 'Análisis cancelado' : SIN_RED,
       reintentable: !signal?.aborted,
     }
   }

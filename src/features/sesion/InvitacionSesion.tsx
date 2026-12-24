@@ -1,7 +1,7 @@
 import CloudUpload from 'lucide-react/icons/cloud-upload'
 
 const MOTIVOS = {
-  cuenta: 'Tu historial se guarda en este dispositivo. Inicia sesión si quieres respaldarlo en la nube, publicar en el Radar o leer más etiquetas con IA.',
+  cuenta: 'Tus comparaciones sin cuenta se quedan en este dispositivo. Con una cuenta puedes guardar nuevas comparaciones en línea, publicar en el Radar y leer etiquetas con fotos.',
   radar: 'Para publicar un reporte en el Radar necesitas una cuenta. Así los inspectores pueden revisarlo.',
 } as const
 

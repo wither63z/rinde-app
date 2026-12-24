@@ -1,16 +1,18 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { PlantillaManual } from '../types/navegacion'
 import { ManualCompareForm } from '../components/ManualCompareForm'
 import { calculateRealCost } from '../lib/calculateRealCost'
 import type { Category, ManualCompareInput, ProductInput } from '../schemas/rinde.schemas'
 import { obtenerRepositorio } from '../services/repositorio'
 
-export function ManualComparisonPage({ initialProducts, initialCategory, initialTemplate }: {
+export function ManualComparisonPage({ initialProducts, initialCategory, initialTemplate, onAbrirHistorial }: {
   initialCategory?: Category
   initialTemplate?: PlantillaManual
+  onAbrirHistorial?: () => void
   initialProducts?: readonly Partial<ProductInput>[]
 }) {
   const caja = useRef<HTMLDivElement>(null)
+  const [guardado, setGuardado] = useState(false)
   useEffect(() => {
     if (!initialTemplate) return
     // Enfocar después de que la navegación vuelva al inicio de la pantalla.
@@ -22,6 +24,7 @@ export function ManualComparisonPage({ initialProducts, initialCategory, initial
     return () => cancelAnimationFrame(cuadro)
   }, [initialTemplate])
   async function save({ productA, productB }: ManualCompareInput, category: Category) {
+    setGuardado(false)
     const result = calculateRealCost(productA, productB)
     if (!result.ok) throw new Error(result.message)
     try {
@@ -34,6 +37,7 @@ export function ManualComparisonPage({ initialProducts, initialCategory, initial
         source: 'manual',
         category,
       })
+      setGuardado(true)
     } catch {
       throw new Error('No se pudo guardar la comparación. Revisa tu conexión y vuelve a intentarlo.')
     }
@@ -45,5 +49,6 @@ export function ManualComparisonPage({ initialProducts, initialCategory, initial
     </p>}
     <ManualCompareForm initialProducts={initialProducts} initialCategory={initialCategory}
       initialTemplate={initialTemplate} onSave={save} />
+    {guardado && onAbrirHistorial && <button type="button" onClick={onAbrirHistorial} className="min-h-11 font-semibold underline underline-offset-4">Ver historial</button>}
   </div>
 }

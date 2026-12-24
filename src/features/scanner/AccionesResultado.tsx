@@ -45,7 +45,10 @@ export function AccionesResultado({ a, b, datos, outcome, conFoto }: Props) {
   const [errorLista, setErrorLista] = useState<string | null>(null)
   const [ajustes, setAjustes] = useState<Par>(() => ({ A: ajustesDesde(a?.unit, ivaPreferido()), B: ajustesDesde(b?.unit, ivaPreferido()) }))
   // Se compara contra lo cargado antes de guardar este duelo (no contra sí mismo).
-  const [base] = useState(() => ({ scans: datos.scans, alertas: datos.alertas }))
+  const [previa, setPrevia] = useState(() => ({ sesion: datos.sesion, scans: datos.scans, alertas: datos.alertas }))
+  // Las fotos y ajustes pueden seguir a la vista; sus referencias de precio no pertenecen a otra cuenta.
+  const base = previa.sesion === datos.sesion ? previa : { sesion: datos.sesion, scans: datos.scans, alertas: datos.alertas }
+  if (base !== previa) setPrevia(base)
 
   const [rendimiento, cambiarBase] = useState(SIN_RENDIMIENTO)
   const estimado = !!(a && b && (rendimiento.base !== 'contenido' || requiereRendimiento(a, b, ajustes)))

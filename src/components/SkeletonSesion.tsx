@@ -38,7 +38,7 @@ export function SkeletonPerfil() {
 export function SkeletonHistorial() {
   return (
     <div role="status" className="space-y-2">
-      <span className="sr-only">Cargando Radar e historial…</span>
+      <span className="sr-only">Cargando historial…</span>
       {[0, 1].map((i) => (
         <div key={i} aria-hidden="true" className={`space-y-3 rounded-2xl border border-borde border-l-[6px] bg-white p-4 ${pulso}`}>
           <Barra ancho="w-3/4" alto="h-6" />

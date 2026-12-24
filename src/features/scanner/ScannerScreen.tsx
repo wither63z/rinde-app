@@ -64,8 +64,17 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
       <div>
         <h2 className="titular text-3xl">Comparar con fotos</h2>
         <p className="mt-2 text-gris">{modo === 'juntos' ? 'Toma una foto donde se vean los dos productos y sus precios.' : 'Toma una foto de cada producto con su precio.'}</p>
-        <p className="mt-1 text-sm text-gris">Comparar a mano o usar el código de barras no gasta lecturas de IA.</p>
       </div>
+      {/* Camino rápido: comparar dos precios no exige foto, cuenta ni internet, así que va antes que la cámara. */}
+      {onAjusteManual && estado.fase !== 'resultado' && (
+        <div className="space-y-1">
+          <button type="button" data-tour="manual" onClick={() => onAjusteManual([])}
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 font-semibold text-tinta shadow-[0_0_0_1px_var(--color-borde-control)]">
+            <PencilLine aria-hidden="true" size={18} /> Escribir los precios a mano
+          </button>
+          <p className="text-center text-sm text-gris">Sin foto, sin cuenta y sin internet.</p>
+        </div>
+      )}
 
       <TecladoDecimal>
       <div className="relative">
@@ -83,12 +92,6 @@ export function ScannerScreen({ onAjusteManual, onSignIn, onAbrirRadar }: Props)
       >
         {ocupado ? 'Leyendo etiquetas…' : 'Comparar'}
       </button>
-      {onAjusteManual && estado.fase !== 'resultado' && (
-        <button type="button" data-tour="manual" onClick={() => onAjusteManual([])}
-          className="mx-auto flex min-h-11 items-center gap-2 px-3 font-semibold text-tinta underline underline-offset-4">
-          <PencilLine aria-hidden="true" size={18} /> Escribir los precios a mano
-        </button>
-      )}
       {motivoDesactivado && (
         <p id="motivo-analizar" className="text-sm text-gris">
           {motivoDesactivado}

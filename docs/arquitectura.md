@@ -42,7 +42,7 @@ Si dos funciones necesitan lo mismo, eso baja a `services/` o `components/`.
 | La descarga de una pestaña | El mismo aviso; el botón recarga la app | [cargaDiferida](../src/services/cargaDiferida.ts) |
 | Algo fuera de las pestañas | Aviso general, nunca una pantalla en blanco | `LimitePestana` en [App](../src/App.tsx) |
 | Un dato guardado que ya no se entiende | Se aparta ese dato, con copia; los demás siguen | [almacenLocal](../src/services/almacenLocal.ts) |
-| La red con Supabase | Se guarda en el teléfono y se sube después | [repositorio](../src/services/repositorio.ts) y [cola](../src/services/colaSincronizacion.ts) |
+| La red o el servidor de Supabase | Se guarda en el teléfono y se sube después, sin duplicar | [repositorio](../src/services/repositorio.ts) y [cola](../src/services/colaSincronizacion.ts) |
 
 Los límites atrapan fallos **al dibujar**. Los de un botón o de la red se manejan con `try/catch` donde ocurren.
 
@@ -62,6 +62,18 @@ La interfaz pide y guarda con [`obtenerRepositorio()`](../src/services/repositor
 
 Cambiar de base de datos sería escribir otro archivo con el mismo [contrato](../src/types/repositorio.ts), sin tocar pantallas.
 
+### Guardar sin duplicar ni perder
+
+Si el servidor guarda pero la respuesta se pierde, la app no puede saberlo. Por eso:
+
+1. [identidadEnvios](../src/services/identidadEnvios.ts) pone un `id` a cada guardado **antes** de enviarlo. Dos guardados de la persona son dos `id`, aunque los datos sean iguales.
+2. Ante un fallo de red, 15 segundos sin respuesta o una pasarela caída (502 a 504, 520 a 524), el envío va a la [cola](../src/services/colaSincronizacion.ts) con ese mismo `id`. Un rechazo por permisos se muestra.
+3. Al subirla, si la base responde que el `id` ya existe, se toma como guardado.
+
+La cola se sube al volver la red, al regresar a la app, al cargar la sesión y una vez a los 20 segundos.
+
+Cada envío lleva escrita la cuenta que lo guardó ([duenoSesion](../src/services/duenoSesion.ts)). Solo se sube con esa cuenta, y si la sesión cambia a mitad del envío, la base lo rechaza y queda pendiente. El historial de un invitado no se envía.
+
 ## Seguridad
 
 - Los permisos los impone la base de datos (RLS); lo que oculta la app es solo comodidad.
@@ -72,3 +84,5 @@ Cambiar de base de datos sería escribir otro archivo con el mismo [contrato](..
 - **`App.tsx` importa muchas piezas.** Es el tablero que las conecta. No debe tener cálculos ni consultas.
 - **La landing usa el cálculo de la app.** Así sus ejemplos nunca contradicen a Rinde.
 - **Las categorías y unidades están en el código y en la base de datos.** La base debe validar por su cuenta; [contratoSql.test.ts](../server/contratoSql.test.ts) avisa si dejan de coincidir.
+
+La versión visible se lee de `app.json` solo en `services/configPublica.ts` (metadatos de la misma app). Las pantallas no importan ese archivo directamente.

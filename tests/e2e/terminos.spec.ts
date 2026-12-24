@@ -53,7 +53,7 @@ test('desde la portada se puede leer y navegar, pero solo se entra al aceptar', 
   await expect(continuar).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog')).toContainText('Paso 1 de 3')
-  await page.getByRole('button', { name: 'Saltar' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Empezar' }).click()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Comparar con fotos' })).toBeVisible()
   expect(await page.evaluate(k => localStorage.getItem(k), CLAVE_TERMINOS)).toBe(VERSION_TERMINOS)

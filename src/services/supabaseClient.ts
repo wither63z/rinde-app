@@ -1,6 +1,7 @@
 import { PostgrestClient } from '@supabase/postgrest-js'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { configuracionPublica } from './configPublica'
+import { conLimite } from './errorRed'
 import { tokenSesion } from './tokenSesion'
 import { fetchRinde } from './transporte'
 
@@ -11,10 +12,12 @@ import { fetchRinde } from './transporte'
 export function crearClienteDatos(url: string, clave: string, token: () => Promise<string | null>, enviar: typeof fetch) {
   return new PostgrestClient(`${url.replace(/\/+$/, '')}/rest/v1`, {
     async fetch(entrada, init) {
-      const cabeceras = new Headers(init?.headers)
-      cabeceras.set('apikey', clave)
-      cabeceras.set('Authorization', `Bearer ${(await token()) ?? clave}`)
-      return enviar(entrada, { ...init, headers: cabeceras })
+      return conLimite(async (signal) => {
+        const cabeceras = new Headers(init?.headers)
+        cabeceras.set('apikey', clave)
+        cabeceras.set('Authorization', `Bearer ${(await token()) ?? clave}`)
+        return enviar(entrada, { ...init, headers: cabeceras, signal })
+      }, !['GET', 'HEAD'].includes(init?.method ?? 'GET'))
     },
   })
 }

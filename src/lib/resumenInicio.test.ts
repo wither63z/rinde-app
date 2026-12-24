@@ -34,7 +34,7 @@ describe('resumenAhorro', () => {
 })
 
 describe('pulsoPercha', () => {
-  it('devuelve hasta 3 verificadas, la más reciente primero (fecha de verificación si existe)', () => {
+  it('devuelve hasta 3 verificadas, la fecha de observación más reciente primero (verificar no rejuvenece)', () => {
     const lista = [
       alerta('a', 'verificado', '2026-12-01T00:00:00Z'),
       alerta('b', 'pendiente', '2026-12-09T00:00:00Z'),
@@ -42,7 +42,7 @@ describe('pulsoPercha', () => {
       alerta('d', 'verificado', '2026-12-05T00:00:00Z'),
       alerta('e', 'verificado', '2026-11-01T00:00:00Z'),
     ]
-    expect(pulsoPercha(lista).map((a) => a.id)).toEqual(['c', 'd', 'a'])
+    expect(pulsoPercha(lista).map((a) => a.id)).toEqual(['d', 'a', 'c'])
     expect(pulsoPercha(lista, 1)).toHaveLength(1)
   })
 })

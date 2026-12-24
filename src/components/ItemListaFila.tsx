@@ -17,19 +17,19 @@ export function ItemListaFila({ item: i, onComprado, onPrecio, onQuitar }: Props
   const comprado = i.pagado !== undefined
   const extras = [i.ciudad, i.local && ETIQUETA_LOCAL[i.local], i.marca && ETIQUETA_MARCA[i.marca]].filter(Boolean).join(' · ')
   return (
-    <li className="flex items-center justify-between gap-2 py-1.5">
-      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
+    <li className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+      <label className="flex min-w-0 flex-[1_1_9rem] cursor-pointer items-center gap-2">
         <input type="checkbox" className="peer sr-only" checked={comprado} onChange={(e) => onComprado(i.id, e.target.checked)}
           aria-label={`${i.nombre}: ${comprado ? 'comprado' : 'pendiente'}`} />
         <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl border-2 peer-focus-visible:ring-3 peer-focus-visible:ring-tinta/40 ${comprado ? 'border-rinde bg-rinde text-white' : 'border-borde-control bg-white'}`}>
           {comprado && <Check size={20} strokeWidth={3} />}
         </span>
         <span className="min-w-0">
-          <span className={`block truncate font-semibold ${comprado ? 'text-gris line-through' : ''}`}>{i.nombre}</span>
-          {extras && <span className="block truncate text-xs text-gris">{extras}</span>}
+          <span className={`block wrap-break-word font-semibold ${comprado ? 'text-gris line-through' : ''}`}>{i.nombre}</span>
+          {extras && <span className="block wrap-break-word text-xs text-gris">{extras}</span>}
         </span>
       </label>
-      <span className="flex shrink-0 items-center gap-1">
+      <span className="ml-auto flex shrink-0 items-center gap-1">
         <label className="flex items-center gap-1 text-sm font-semibold text-gris">
           {comprado ? 'Pagué $' : '$'}
           <Monto key={comprado ? 'pagado' : 'previsto'}

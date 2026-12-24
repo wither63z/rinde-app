@@ -12,6 +12,10 @@ export type ScanSource = 'manual' | 'ia' | 'offline'
 export type AlertStatus = 'pendiente' | 'verificado'
 
 export interface NewScan {
+  /** UUID que pone la app antes de enviar: repetir el envío con el mismo id no crea otra comparación. */
+  id?: string
+  /** Cuenta que lo guardó (null = invitado). La base rechaza el envío si lo firma otra persona. */
+  dueno?: string | null
   product_a: ProductInput
   product_b: ProductInput
   unit: Unit
@@ -27,6 +31,9 @@ export interface Scan extends NewScan {
   id: string
   created_at: string
 }
+
+/** Reporte por enviar; `id` y `dueno` cumplen lo mismo que en NewScan. */
+export type NewAlert = PriceAlertInput & Pick<NewScan, 'id' | 'dueno'>
 
 export interface PriceAlert extends PriceAlertInput {
   id: string
@@ -44,11 +51,12 @@ export interface AlertFilters {
 
 export interface RepositorioRinde {
   readonly nombre: 'mock' | 'supabase'
+  /** Repetirlo con el mismo `id` devuelve la comparación ya guardada. */
   guardarEscaneo(scan: NewScan): Promise<Scan>
   listarEscaneos(): Promise<Scan[]>
   /** Borra una comparación propia (RLS lo impone en Supabase). Rechaza si no existe, es ajena o no hay red. */
   eliminarEscaneo(id: string): Promise<void>
-  reportarAlerta(alerta: PriceAlertInput): Promise<PriceAlert>
+  reportarAlerta(alerta: NewAlert): Promise<PriceAlert>
   listarAlertas(filtros?: AlertFilters): Promise<PriceAlert[]>
   /** Retira un reporte propio que sigue pendiente. Rechaza si no existe, es ajeno, ya se verificó o no hay red. */
   eliminarAlertaPropia(id: string): Promise<void>

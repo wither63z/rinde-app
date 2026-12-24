@@ -29,11 +29,11 @@ export function resumenAhorro(scans: readonly Scan[]): ResumenAhorro {
 }
 
 function fecha(a: PriceAlert): number {
-  return Date.parse(a.verified_at ?? a.created_at)
+  return Date.parse(a.created_at)
 }
 
 /**
- * Entrada: alertas cargadas · Proceso: solo verificadas, de la más reciente a la más antigua
+ * Entrada: alertas cargadas · Proceso: solo verificadas, desde la fecha de observación más reciente
  * Salida: hasta `limite` alertas para el pulso de percha
  */
 export function pulsoPercha(alertas: readonly PriceAlert[], limite = 3): PriceAlert[] {

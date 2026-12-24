@@ -4,7 +4,7 @@ import { fetch } from 'expo/fetch'
 import * as ImagePicker from 'expo-image-picker'
 import { configuracionPublica } from '../services/configPublica'
 import { ORIGEN_OFF } from '../services/openFoodFacts'
-import type { PeticionNativa, RespuestaNativa } from '../services/transporte'
+import { DESTINO_AJENO, type PeticionNativa, type RespuestaNativa } from '../services/transporte'
 
 /** Entrada: solicitud del DOM · Proceso: limita destinos al proyecto de Rinde · Salida: HTTP serializable. */
 export async function solicitarNativo(request: PeticionNativa): Promise<RespuestaNativa> {
@@ -20,7 +20,7 @@ export async function solicitarNativo(request: PeticionNativa): Promise<Respuest
   // Open Food Facts: solo lectura de fichas (nombre y cantidad), sin datos de la persona.
   const esOff = url.origin === ORIGEN_OFF && url.pathname.startsWith('/api/v2/product/') && request.metodo === 'GET'
   if (url.protocol !== 'https:' || url.username || url.password || (!esSupabase && !esGemini && !esOff)) {
-    throw new Error('Destino de red ajeno a Rinde')
+    throw new Error(DESTINO_AJENO)
   }
   const response = await fetch(url.href, {
     method: request.metodo,

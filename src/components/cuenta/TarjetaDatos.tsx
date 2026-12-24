@@ -16,6 +16,19 @@ export function TarjetaDatos({ prefs, onCambio, onExportar, onLimpiar, mensaje }
   mensaje: string | null
 }) {
   const [confirmar, setConfirmar] = useState(false)
+  const [errorBorrado, setErrorBorrado] = useState<string | null>(null)
+  function cerrarConfirmacion() {
+    setConfirmar(false)
+    setErrorBorrado(null)
+  }
+  function intentarBorrar() {
+    try {
+      onLimpiar()
+      cerrarConfirmacion()
+    } catch (error) {
+      setErrorBorrado(error instanceof Error ? error.message : 'No se pudo completar el borrado.')
+    }
+  }
   return (
     <section className="panel-rinde space-y-4" aria-labelledby="t-datos">
       <h2 id="t-datos" className="titular flex items-center gap-2 text-lg"><Bell aria-hidden="true" size={20} /> Notificaciones y datos</h2>
@@ -35,10 +48,11 @@ export function TarjetaDatos({ prefs, onCambio, onExportar, onLimpiar, mensaje }
           <button type="button" className={`${botonSec} w-full text-oferta`} onClick={() => setConfirmar(true)}><Trash2 aria-hidden="true" size={18} /> Borrar datos de este dispositivo</button>
         ) : (
           <div role="alertdialog" aria-labelledby="conf-limpiar" className="space-y-3 border-t border-borde pt-3">
-            <p id="conf-limpiar" className="text-sm font-semibold">Se borrarán la lista de compras y los datos guardados solo en este dispositivo. Tus preferencias se mantienen. No se puede deshacer.</p>
+            <p id="conf-limpiar" className="text-sm font-semibold">Se borrarán la lista y los datos locales de todas las cuentas, incluido el historial de invitado. No se borra tu cuenta ni lo guardado en línea. Si hay datos pendientes, no se borra nada. Tus preferencias se mantienen. No se puede deshacer.</p>
+            {errorBorrado && <p role="alert" className="text-sm font-semibold text-oferta">{errorBorrado}</p>}
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" className={botonSec} onClick={() => setConfirmar(false)}>Cancelar</button>
-              <button type="button" className="min-h-11 rounded-xl bg-oferta px-3 font-semibold text-white" onClick={() => { onLimpiar(); setConfirmar(false) }}>Sí, borrar los datos</button>
+              <button type="button" className={botonSec} onClick={cerrarConfirmacion}>Cancelar</button>
+              <button type="button" className="min-h-11 rounded-xl bg-oferta px-3 font-semibold text-white" onClick={intentarBorrar}>Sí, borrar los datos</button>
             </div>
           </div>
         )}

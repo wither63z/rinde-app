@@ -1,3 +1,4 @@
+import { configuracionPublica } from '../services/configPublica'
 import { LimiteBloque } from '../components/LimiteBloque'
 import { DocumentosCuenta } from '../features/legal/Terminos'
 import { SignIn } from '@clerk/react'
@@ -47,7 +48,7 @@ function BloqueSesion({ inspector }: { inspector: boolean }) {
 }
 
 /** Cuenta: perfil y estado arriba, preferencias en el medio y datos abajo (todo local salvo la sesión). */
-export function AccountPage({ conectado, online, iaLista, onAbrirRindi, repetir }: { repetir: () => void; conectado: boolean; online: boolean; iaLista: boolean; onAbrirRindi?: () => void }) {
+export function AccountPage({ conectado, online, iaLista, onAbrirRindi, onAbrirHistorial, repetir }: { repetir: () => void; conectado: boolean; online: boolean; iaLista: boolean; onAbrirRindi?: () => void; onAbrirHistorial?: () => void }) {
   const { clerk } = useSesion()
   const { isInspector } = useAccount(supabase)
   const { prefs, cambiar } = usePreferencias()
@@ -78,7 +79,10 @@ export function AccountPage({ conectado, online, iaLista, onAbrirRindi, repetir 
     <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
       {/* Dos columnas apiladas en PC (sin huecos); en móvil `contents` + order conserva: sesión → compras → apariencia → ayuda → técnico. */}
       <div className="contents lg:flex lg:flex-col lg:gap-6">
-        <div className="order-1 min-w-0"><LimiteBloque nombre="tu sesión"><BloqueSesion inspector={isInspector} /></LimiteBloque></div>
+        <div className="order-1 min-w-0 space-y-3">
+          {onAbrirHistorial && <button type="button" className="boton-rinde w-full" onClick={onAbrirHistorial}>Ver historial</button>}
+          <LimiteBloque nombre="tu sesión"><BloqueSesion inspector={isInspector} /></LimiteBloque>
+        </div>
         <div className="order-3 min-w-0"><LimiteBloque nombre="la apariencia"><TarjetaApariencia prefs={prefs} onCambio={cambiar} /></LimiteBloque></div>
         {onAbrirRindi && <div className="order-4 min-w-0"><LimiteBloque nombre="la ayuda"><TarjetaAyuda repetir={repetir} onAbrirRindi={onAbrirRindi} /></LimiteBloque></div>}
       </div>
@@ -88,6 +92,7 @@ export function AccountPage({ conectado, online, iaLista, onAbrirRindi, repetir 
       </div>
       <div className="order-6 lg:col-span-2"><LimiteBloque nombre="tus datos"><TarjetaDatos prefs={prefs} onCambio={cambiar} onExportar={(f) => void exportar(f)} onLimpiar={limpiar} mensaje={mensaje} /></LimiteBloque></div>
       <LimiteBloque nombre="los documentos"><DocumentosCuenta /></LimiteBloque>
+      <p className="order-8 text-center text-sm text-gris lg:col-span-2">Rinde v{configuracionPublica.version}</p>
     </div>
   )
 }
