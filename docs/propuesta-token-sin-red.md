@@ -1,6 +1,6 @@
-# Propuesta para Dot: historial vacío cuando el token no llega por la red
+# Historial vacío cuando el token no llega por la red
 
-Estado: **propuesta, sin implementar** (24/12/2026). Toca el puente de la sesión (`src/services/tokenSesion.ts`), así que se coordina con Dot antes de cambiarlo.
+Estado: **implementado en el PR #74** (24/12/2026), con la prueba de abajo. Revisado: `geminiRinde.ts`, `guiaRindi.ts` y el cliente de datos ya tratan un error de red dentro de su `try`. Falta comprobar en un teléfono real qué devuelve Clerk al pedir el token sin red.
 
 ## Lo que pasa hoy (reproducido con red y cuentas ficticias)
 

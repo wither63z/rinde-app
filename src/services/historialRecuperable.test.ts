@@ -3,6 +3,7 @@ import { crearRedFicticia } from '../../tests/apoyo/redFicticia'
 import type { Scan } from '../types/repositorio'
 import { CLAVE_LOCAL } from './repositorioMock'
 import { obtenerRepositorio } from './repositorio'
+import { registrarToken, tokenSesion } from './tokenSesion'
 
 vi.mock('./configPublica', () => ({
   configuracionPublica: { mock: false, supabaseUrl: 'https://base.example', supabaseAnon: 'prueba-ficticia' },
@@ -67,5 +68,18 @@ describe('fallo pasajero de red con la sesión de Ana', () => {
     })
     const lista = await historial().catch(() => [])
     expect(ids(lista)).not.toContain('beto-local')
+  })
+})
+
+describe('pedir el token falla', () => {
+  it('si pedir el token también falla por red, Ana ve su copia y no un historial vacío', async () => {
+    mundo.red = 'sin red'
+    registrarToken(async () => { throw new TypeError('Failed to fetch') })
+    expect(ids(await historial())).toEqual(['ana-local'])
+  })
+
+  it('un fallo que no es de red sigue contando como sin sesión', async () => {
+    registrarToken(async () => { throw new Error('sesión vencida') })
+    await expect(tokenSesion()).resolves.toBeNull()
   })
 })
