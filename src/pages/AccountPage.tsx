@@ -47,7 +47,7 @@ function BloqueSesion({ inspector }: { inspector: boolean }) {
 }
 
 /** Cuenta: perfil y estado arriba, preferencias en el medio y datos abajo (todo local salvo la sesión). */
-export function AccountPage({ conectado, online, iaLista, onAbrirRindi, repetir }: { repetir: () => void; conectado: boolean; online: boolean; iaLista: boolean; onAbrirRindi?: () => void }) {
+export function AccountPage({ conectado, online, iaLista, onAbrirRindi, onAbrirHistorial, repetir }: { repetir: () => void; conectado: boolean; online: boolean; iaLista: boolean; onAbrirRindi?: () => void; onAbrirHistorial?: () => void }) {
   const { clerk } = useSesion()
   const { isInspector } = useAccount(supabase)
   const { prefs, cambiar } = usePreferencias()
@@ -78,7 +78,10 @@ export function AccountPage({ conectado, online, iaLista, onAbrirRindi, repetir 
     <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
       {/* Dos columnas apiladas en PC (sin huecos); en móvil `contents` + order conserva: sesión → compras → apariencia → ayuda → técnico. */}
       <div className="contents lg:flex lg:flex-col lg:gap-6">
-        <div className="order-1 min-w-0"><LimiteBloque nombre="tu sesión"><BloqueSesion inspector={isInspector} /></LimiteBloque></div>
+        <div className="order-1 min-w-0 space-y-3">
+          {onAbrirHistorial && <button type="button" className="boton-rinde w-full" onClick={onAbrirHistorial}>Ver historial</button>}
+          <LimiteBloque nombre="tu sesión"><BloqueSesion inspector={isInspector} /></LimiteBloque>
+        </div>
         <div className="order-3 min-w-0"><LimiteBloque nombre="la apariencia"><TarjetaApariencia prefs={prefs} onCambio={cambiar} /></LimiteBloque></div>
         {onAbrirRindi && <div className="order-4 min-w-0"><LimiteBloque nombre="la ayuda"><TarjetaAyuda repetir={repetir} onAbrirRindi={onAbrirRindi} /></LimiteBloque></div>}
       </div>
