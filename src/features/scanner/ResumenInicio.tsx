@@ -4,13 +4,14 @@ import { TIPO_ALERTA } from '../../lib/etiquetas'
 import ChevronRight from 'lucide-react/icons/chevron-right'
 import PiggyBank from 'lucide-react/icons/piggy-bank'
 import { dinero } from '../../lib/formato'
+import { frescura } from '../../lib/frescuraPrecio'
 import { pulsoPercha, resumenAhorro } from '../../lib/resumenInicio'
 import type { ReactNode } from 'react'
 import { modulosActivos, type IdModulo } from '../../services/featureRegistry'
 import { BloqueLista } from './BloqueLista'
 import type { DatosInicio } from './useDatosInicio'
 
-const tarjeta = 'rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)]'
+const tarjeta = 'min-w-0 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_var(--color-borde)]'
 
 type PropsBloque = { datos: DatosInicio; onAbrirRadar?: () => void }
 
@@ -22,7 +23,11 @@ function TuAhorroReal({ datos }: PropsBloque) {
         <h3 id="tu-ahorro" className="flex items-center gap-2 titular text-lg">
           <PiggyBank aria-hidden="true" size={20} className="text-rinde" /> Ahorro estimado
         </h3>
-        {ahorro.duelos === 0 ? (
+        {datos.cargaScans === 'cargando' && ahorro.duelos === 0 ? (
+          <p className="mt-2 text-sm text-gris">Cargando tus comparaciones…</p>
+        ) : datos.cargaScans === 'error' ? (
+          <p role="status" className="mt-2 text-sm text-gris">No se pudo consultar tu ahorro.</p>
+        ) : ahorro.duelos === 0 ? (
           <p className="mt-2 text-sm text-gris">Guarda una comparación para ver cuánto podrías ahorrar.</p>
         ) : (
           <>
@@ -37,32 +42,47 @@ function TuAhorroReal({ datos }: PropsBloque) {
   )
 }
 
-/** «Alertas de otros compradores»: alertas verificadas recientes (ejemplos ficticios sin sesión o en mock). */
+/** «Alertas de otros compradores»: reportes verificados; los ejemplos solo aparecen en el modo de prueba. */
 function PulsoPercha({ datos, onAbrirRadar }: PropsBloque) {
   const pulso = pulsoPercha(datos.alertasPulso)
   return (
       <section aria-labelledby="pulso-percha" className={tarjeta}>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 id="pulso-percha" className="flex items-center gap-2 titular text-lg">
             <Activity aria-hidden="true" size={20} className="text-oferta" /> Alertas de otros compradores
           </h3>
-          {datos.esDemo && pulso.length > 0 && <span className="rounded-md bg-niebla px-2 py-0.5 text-xs font-semibold text-gris">Ejemplos ficticios</span>}
+          {datos.origenPulso !== 'real' && pulso.length > 0 && (
+            <span className="rounded-md bg-niebla px-2 py-0.5 text-xs font-semibold text-gris">
+              {datos.origenPulso === 'ejemplos' ? 'Ejemplos ficticios' : 'Datos de prueba'}
+            </span>
+          )}
         </div>
-        {pulso.length === 0 ? (
+        {datos.cargaAlertas === 'cargando' && pulso.length === 0 ? (
+          <p className="mt-2 text-sm text-gris">Cargando alertas…</p>
+        ) : datos.cargaAlertas === 'error' ? (
+          <p role="status" className="mt-2 text-sm text-gris">No se pudieron consultar las alertas.</p>
+        ) : pulso.length === 0 ? (
           <p className="mt-2 text-sm text-gris">Todavía no hay alertas confirmadas.</p>
         ) : (
           <ul className="mt-2 divide-y divide-borde">
-            {pulso.map((a) => (
-              <li key={a.id}>
-                <button type="button" onClick={onAbrirRadar} className="flex min-h-11 w-full items-center justify-between gap-2 py-1.5 text-left">
+            {pulso.map((a) => {
+              const fecha = frescura(a.created_at)
+              return (
+                <li key={a.id}>
+                  <button type="button" onClick={onAbrirRadar} className="flex min-h-11 w-full items-center justify-between gap-2 py-1.5 text-left">
                   <span className="min-w-0">
-                    <span className="block truncate font-semibold">{a.product_name}</span>
+                    <span className="block break-words font-semibold">{a.product_name}</span>
                     <span className={`text-xs font-semibold ${a.alert_type === 'oferta_real' ? 'text-rinde' : a.alert_type === 'reduflacion' ? 'text-aviso' : 'text-oferta'}`}>{TIPO_ALERTA[a.alert_type]}</span>
+                    <span className="block break-words text-xs text-gris">
+                      {a.store_name ?? 'Local no indicado'} · {fecha.texto}
+                    </span>
+                    {fecha.vencido && <span className="block text-xs font-semibold text-aviso">Revisa el precio en la tienda.</span>}
                   </span>
                   <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-gris" />
-                </button>
-              </li>
-            ))}
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         )}
         {onAbrirRadar && (

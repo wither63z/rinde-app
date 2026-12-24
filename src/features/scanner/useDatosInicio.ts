@@ -1,45 +1,83 @@
-import { useCallback, useEffect, useState } from 'react'
-import { demoAlerts } from '../../data/demoAlerts'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { obtenerRepositorio } from '../../services/repositorio'
+import { duenoActual } from '../../services/duenoSesion'
 import type { PriceAlert, Scan } from '../../types/repositorio'
 import { useSesion } from '../../contextos/sesion'
 
+type Carga = 'cargando' | 'lista' | 'error'
+
 export interface DatosInicio {
+  /** Identifica el contexto de las lecturas; un resultado anterior no pertenece a otra cuenta. */
+  sesion: string
   scans: Scan[]
-  /** Alertas verificadas cargadas del repositorio (para detectar reduflación). */
+  /** Alertas verificadas sin los ejemplos ficticios, para detectar reduflación. */
   alertas: PriceAlert[]
-  /** Alertas para el pulso: las reales o, sin sesión o en modo mock, los ejemplos ficticios. */
   alertasPulso: PriceAlert[]
-  esDemo: boolean
+  origenPulso: 'real' | 'prueba' | 'ejemplos'
+  cargaScans: Carga
+  cargaAlertas: Carga
   cargando: boolean
   recargar: () => Promise<void>
 }
 
-/**
- * Entrada: sesión actual · Proceso: carga duelos y alertas verificadas con obtenerRepositorio()
- * Salida: datos para el escáner (ahorro, pulso y detección de reduflación) y una función para recargar
- */
+type Lecturas = Pick<DatosInicio, 'sesion' | 'scans' | 'alertas' | 'cargaScans' | 'cargaAlertas'>
+const vacio = (sesion: string): Lecturas => ({
+  sesion, scans: [], alertas: [], cargaScans: 'cargando', cargaAlertas: 'cargando',
+})
+
+/** Cada consulta publica su resultado sin esperar a la otra; solo la sesión y petición vigentes pueden publicarlo. */
 export function useDatosInicio(): DatosInicio {
-  const { usuario } = useSesion()
-  const [scans, setScans] = useState<Scan[]>([])
-  const [alertas, setAlertas] = useState<PriceAlert[]>([])
-  const [cargando, setCargando] = useState(true)
+  const contexto = useSesion()
+  const dueno = contexto.usuario?.id ?? (contexto.sinComprobar ? duenoActual() : null)
+  const sesion = JSON.stringify([dueno, contexto.cargando])
+  const [lecturas, setLecturas] = useState(() => vacio(sesion))
+  const actual = lecturas.sesion === sesion ? lecturas : vacio(sesion)
+  if (actual !== lecturas) setLecturas(actual)
+  const vigente = useRef<{ sesion: string; peticion: number } | null>(null)
+
+  // Antes de pintar una nueva cuenta: no dejar visibles datos de la anterior ni permitir que sus promesas escriban.
+  useLayoutEffect(() => {
+    const actual = { sesion, peticion: 0 }
+    vigente.current = actual
+    return () => { if (vigente.current === actual) vigente.current = null }
+  }, [sesion])
 
   const recargar = useCallback(async () => {
-    const repo = obtenerRepositorio()
-    const [s, a] = await Promise.allSettled([repo.listarEscaneos(), repo.listarAlertas({ status: 'verificado' })])
-    setScans(s.status === 'fulfilled' ? s.value : [])
-    setAlertas(a.status === 'fulfilled' ? a.value : [])
-    setCargando(false)
-  }, [])
+    const actual = vigente.current
+    if (!actual || actual.sesion !== sesion || contexto.cargando) return
+    const peticion = ++actual.peticion
+    const publicar = (cambio: Partial<Lecturas>) => {
+      if (vigente.current !== actual || actual.peticion !== peticion) return
+      // Comprobar también al aplicar el estado por si React encoló la actualización.
+      setLecturas(previa => vigente.current === actual && actual.peticion === peticion
+        ? { ...(previa.sesion === sesion ? previa : vacio(sesion)), ...cambio }
+        : previa)
+    }
+    publicar({ cargaScans: 'cargando', cargaAlertas: 'cargando' })
+    await Promise.all([
+      Promise.resolve().then(() => obtenerRepositorio().listarEscaneos()).then(
+        scans => publicar({ scans, cargaScans: 'lista' }),
+        () => publicar({ scans: [], cargaScans: 'error' }),
+      ),
+      Promise.resolve().then(() => obtenerRepositorio().listarAlertas({ status: 'verificado' })).then(
+        alertas => publicar({ alertas, cargaAlertas: 'lista' }),
+        () => publicar({ alertas: [], cargaAlertas: 'error' }),
+      ),
+    ])
+  }, [sesion, contexto.cargando])
 
-  useEffect(() => {
-    let vigente = true
-    void recargar().catch(() => vigente && setCargando(false))
-    return () => { vigente = false }
-  }, [recargar, usuario?.id])
+  useEffect(() => { void recargar() }, [recargar])
 
-  const esDemo = !usuario || obtenerRepositorio().nombre === 'mock'
-  const alertasPulso = esDemo && alertas.length === 0 ? demoAlerts() : alertas
-  return { scans, alertas, alertasPulso, esDemo, cargando, recargar }
+  // Aunque aún no haya corrido el efecto, no devolver lecturas de otra cuenta.
+  const esEjemplo = (a: PriceAlert) => /^demo-alert-[1-4]$/.test(a.id)
+  const alertas = actual.alertas.filter(a => !esEjemplo(a))
+  const mock = obtenerRepositorio().nombre === 'mock'
+  const ejemplos = mock && alertas.length === 0 ? actual.alertas.filter(esEjemplo) : []
+  const alertasPulso = ejemplos.length ? ejemplos : alertas
+  return {
+    ...actual, alertas, alertasPulso,
+    origenPulso: ejemplos.length ? 'ejemplos' : mock ? 'prueba' : 'real',
+    cargando: actual.cargaScans === 'cargando' || actual.cargaAlertas === 'cargando',
+    recargar,
+  }
 }
