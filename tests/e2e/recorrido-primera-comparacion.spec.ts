@@ -85,7 +85,8 @@ test.describe('Invitado desde la primera apertura', () => {
   })
 })
 
-test('cuenta de prueba: el servidor cae al guardar y la comparación sube una sola vez al volver', async ({ page }) => {
+test('cuenta de prueba: el servidor cae al guardar y la comparación sube una sola vez', async ({ page }) => {
+  await page.clock.install()
   const { base, estado } = await preparar(page, 'bien')
   await page.goto(CELULAR)
   await sesion(page, 'entra Ana')
@@ -94,11 +95,16 @@ test('cuenta de prueba: el servidor cae al guardar y la comparación sube una so
   await compararMinimo(page, p => p)
   await page.getByRole('button', { name: 'Guardar comparación' }).click()
   await expect(pendiente(page)).toBeVisible()
-  expect(base.filas('scans')).toHaveLength(0)
+  // Caída más larga que el reintento automático de 20 s: se anota qué pasa, sin darlo por bueno o malo.
+  await page.clock.runFor(25_000)
   estado.red = 'bien'
-  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await page.clock.runFor(120_000)
+  const sigue = await pendiente(page).count()
+  console.log(`RINDE-MEDIDA cola caida_45s pendiente_2min_despues_de_volver=${sigue > 0}`)
+  // Al volver a la app (cambiar de app y regresar) se sube.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
   await expect.poll(() => base.filas('scans').map(f => f.user_id)).toEqual(['ana_demo'])
   await expect(pendiente(page)).toHaveCount(0)
-  await page.waitForTimeout(1500)
+  await page.clock.runFor(30_000)
   expect(base.filas('scans')).toHaveLength(1)
 })

@@ -40,7 +40,13 @@ export async function limitar(page: Page, perfil: Perfil): Promise<CDPSession> {
 
 /** Entrada: título que indica que la pantalla sirve · Salida: tiempos (ms desde la navegación) y bytes. */
 export async function leerCarga(page: Page, titulo: string) {
-  await expect(page.getByRole('heading', { name: titulo, exact: true })).toBeVisible({ timeout: 120_000 })
+  try {
+    await expect(page.getByRole('heading', { name: titulo, exact: true })).toBeVisible({ timeout: 120_000 })
+  } catch (error) {
+    const texto = await page.evaluate(() => document.body?.innerText.slice(0, 300) ?? '(sin body)').catch(String)
+    console.log(`RINDE-MEDIDA diagnostico url=${page.url()} texto=${JSON.stringify(texto)}`)
+    throw error
+  }
   return page.evaluate((titulo) => {
     const r = (window as unknown as { __rinde: { largas: number[]; titulos: Record<string, number> } }).__rinde
     const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming

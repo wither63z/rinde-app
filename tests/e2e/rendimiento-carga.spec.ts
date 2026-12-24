@@ -24,6 +24,7 @@ for (const perfil of PERFILES) {
       const contexto = await browser.newContext({ ...devices['Pixel 7'], baseURL: 'http://127.0.0.1:4175', serviceWorkers: 'block' })
       const page = await contexto.newPage()
       await page.route('**/api/gemini/boletin', r => r.fulfill({ json: { notas: [] } }))
+      page.on('pageerror', e => console.log(`RINDE-MEDIDA error-de-pagina ${e.message}`))
       await page.addInitScript(sensores)
       await limitar(page, perfil)
 
