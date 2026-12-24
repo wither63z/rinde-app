@@ -1,11 +1,12 @@
 import { productInputSchema } from '../schemas/rinde.schemas'
 import { aUnidadBase, sonComparables, unidadBase } from '../lib/unidadesEcuador'
 import { evaluarAfiliacion, type Par } from './afiliacion'
-import { leerCantidad, leerCantidadMedida } from '../lib/decimal'
+import { leerCantidad } from '../lib/decimal'
+import { leerCantidadEtiqueta } from '../lib/cantidadEtiqueta'
 
 export type Datos = { product_name?: string; price?: number; quantity?: number }
 export type Base = 'contenido' | 'usos' | 'dias' | 'peso'
-export type Rendimiento = { base: Base; A: string; B: string }
+export type Rendimiento = { base: Base; A: string | number; B: string | number }
 export const SIN_RENDIMIENTO: Rendimiento = { base: 'contenido', A: '', B: '' }
 
 export const aerosol = (p: Datos) => /\b(spray|aerosol)\b/i.test(p.product_name ?? '')
@@ -34,7 +35,7 @@ export function estimar(a: Datos, b: Datos, ajustes: Par, r: Rendimiento) {
   if (!valida(a, 'A') || !valida(b, 'B')) return null
   const unidad = r.base === 'peso' ? 'g' : r.base === 'dias' ? 'unidades' : 'usos'
   const cantidad = (p: Datos, lado: 'A' | 'B') => {
-    if (r.base === 'peso') return gramos(p, ajustes[lado]) ?? leerCantidadMedida(r[lado])
+    if (r.base === 'peso') return gramos(p, ajustes[lado]) ?? leerCantidadEtiqueta(r[lado], 'g')
     const n = leerCantidad(r[lado])
     return r.base === 'dias' && !Number.isSafeInteger(n) ? NaN : n
   }

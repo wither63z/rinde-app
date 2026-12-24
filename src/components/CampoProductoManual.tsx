@@ -1,8 +1,10 @@
 import { Decimal } from './Decimal'
-import { leerCantidadSegunUnidad, leerMonto, separadorMedida } from '../lib/decimal'
+import { leerMonto, separadorMedida } from '../lib/decimal'
 import type { UseFormRegister } from 'react-hook-form'
 import type { Ajuste as Ajustes } from './afiliacion'
-import type { ManualCompareInput } from '../schemas/rinde.schemas'
+import type { EntradaManual } from './cantidadManual'
+import { opcionesCantidad } from '../lib/cantidadEtiqueta'
+import { ConfirmarCantidad } from './ConfirmarCantidad'
 import { ControlesDuelo } from './ControlesDuelo'
 import { numero } from '../lib/formato'
 import { ETIQUETA_UNIDAD_LOCAL } from '../lib/unidadesEcuador'
@@ -12,11 +14,12 @@ const etiqueta = 'block min-w-0 text-sm font-semibold'
 
 interface Props {
   clave: 'productA' | 'productB'
+  entrada?: string | number
   cantidad?: number
   abrirAjustes?: boolean
   onCantidad: (cantidad: number) => void
   onSumar: (clave: 'productA' | 'productB', centavos: number) => void
-  register: UseFormRegister<ManualCompareInput>
+  register: UseFormRegister<EntradaManual>
   errores: { product_name?: string; price?: string; quantity?: string; unit?: string }
   ajustes: Ajustes
   onAjustes: (a: Ajustes) => void
@@ -25,8 +28,10 @@ interface Props {
 }
 
 /** Un producto de Manual: nombre, precio, cantidad y controles de unidad local, IVA y promo. */
-export function CampoProductoManual({ clave, register, cantidad, abrirAjustes, onCantidad, onSumar, errores, ajustes, onAjustes, costo }: Props) {
+export function CampoProductoManual({ clave, register, entrada, cantidad, abrirAjustes, onCantidad, onSumar, errores, ajustes, onAjustes, costo }: Props) {
   const letra = clave === 'productA' ? 'A' : 'B'
+  const opciones = opcionesCantidad(entrada, ajustes.unidad)
+  const errorCantidad = !opciones && !(typeof cantidad === 'number' && Number.isFinite(cantidad) && cantidad > 0) ? errores.quantity : undefined
   return (
     <fieldset className="panel-rinde min-w-0 space-y-3">
       <legend className="sr-only">Producto {letra}</legend>
@@ -49,13 +54,14 @@ export function CampoProductoManual({ clave, register, cantidad, abrirAjustes, o
         <label className={etiqueta}>
           Cantidad
           <Decimal className={inputManual}
-            aria-describedby={`medida-${letra}`} aria-invalid={Boolean(errores.quantity)}
-            {...register(`${clave}.quantity`, { setValueAs: v => leerCantidadSegunUnidad(v, ajustes.unidad) })} />
-          {errores.quantity && <span className="text-aviso">{errores.quantity}</span>}
+            aria-describedby={opciones ? `confirmar-${letra}` : `medida-${letra}`} aria-invalid={Boolean(opciones || errorCantidad)}
+            {...register(`${clave}.quantity`)} />
+          {errorCantidad && <span className="text-aviso">{errorCantidad}</span>}
         </label>
       </div>
       <p id={`medida-${letra}`} className="sr-only">{separadorMedida}</p>
-      {typeof cantidad === 'number' && Number.isFinite(cantidad) && cantidad > 0 && !Number.isInteger(cantidad) && (
+      {opciones && <ConfirmarCantidad opciones={opciones} unidad={ajustes.unidad} id={`confirmar-${letra}`} elegir={onCantidad} />}
+      {!opciones && typeof cantidad === 'number' && Number.isFinite(cantidad) && cantidad > 0 && !Number.isInteger(cantidad) && (
         <p className="text-sm text-tinta">Cantidad leída: {numero(cantidad, 12)} {ETIQUETA_UNIDAD_LOCAL[ajustes.unidad]}. Escribe los miles sin punto ni coma.</p>
       )}
       <label className={etiqueta}>

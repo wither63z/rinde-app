@@ -54,7 +54,7 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | --- | --- |
 | `LimiteBloque`, `LimitePestana` | Aíslan los fallos |
 | `Skeleton`, `SkeletonSesion` | Siluetas mientras carga |
-| `ManualCompareForm`, `CampoProductoManual`, `GuardarManual` | Formulario de Manual |
+| `ManualCompareForm`, `CampoProductoManual`, `GuardarManual`, `cantidadManual`, `ConfirmarCantidad` | Formulario de Manual y confirmación de cantidades |
 | `ControlesDuelo`, `Decimal`, `categoryLabels` | Unidad, IVA y promo; teclado decimal; nombres de categorías |
 | `ResultadoComparacion`, `afiliacion` | Veredicto y descuento de afiliado |
 | `CompararRendimiento`, `rendimiento`, `FechasEnvases`, `fechasRendimiento` | Comparar por usos o por días que dura |
@@ -105,7 +105,7 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | `buscarAyuda`, `filtroGuia` | Respuestas rápidas y filtro de consultas |
 | `buscarPorCodigo`, `busquedaAproximada`, `normalizeText`, `textoNormal`, `nombresManual` | Códigos, búsquedas y nombres |
 | `imagen`, `hashImagen`, `tarjetaCompartir` | Preparar fotos y la tarjeta para compartir |
-| `formato`, `decimal`, `etiquetas`, `sesionGuardada` | Dinero, coma decimal, textos visibles y sesión previa |
+| `formato`, `decimal`, `cantidadEtiqueta`, `etiquetas`, `sesionGuardada` | Dinero, coma decimal, textos visibles y sesión previa |
 | `ayudaRinde`, `ayudaRindeMas`, `boletinLocal`, `demoAlerts`, `offlineComparisons` | Textos de ayuda, consejos y ejemplos ficticios |
 
 ## `schemas/` y `types/` · forma de los datos
