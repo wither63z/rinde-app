@@ -64,6 +64,28 @@ git tag v2.3.0
 git push origin v2.3.0
 ```
 
+## Firma propia de la APK
+
+Sin configurar nada, la APK sale con la firma de depuración, como hasta ahora. Con estas cuatro variables, `scripts/firmar-apk.mjs` la firma con la clave de Rinde y comprueba la firma. Si falta alguna de las cuatro, se detiene.
+
+| Secreto de GitHub Actions | Contenido |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | El archivo de claves en base64 |
+| `ANDROID_KEYSTORE_PASS` | Contraseña del archivo |
+| `ANDROID_KEY_ALIAS` | Nombre de la clave, por ejemplo `rinde` |
+| `ANDROID_KEY_PASS` | Contraseña de la clave |
+
+Crear la clave una sola vez, fuera del repositorio. `keytool` pide las contraseñas:
+
+```bash
+keytool -genkeypair -v -keystore rinde.keystore -alias rinde -keyalg RSA -keysize 4096 -validity 10000
+base64 -w 0 rinde.keystore > rinde.keystore.txt
+```
+
+Copiar los valores en GitHub: Settings, Secrets and variables, Actions. Borrar el `.txt` y guardar el archivo y las contraseñas en dos lugares seguros: **si se pierden, no se podrá actualizar la app instalada**.
+
+**El primer cambio de firma obliga a desinstalar** la APK anterior, y eso borra lo guardado en el teléfono. Avisarlo en las notas de esa versión y pedir que inicien sesión y suban lo pendiente antes. Las APK de la web y de Releases deben usar la misma clave.
+
 ## Comprobar
 
 - <https://rinde.rinde-ec.workers.dev/?tema=blanco>, y también `cielo`, `turquesa` y `mandarina`.

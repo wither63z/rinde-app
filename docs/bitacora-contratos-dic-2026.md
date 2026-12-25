@@ -78,6 +78,13 @@ Pendientes de copiar a la Bitácora de MASTER_SPEC_RINDE. Autor: Claude (pedido 
 - Un fallo inesperado (p. ej. Supabase caído) responde 503 `{ error }` con CORS; antes salía el error de Cloudflare. La ruta desconocida responde 404 en JSON.
 - Cada petición deja un registro `{ evento: 'peticion', ruta, metodo, estado, ms }`, sin cuerpos, tokens ni datos de usuarios.
 
+## 10. Fotos de etiquetas en Storage (24/12/2026)
+
+- **Contrato:** `subirFotoEtiqueta(foto)` de `src/types/repositorio.ts` deja de lanzar `NoImplementadoError` y devuelve la ruta `<cuenta>/<id>.jpg`. En modo de prueba devuelve `mock/<id>.jpg`. Sin red **rechaza**: una ruta ficticia no debe acabar en un escaneo real. No cambia el SQL.
+- **Transporte:** `PeticionNativa` suma `cuerpoBase64?: string` para cuerpos de imagen. El puente nativo todavía no lo lee.
+- **Clave local nueva:** `rinde:salud:v1` (`src/schemas/salud.schemas.ts`), máximo 30 eventos. No sale del teléfono.
+- **Sin probar:** una subida contra Supabase real.
+
 ## 11. Contenido de un envase en los duelos guardados (24/12/2026)
 
 - **Contrato:** `product_a` y `product_b` de `NewScan` pasan a `ProductoCompra` (`src/schemas/rinde.schemas.ts`): `ProductInput` con `package_quantity?` opcional, el contenido de un envase en la unidad base. `quantity` y `price` siguen siendo los de toda la compra con su promoción (un 3×2 de 200 g guarda 600 g y el precio pagado), así el costo por unidad es el efectivo.

@@ -63,7 +63,7 @@ export interface RepositorioRinde {
   eliminarAlertaPropia(id: string): Promise<void>
   /** Solo inspectores (RLS lo impone en Supabase). */
   verificarAlerta(id: string): Promise<PriceAlert>
-  /** Reservado: subir foto de etiqueta (≤800 px JPEG) y devolver su ruta en Storage. */
+  /** Prepara la foto (≤ 800 px, JPEG, sin EXIF), la sube y devuelve su ruta para `photo_paths`. Rechaza sin sesión o sin red. */
   subirFotoEtiqueta(foto: Blob): Promise<string>
 }
 

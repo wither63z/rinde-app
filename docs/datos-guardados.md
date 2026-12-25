@@ -18,6 +18,7 @@ Cada dato lo maneja el archivo indicado. Para cambiar uno, toca ese archivo y na
 | `rinde:lecturas:v1` | Lecturas recientes de la IA, para no repetirlas | `services/cacheLecturas.ts` |
 | `rinde:off:v1` | Fichas de Open Food Facts | `services/cacheFichasOff.ts` |
 | `rinde:cuota:v1` | Lecturas de IA que quedan en la hora | `services/cuotaIa.ts` |
+| `rinde:salud:v1` | Últimos 30 fallos de pantalla y ahorros de red, sin datos personales | `services/registroSalud.ts` |
 | `rinde:fechas:v2:…` | Fechas de apertura y fin de un envase | `components/fechasRendimiento.ts` |
 | `rinde:mis-reportes:v1` | Reportes enviados desde este teléfono | `components/radar/misReportesLocal.ts` |
 | `rinde:alertas_descartadas:v1` | Alertas marcadas «Ya no es así» | `services/alertasDescartadas.ts` |
@@ -58,6 +59,8 @@ El `id` de `scans` y `price_alerts` lo pone la app; las APK anteriores lo dejan 
 | `scans` | Comparaciones guardadas | Cada persona, las suyas |
 | `price_alerts` | Reportes del Radar | Los verificados; los propios; el rol `inspector`, todos |
 | `gemini_usage` | Lecturas de IA usadas por hora | Solo mediante funciones de la base |
+
+Las fotos de etiquetas van al depósito `label-photos` de Supabase Storage, como `<cuenta>/<id>.jpg`: hasta 800 px, 2 MB y sin ubicación ni otros datos EXIF. El envío está en `services/storageFotos.ts`; todavía ninguna pantalla lo usa.
 
 Los permisos exactos están en las migraciones, y se prueban con `bash supabase/pruebas/ejecutar.sh`.
 

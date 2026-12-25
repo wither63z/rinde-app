@@ -7,7 +7,6 @@ import { almacen, leerJson, respaldar, soloValidos } from './almacenLocal'
 import { nuevoId } from '../lib/nuevoId'
 import { matchesSearch } from '../lib/normalizeText'
 import {
-  NoImplementadoError,
   type AlertFilters,
   type NewAlert,
   type NewScan,
@@ -122,7 +121,8 @@ export function crearRepositorioMock({ persistir = true, demo = false, clave = C
     },
 
     async subirFotoEtiqueta() {
-      throw new NoImplementadoError('subirFotoEtiqueta (mock)')
+      // La foto no se guarda: solo hace falta una ruta con la misma forma.
+      return `mock/${nuevoId()}.jpg`
     },
   }
 }

@@ -7,7 +7,7 @@ export const FIRMA = 'Calculado con Rinde'
 export interface ContenidoTarjeta { etiqueta: string; titular: string; detalle: string; acento: string }
 
 const pct = (n: number) => `${Math.round(n * 10) / 10}`.replace('.', ',')
-const corto = (t: string, max = 38) => (t.length <= max ? t : `${t.slice(0, max - 1).trimEnd()}…`)
+export const corto = (t: string, max = 38) => (t.length <= max ? t : `${t.slice(0, max - 1).trimEnd()}…`)
 
 /** Entrada: nombres, ganador y ahorro del duelo · Salida: textos de la tarjeta (nunca calcula: usa el resultado del motor). */
 export function contenidoDuelo(nombreA: string, nombreB: string, ganador: Winner, ahorroPercent: number): ContenidoTarjeta {
@@ -27,7 +27,7 @@ export function contenidoAlerta(producto: string, hallazgo: string, local: strin
 /** Texto plano equivalente, para copiar cuando no se puede compartir la imagen. */
 export const textoTarjeta = (c: ContenidoTarjeta) => `${c.titular}. ${c.detalle} ${FIRMA}.`
 
-type Lienzo = Pick<CanvasRenderingContext2D, 'fillRect' | 'fillText'> & { fillStyle: unknown; font: string }
+export type Lienzo = Pick<CanvasRenderingContext2D, 'fillRect' | 'fillText'> & { fillStyle: unknown; font: string }
 
 /**
  * Entrada: contexto 2D de un canvas de 800x500 y el contenido

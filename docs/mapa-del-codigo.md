@@ -90,7 +90,9 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | `guiaRindi`, `abrirRindi` | Consultas a Rindi y abrirlo desde otra pantalla |
 | `boletinRadar`, `boletinVistos`, `alertasDescartadas`, `visitaRadar` | Noticias y lo ya visto en el Radar |
 | `listaLocal`, `borradorManual`, `codigosLocales`, `historialPreciosLocal`, `preferenciasLocal`, `onboardingLocal` | Datos del teléfono |
-| `openFoodFacts`, `cacheFichasOff`, `lectorBarras` | Productos por código de barras |
+| `registroSalud` | Fallos de pantalla y lecturas ahorradas, solo en el teléfono |
+| `openFoodFacts`, `cacheFichasOff`, `lectorBarras` | Productos por código de barras, en foto o con la cámara en vivo |
+| `storageFotos` | Subir la foto de una etiqueta a Supabase Storage |
 | `tokenSesion`, `transporte` | Firma y envío de las peticiones |
 | `compartirImagen`, `descargas`, `vibracion` | Compartir, descargar y vibrar |
 
@@ -106,8 +108,9 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | `radar`, `radarNotificaciones`, `deduplicarAlertas`, `frescuraPrecio`, `rotarBoletin` | Resumen, avisos, repetidos y antigüedad |
 | `fechaNoticia` | Día de una noticia en la zona de quien lee, nunca futuro |
 | `buscarAyuda`, `filtroGuia` | Respuestas rápidas y filtro de consultas |
-| `buscarPorCodigo`, `busquedaAproximada`, `normalizeText`, `textoNormal`, `nombresManual` | Códigos, búsquedas y nombres |
-| `imagen`, `hashImagen`, `tarjetaCompartir` | Preparar fotos y la tarjeta para compartir |
+| `buscarPorCodigo`, `codigoUpcE`, `busquedaAproximada`, `normalizeText`, `textoNormal`, `nombresManual` | Códigos, búsquedas y nombres |
+| `imagen`, `fotoEvidencia`, `hashImagen` | Preparar fotos para la IA y como evidencia sin ubicación |
+| `tarjetaCompartir`, `tarjetaLista` | Dibujar el resultado y el recibo de la lista para compartir |
 | `formato`, `decimal`, `cantidadEtiqueta`, `etiquetas`, `sesionGuardada`, `nuevoId` | Dinero, coma decimal, textos visibles, sesión previa e identificadores |
 | `ayudaRinde`, `ayudaRindeMas`, `boletinLocal`, `demoAlerts`, `offlineComparisons` | Textos de ayuda, consejos y ejemplos ficticios |
 
@@ -117,7 +120,7 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | --- | --- |
 | `rinde.schemas` | Productos, categorías, unidades, alertas y respuesta de la IA |
 | `guardado.schemas`, `cola.schemas`, `listaCompra.schemas` | Lo guardado en el teléfono |
-| `preferencias.schemas`, `codigos.schemas`, `historialPrecios.schemas`, `cuotaIa.schemas` | Preferencias, códigos, precios vistos y cupo |
+| `preferencias.schemas`, `codigos.schemas`, `historialPrecios.schemas`, `cuotaIa.schemas`, `salud.schemas` | Preferencias, códigos, precios vistos, cupo y registro de salud |
 | `boletin.schemas`, `guia.schemas`, `openFoodFacts.schemas` | Respuestas de noticias, Rindi y Open Food Facts |
 | `repositorio` | Operaciones de datos que usan las pantallas |
 | `navegacion`, `imagen` | Pestañas y foto para la IA |
@@ -128,5 +131,6 @@ Qué hace cada archivo. Para cambiar algo, mira antes [como-cambiar.md](como-cam
 | --- | --- |
 | `landing/src/` | `Landing.tsx` ordena las secciones; `temas` son los colores; `vistas/`, `productos/` y `pasos/` son los dibujos |
 | `worker/src/` | `index` recibe; `scanHandler` lee fotos, `guiaHandler` responde por Rindi y `boletinHandler` trae noticias |
-| `scripts/` | Verificadores, preparación de Expo, exportar la web y compilar la APK |
+| `scripts/` | Verificadores, preparación de Expo, exportar la web, compilar la APK (`compilar-apk`) y firmarla (`firmar-apk`) |
+| `scripts/metro/` | Piezas de librerías que la web publicada no descarga; `scripts/medir-bundle.mjs` mide el peso |
 | `tests/e2e/` | Pruebas en navegador, una por función |
