@@ -42,7 +42,14 @@ npm run apk:preparar
 npm run apk:compilar
 ```
 
-Instalarla y probarla en un celular. Android solo actualiza encima si la firma es la misma que la de la APK instalada; si la rechaza, hay que desinstalar la anterior, y eso borra los datos guardados en el teléfono. Después:
+Antes de publicarla, comprobar que se instala encima de la publicada: mismo paquete, misma firma y `versionCode` mayor. Si la firma no coincide, **no publicarla**: Android la rechaza y desinstalar borra los datos guardados en el teléfono.
+
+```bash
+apksigner verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+aapt2 dump badging android/app/build/outputs/apk/release/app-release.apk | head -1
+```
+
+Probarla en un celular con la [lista de prueba física](prueba-fisica.md). Después:
 
 ```bash
 npm run build
@@ -50,7 +57,7 @@ node scripts/copiar-apk.mjs --nueva
 npx wrangler deploy -c wrangler.web.toml
 ```
 
-**Para GitHub Releases:** al subir la etiqueta, `publicar.yml` compila y publica su propia APK, para todos los procesadores y más pesada.
+**Para GitHub Releases:** al subir la etiqueta, `publicar.yml` compila y publica su propia APK, para todos los procesadores y más pesada. Antes, confirmar que `version` en `app.json` es la de la etiqueta: las APK de v2.0.0, v2.1.0 y v2.2.0 dicen 2.0.0 por dentro.
 
 ```bash
 git tag v2.3.0
