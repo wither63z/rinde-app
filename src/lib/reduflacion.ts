@@ -19,12 +19,17 @@ interface Antecedente {
   fuente: Reduflacion['fuente']
 }
 
-/** Cantidades conocidas antes de este escaneo: productos de duelos guardados y alertas con cantidad anterior. */
+/**
+ * Contenidos de un envase conocidos antes de este escaneo: duelos guardados y alertas con cantidad anterior.
+ * De un duelo solo vale `package_quantity`: `quantity` es lo de toda la compra (un 3×2 de 200 g son 600 g).
+ * Un duelo guardado antes de existir ese dato no se usa, porque su envase no se sabe.
+ */
 function antecedentes(scans: readonly Scan[], alertas: readonly PriceAlert[]): Antecedente[] {
   const lista: Antecedente[] = []
   for (const s of scans) {
     for (const p of [s.product_a, s.product_b]) {
-      lista.push({ nombre: p.product_name, cantidad: p.quantity, unit: p.unit, fuente: 'historial' })
+      if (p.package_quantity === undefined) continue
+      lista.push({ nombre: p.product_name, cantidad: p.package_quantity, unit: p.unit, fuente: 'historial' })
     }
   }
   for (const a of alertas) {
