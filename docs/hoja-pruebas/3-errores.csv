@@ -1,0 +1,8 @@
+error_id,origen,fecha,fila_relacionada,pantalla,descripcion,como_reproducir,gravedad,veces_observado,estado,responsable
+E01,simulación,2026-12-24,S13; recorridos T1,Manual,La unidad empieza en gramos y está lejos de Cantidad; 1 escrito como kilo compara 1 g,Escribir 1 en Cantidad sin cambiar la unidad,alta (prevista),0 de 0 personas,por comprobar,William y Dot
+E02,simulación,2026-12-24,S07; recorridos T2,Manual,La promoción está plegada y puede ponerse en el producto equivocado,"Abrir Promoción, descuento e IVA en B en vez de A",alta (prevista),0 de 0 personas,por comprobar,William y Dot
+E03,simulación,2026-12-24,S21; X1,Lista,Reemplazar mi lista borra la lista anterior sin confirmar ni deshacer,Pegar una lista con productos ya cargados,alta (prevista),0 de 0 personas,por comprobar,William y Dot
+E04,simulación,2026-12-24,S27; X2,Historial,Tras iniciar sesión no se ven las comparaciones de invitada,"Guardar como invitada, iniciar sesión y abrir Historial",media (prevista),0 de 0 personas,por comprobar,William y Dot
+E05,simulación,2026-12-24,"S22, S23; recorridos T3",Navegación,Ninguna pestaña dice Historial,Buscar una comparación guardada al volver a abrir,alta (prevista),0 de 0 personas,por comprobar,William y Dot
+E06,simulación,2026-12-24,S17,Manual,No hay Agregar a mi lista en el resultado de Manual,Comparar a mano y buscar cómo pasar el ganador a la lista,baja (prevista),0 de 0 personas,por comprobar,William y Dot
+E07,simulación,2026-12-24,S08,Manual,Con varias por un precio fijo no está claro si hay que llenar Precio,Elegir esa promoción y dejar Precio vacío,media (a comprobar),0 de 0 personas,por comprobar,Claude
