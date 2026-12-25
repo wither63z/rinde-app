@@ -25,6 +25,15 @@ let sincronizando = false
 let otraVez = false
 let contador = 0
 
+/** Esperas entre reintentos automáticos mientras queda algo de la cuenta actual por subir; la última se repite. */
+export const ESPERAS_REINTENTO_MS = [20_000, 40_000, 80_000, 160_000, 300_000] as const
+
+/** Entrada: reintentos ya hechos · Salida: cuánto esperar antes del siguiente (crece y se queda en 5 min). */
+export function esperaReintento(hechos: number): number {
+  const i = Math.min(Math.max(0, Math.floor(hechos)), ESPERAS_REINTENTO_MS.length - 1)
+  return ESPERAS_REINTENTO_MS[i] ?? ESPERAS_REINTENTO_MS[0]
+}
+
 /** Un elemento que ya no se entiende se aparta con copia; los demás se envían igual. */
 export function leerCola(): ItemCola[] {
   const { validos, descartados } = soloValidos(itemColaSchema, leerJson(CLAVE_COLA))

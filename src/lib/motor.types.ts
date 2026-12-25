@@ -1,4 +1,4 @@
-import type { ProductInput, Unit } from '../schemas/rinde.schemas'
+import type { ProductoCompra, Unit } from '../schemas/rinde.schemas'
 import type { PriceAlert, Scan, Winner } from '../types/repositorio'
 import type { OfertaEnganosa } from './ofertaAritmetica'
 import type { ConfigIva, Promo } from './promosIva'
@@ -68,7 +68,7 @@ export interface LadoEvaluado {
   total: number
   costoUnitario: number
   /** Listo para guardar o comparar (precio y cantidad de una compra, en unidad base). */
-  compra: ProductInput
+  compra: ProductoCompra
 }
 
 export interface DueloEvaluado {
@@ -97,7 +97,7 @@ export interface FrenteAHistorial {
   ok: true
   actual: LadoEvaluado
   /** Lo guardado en el duelo más reciente con ese producto. */
-  anterior: ProductInput
+  anterior: ProductoCompra
   fecha: string
   costoAnterior: number
   /** Positivo: ahora cuesta más por unidad; negativo: cuesta menos (en %). */

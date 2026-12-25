@@ -1,0 +1,6 @@
+correccion_id,error_id,cambio_propuesto,tipo,rama_o_pr,responsable,verificado_en,fecha_verificacion,estado
+C01,E01,Unidad dentro de la etiqueta de Cantidad y frase de revisar la unidad junto a Más del 99 %,texto y orden,,Dot,,,propuesto
+C02,E02,"Título del bloque: ¿Tiene promoción? (3×2, 2×1…)",texto,,Dot,,,propuesto
+C03,E03,Confirmar o permitir deshacer antes de reemplazar la lista,protección de datos,,Dot,,,propuesto
+C04,E04,Aviso en el historial de que lo de invitado se queda en el teléfono,texto,,Dot,,,propuesto
+C05,E05,Mencionar el historial en el nombre o la ayuda de la pestaña Radar,texto,,William y Dot,,,propuesto

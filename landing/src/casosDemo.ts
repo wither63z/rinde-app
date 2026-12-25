@@ -49,8 +49,10 @@ function casoFormato(): CasoDemo | null {
 /** Caso 2: mismo precio, menos galletas. Historial ficticio de una compra anterior. */
 const ANTES = { product_name: 'Galletas Demo', price: 2.1, quantity: 450, unit: 'g' } as const
 const AHORA = { product_name: 'Galletas Demo', price: 2.1, quantity: 400, unit: 'g' } as const
+// Como lo guarda la app hoy: la compra y el contenido de un envase (sin él, no se sabe si trae menos).
 const HISTORIAL: Scan[] = [{
-  id: 'demo-1', created_at: '2026-01-15T12:00:00Z', product_a: ANTES, product_b: { ...ANTES, product_name: 'Galletas Otra Demo' },
+  id: 'demo-1', created_at: '2026-01-15T12:00:00Z', product_a: { ...ANTES, package_quantity: ANTES.quantity },
+  product_b: { ...ANTES, product_name: 'Galletas Otra Demo', package_quantity: ANTES.quantity },
   unit: 'g', winner: 'A', savings_percent: 0, source: 'manual',
 }]
 
