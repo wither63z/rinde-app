@@ -23,4 +23,4 @@ Empieza aquí. Si quieres cambiar algo, ve directo a la segunda fila.
 - Pruebas de uso: [recorridos simulados](recorridos-simulados-v2.md), [30 perfiles simulados](perfiles-simulados-30.md), [revisión de textos](textos-comprension.md), [otras apps según sus reseñas](apps-similares-resenas.md), [piloto de 10 minutos](piloto-10min.md) con su [hoja de observación](piloto-10min-hoja.md) y la [hoja de pruebas](hoja-pruebas/README.md)
 - Celulares: [migración a Expo](migracion-expo.md) y [iPhone](iphone.md)
 - Servidor de Gemini: [worker/README.md](../worker/README.md)
-- Historia y propuestas: [contratos de diciembre](bitacora-contratos-dic-2026.md), [lista y comprado](propuesta-lista-comprado.md), [piloto en mercado](piloto-mercado.md), [piloto del Radar](piloto-radar.md) y [demo de 90 segundos](demo-90s.md)
+- Historia y propuestas: [contratos de diciembre](bitacora-contratos-dic-2026.md), [lista y comprado](propuesta-lista-comprado.md), [token sin red](propuesta-token-sin-red.md), [piloto en mercado](piloto-mercado.md), [piloto del Radar](piloto-radar.md) y [demo de 90 segundos](demo-90s.md)

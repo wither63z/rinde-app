@@ -6,7 +6,7 @@ import { supabase } from './supabaseClient'
 import { claveLocal, crearRepositorioMock } from './repositorioMock'
 import { crearRepositorioSupabase } from './repositorioSupabase'
 import { encolar } from './colaSincronizacion'
-import { esInvitado } from './duenoSesion'
+import { duenoActual, esInvitado } from './duenoSesion'
 import { esErrorDeRed } from './errorRed'
 import { conIdentidad } from './identidadEnvios'
 
@@ -20,18 +20,23 @@ const forzarMock = configuracionPublica.mock
 /** Sin respaldo: borrar solo en este dispositivo parecería un borrado real, y el dato volvería al recuperar la red. */
 const SIN_RESPALDO: ReadonlySet<keyof RepositorioRinde> = new Set(['eliminarEscaneo', 'eliminarAlertaPropia'])
 
-/** Envuelve cada método: si el real falla por red, ejecuta el mismo método en el respaldo (salvo SIN_RESPALDO). */
+/**
+ * Envuelve cada método: si el real falla por red, ejecuta el mismo método en el respaldo (salvo SIN_RESPALDO).
+ * Si el respaldo es una función, se elige al empezar cada pedido: así responde la copia de quien pidió,
+ * aunque la sesión cambie mientras se espera a la red.
+ */
 export function conRespaldo(
   real: RepositorioRinde,
-  respaldo: RepositorioRinde,
+  respaldo: RepositorioRinde | (() => RepositorioRinde),
   alFallar?: (error: unknown, metodo: keyof RepositorioRinde, args: unknown[]) => void,
 ): RepositorioRinde {
   const envuelto = { nombre: real.nombre } as RepositorioRinde
   for (const clave of Object.keys(real) as (keyof RepositorioRinde)[]) {
     if (clave === 'nombre') continue
     const metodo = real[clave] as (...args: unknown[]) => Promise<unknown>
-    const metodoRespaldo = respaldo[clave] as (...args: unknown[]) => Promise<unknown>
     ;(envuelto as unknown as Record<string, unknown>)[clave] = async (...args: unknown[]) => {
+      const elegido = typeof respaldo === 'function' ? respaldo() : respaldo
+      const metodoRespaldo = elegido[clave] as (...args: unknown[]) => Promise<unknown>
       try {
         return await metodo(...args)
       } catch (error) {
@@ -53,9 +58,12 @@ function encolarSinRed(error: unknown, metodo: keyof RepositorioRinde, args: unk
   console.warn('[Rinde] usando respaldo offline', error)
 }
 
-/** En este dispositivo cada operación lee la copia vigente: así no se reinsertan datos ya eliminados. */
-export function repositorioLocal(demo: boolean): RepositorioRinde {
-  const abrir = (dueno?: string | null) => crearRepositorioMock({ demo, clave: claveLocal(dueno) })
+/**
+ * En este dispositivo cada operación lee la copia vigente: así no se reinsertan datos ya eliminados.
+ * Con `duenoFijo`, lo que no dice de quién es se lee en la copia de esa cuenta y no en la de la sesión actual.
+ */
+export function repositorioLocal(demo: boolean, duenoFijo?: string | null): RepositorioRinde {
+  const abrir = (dueno?: string | null) => crearRepositorioMock({ demo, clave: claveLocal(dueno === undefined ? duenoFijo : dueno) })
   return {
     nombre: 'mock',
     listarEscaneos: () => abrir().listarEscaneos(),
@@ -90,7 +98,7 @@ export function obtenerRepositorio(): RepositorioRinde {
   const base =
     demo || !supabase
       ? local
-      : conHistorialDeInvitado(conRespaldo(crearRepositorioSupabase(supabase), local, encolarSinRed), local)
+      : conHistorialDeInvitado(conRespaldo(crearRepositorioSupabase(supabase), () => repositorioLocal(demo, duenoActual()), encolarSinRed), local)
   // Con servidor, lo borrado allá también sale de la copia del teléfono (si no estaba, no pasa nada).
   const olvidarCopia = (id: string) => Promise.allSettled([local.eliminarEscaneo(id), local.eliminarAlertaPropia(id)])
   instancia = conCodigos(conIdentidad(base, base === local ? undefined : olvidarCopia))
