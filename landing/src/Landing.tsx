@@ -10,6 +10,7 @@ import { Rindi } from './Rindi'
 import { Seguridad } from './Seguridad'
 import { Trampas } from './Trampas'
 import { useAparecer } from './useAparecer'
+import { Videos } from './Videos'
 
 const PIE = [['#seguridad', 'Privacidad'], [`${ENLACES.repo}/issues`, 'Soporte'], [ENLACES.repo, 'Código en GitHub']] as const
 
@@ -22,6 +23,7 @@ export function Landing() {
         <Trampas />
         <OportunidadEcuador />
         <ComoFunciona />
+        <Videos />
         <Rindi />
         <Funciones />
         <Seguridad />
