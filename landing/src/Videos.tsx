@@ -10,7 +10,7 @@ import { VIDEOS, type VideoRinde } from './listaVideos'
 function Tarjeta({ video, activo, onVer }: { video: VideoRinde; activo: boolean; onVer: () => void }) {
   const ruta = `/landing/videos/${video.id}`
   return (
-    <li className="w-[min(72vw,17rem)] shrink-0 snap-start md:w-auto">
+    <li className="w-[min(72vw,17rem)] shrink-0 snap-start lg:w-auto">
       <div className="aspect-[9/16] overflow-hidden rounded-2xl bg-tinta">
         {activo ? (
           <video className="size-full" src={`${ruta}.mp4`} poster={`${ruta}.webp`} controls autoPlay playsInline aria-label={video.titulo} />
@@ -29,14 +29,14 @@ function Tarjeta({ video, activo, onVer }: { video: VideoRinde; activo: boolean;
   )
 }
 
-/** Cuatro videos en vertical. En el teléfono se deslizan de lado; se reproduce uno a la vez. */
+/** Cinco videos en vertical. En pantallas angostas se deslizan de lado; se reproduce uno a la vez. */
 export function Videos() {
   const [activo, setActivo] = useState<string | null>(null)
   return (
     <section aria-labelledby="videos" className="bg-white pb-14 md:pb-24">
       <div className="mx-auto max-w-7xl px-5">
         <Encabezado titulo="Míralo en video" id="videos" bajada="Tienen sonido y se entienden también sin él." />
-        <ul data-aparece="" className="-mx-5 mt-10 flex snap-x scroll-px-5 gap-5 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0">
+        <ul data-aparece="" className="-mx-5 mt-10 flex snap-x scroll-px-5 gap-5 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0">
           {VIDEOS.map((v) => <Tarjeta key={v.id} video={v} activo={activo === v.id} onVer={() => setActivo(v.id)} />)}
         </ul>
       </div>

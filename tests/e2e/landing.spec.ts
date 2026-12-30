@@ -75,7 +75,7 @@ test('los videos no se descargan hasta que alguien los pide y se ve uno a la vez
   await page.goto('/')
   const videos = page.getByRole('region', { name: 'Míralo en video' })
   await videos.scrollIntoViewIfNeeded()
-  await expect(videos.getByRole('button')).toHaveCount(4)
+  await expect(videos.getByRole('button')).toHaveCount(5)
   expect(pedidos).toHaveLength(0)
   await videos.getByRole('button', { name: /El chocolate/ }).click()
   await expect(videos.locator('video')).toHaveAttribute('src', '/landing/videos/chocolate.mp4')

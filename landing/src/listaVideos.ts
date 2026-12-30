@@ -7,6 +7,7 @@ export interface VideoRinde {
 }
 
 export const VIDEOS: readonly VideoRinde[] = [
+  { id: 'compra', titulo: 'Tienes $20 y una lista', texto: 'Una compra entera con Rinde, parada por parada.', segundos: 35 },
   { id: 'comparar', titulo: 'El grande, ¿no?', texto: 'Una foto, dos precios y la cuenta hecha.', segundos: 20 },
   { id: 'chocolate', titulo: 'El chocolate', texto: 'Lo que cambia cuando sobran sesenta centavos.', segundos: 21 },
   { id: 'rindi', titulo: '¿Ya trae IVA?', texto: 'Rindi contesta las preguntas rápidas sin internet.', segundos: 15 },
