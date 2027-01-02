@@ -5,7 +5,7 @@ import TriangleAlert from 'lucide-react/icons/triangle-alert'
 import type { ComparisonResult } from '../lib/calculateRealCost'
 import { costoComparable } from '../lib/costoComparable'
 import type { DueloEvaluado } from '../lib/evaluarDuelo'
-import { dinero, numero } from '../lib/formato'
+import { costoUnitario, dinero, numero } from '../lib/formato'
 import { pedirRindi } from '../services/abrirRindi'
 import MessageCircleQuestion from 'lucide-react/icons/message-circle-question'
 
@@ -14,11 +14,10 @@ export type EstadoResultado =
   | { tipo: 'incompleto'; mensaje: string }
   | { tipo: 'invalido'; mensaje: string }
 
-const montoUnidad = (n: number) => dinero(n, n < 0.1 ? 3 : 2)
 
 /** Solo presentación: dar la misma precisión a ambos si el redondeo tapa una diferencia real. */
 function precisionComparada(a: number, b: number, empate: boolean) {
-  if (empate || montoUnidad(a) !== montoUnidad(b)) return null
+  if (empate || costoUnitario(a) !== costoUnitario(b)) return null
   for (let d = 3; d <= 6; d++) if (dinero(a, d) !== dinero(b, d)) return d
   return 6
 }
@@ -80,7 +79,7 @@ export function ResultadoComparacion({ estado }: { estado: EstadoResultado }) {
                 </span>}
               </span>
               <span className="text-right">
-                <span className={`precio block text-2xl ${gana ? 'text-rinde' : 'text-tinta'}`}>{precision === null ? montoUnidad(comp.valor) : dinero(comp.valor, precision)}</span>
+                <span className={`precio block text-2xl ${gana ? 'text-rinde' : 'text-tinta'}`}>{precision === null ? costoUnitario(comp.valor) : dinero(comp.valor, precision)}</span>
                 <span className="text-xs font-semibold text-gris">por {comp.por}</span>
               </span>
             </li>

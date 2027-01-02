@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { comprimirFoto } from '../lib/imagen'
+import { obtenerRepositorio } from '../services/repositorio'
 import { Decimal, TecladoDecimal } from './Decimal'
 import { leerCantidad, leerMonto } from '../lib/decimal'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -20,6 +23,8 @@ interface Props {
 }
 
 export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: Props) {
+  const [foto, setFoto] = useState<File | null>(null)
+  const [avisoFoto, setAvisoFoto] = useState('')
   const { register, control, handleSubmit, reset, setError, formState } = useForm<PriceAlertInput>({
     resolver: zodResolver(priceAlertSchema),
     defaultValues: { category: 'otro', alert_type: 'oferta_falsa', ...valoresIniciales },
@@ -32,7 +37,19 @@ export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: 
     : null
   const submit = handleSubmit(async (data) => {
     try {
-      await onReport(data)
+      let path = data.photo_path
+      setAvisoFoto('')
+      if (foto) {
+        try {
+          const img = await comprimirFoto(foto)
+          const blob = new Blob([Uint8Array.from(atob(img.base64), c => c.charCodeAt(0))], { type: img.mimeType })
+          path = await obtenerRepositorio().subirFotoEtiqueta(blob)
+        } catch {
+          setAvisoFoto('No pudimos adjuntar la foto. El reporte va solo con el texto.')
+        }
+      }
+      await onReport({ ...data, photo_path: path })
+      setFoto(null)
       reset()
     } catch (error) {
       setError('root', { message: error instanceof Error ? error.message : 'No se pudo enviar el reporte.' })
@@ -56,6 +73,13 @@ export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: 
         </select>
       </label>
       <label className="block">Descripción<textarea className={input} maxLength={1000} {...register('description')} /></label>
+      <label className="block">Adjuntar foto del cartel (opcional)
+        <input className={input} type="file" accept="image/*" aria-describedby="nota-foto" disabled={formState.isSubmitting}
+          onChange={e => { setFoto(e.target.files?.[0] ?? null); e.target.value = '' }} />
+      </label>
+      <p id="nota-foto" className="text-sm text-gris">Necesitas iniciar sesión. La foto se guarda en línea y la ven solo quienes revisan los reportes. Evita rostros, recibos y datos personales.</p>
+      {foto && <button type="button" className="min-h-11 underline" disabled={formState.isSubmitting} onClick={() => setFoto(null)}>Quitar foto del reporte</button>}
+      {avisoFoto && <p role="status" className="text-sm text-aviso">{avisoFoto}</p>}
       <TecladoDecimal>
       <label className="block">Precio (USD, opcional)
         <Decimal className={input} {...register('price', { setValueAs: opcional(leerMonto) })} />
