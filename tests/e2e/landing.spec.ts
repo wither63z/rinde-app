@@ -69,6 +69,20 @@ test('Rindi contesta la pregunta que se toca', async ({ page }) => {
   await expect(rindi.getByText(/Rinde las convierte a gramos/)).toBeVisible()
 })
 
+test('los videos no se descargan hasta que alguien los pide y se ve uno a la vez', async ({ page }) => {
+  const pedidos: string[] = []
+  page.on('request', (r) => { if (r.url().endsWith('.mp4')) pedidos.push(r.url()) })
+  await page.goto('/')
+  const videos = page.getByRole('region', { name: 'Míralo en video' })
+  await videos.scrollIntoViewIfNeeded()
+  await expect(videos.getByRole('button')).toHaveCount(5)
+  expect(pedidos).toHaveLength(0)
+  await videos.getByRole('button', { name: /El chocolate/ }).click()
+  await expect(videos.locator('video')).toHaveAttribute('src', '/landing/videos/chocolate.mp4')
+  await videos.getByRole('button', { name: /Otro ya cayó/ }).click()
+  await expect(videos.locator('video')).toHaveCount(1)
+})
+
 test('al bajar, cada bloque entra una vez y nada queda oculto', async ({ page }) => {
   await page.goto('/')
   const enEspera = page.locator('[data-espera]')
