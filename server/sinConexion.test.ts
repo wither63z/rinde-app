@@ -79,6 +79,20 @@ describe('service worker', () => {
     estado = 404
     expect((await n.abrir('/app/'))?.status).toBe(404)
   })
+  it('una página de otra publicación no se mezcla con los archivos de esta versión', async () => {
+    mkdirSync(join(dir, '_expo/static/js/web'), { recursive: true })
+    writeFileSync(join(dir, '_expo/static/js/web/entry-a.js'), 'a')
+    const pagina = (v: string) => `<script src="/_expo/static/js/web/entry-${v}.js" defer></script>`
+    let version = 'a'
+    const n = navegador((ruta) => ruta.endsWith('/')
+      ? new Response(pagina(version), { headers: { 'content-type': 'text/html' } })
+      : new Response('js', { headers: { 'content-type': 'text/javascript' } }))
+    await n.emitir('install')
+    expect(await (await n.abrir('/app/'))?.text()).toBe(pagina('a'))
+    version = 'b'
+    // La página B pediría entry-b.js, que esta versión no guardó: abre la copia de A, entera.
+    expect(await (await n.abrir('/app/'))?.text()).toBe(pagina('a'))
+  })
   it.each([
     ['un recurso falla', () => new Response('', { status: 500 })],
     ['llega HTML en lugar del archivo', () => new Response('<html>', { headers: { 'content-type': 'text/html' } })],

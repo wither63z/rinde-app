@@ -37,7 +37,7 @@ export async function comprimirFoto(file: File, max = MAX_LADO): Promise<ScanIma
  * Decodifica la foto. Algunos WebView de Android (app móvil) no tienen createImageBitmap
  * o no aceptan sus opciones: en ese caso se usa <img>, que también respeta la rotación EXIF.
  */
-async function decodificar(file: File): Promise<ImageBitmap | HTMLImageElement> {
+export async function decodificar(file: Blob): Promise<ImageBitmap | HTMLImageElement> {
   if (typeof createImageBitmap === 'function') {
     try {
       return await createImageBitmap(file, { imageOrientation: 'from-image' })

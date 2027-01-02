@@ -1,4 +1,4 @@
-import type { ProductInput } from '../schemas/rinde.schemas'
+import type { ProductInput, ProductoCompra } from '../schemas/rinde.schemas'
 import type {
   ComparisonError, ComparisonResult, DueloEvaluado, DueloInvalido, EntradaDuelo, FrenteAHistorial,
   Historial, LadoEvaluado, ProductoDuelo, Winner,
@@ -52,7 +52,9 @@ function evaluarLado(p: ProductoDuelo, promo: Promo, iva: ConfigIva): Paso<LadoE
   const precio = precioEfectivo(p.price, promo, iva, p.descuentoPercent)
   if (!precio.ok) return { ok: false, motivo: 'promo_invalida', mensaje: precio.mensaje }
   const cantidadBase = base.cantidad * precio.paquetes
-  const compra: ProductInput = { product_name: p.product_name, price: precio.total, quantity: cantidadBase, unit: base.unit }
+  const compra: ProductoCompra = {
+    product_name: p.product_name, price: precio.total, quantity: cantidadBase, unit: base.unit, package_quantity: base.cantidad,
+  }
   return {
     ok: true,
     valor: { product_name: p.product_name, paquetes: precio.paquetes, cantidadBase, total: precio.total, costoUnitario: precio.total / cantidadBase, compra },

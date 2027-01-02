@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CLAVE_COLA, encolar, estadoCola, leerCola, sincronizarCola } from './colaSincronizacion'
+import { CLAVE_COLA, encolar, esperaReintento, estadoCola, leerCola, sincronizarCola } from './colaSincronizacion'
 import { registrarDueno } from './duenoSesion'
 import { conRespaldo } from './repositorio'
 import { crearRepositorioMock } from './repositorioMock'
@@ -65,5 +65,15 @@ describe('colaSincronizacion', () => {
     expect(leerCola()).toHaveLength(1)
     expect(await sincronizarCola(remoto(red))).toBe(0)
     expect(leerCola()).toHaveLength(1)
+  })
+})
+
+describe('esperaReintento', () => {
+  it('crece de 20 s a 5 min y se queda en el tope', () => {
+    expect([0, 1, 2, 3, 4, 5, 50].map(esperaReintento)).toEqual([20_000, 40_000, 80_000, 160_000, 300_000, 300_000, 300_000])
+  })
+  it('un número raro empieza por la primera espera', () => {
+    expect(esperaReintento(-3)).toBe(20_000)
+    expect(esperaReintento(Number.NaN)).toBe(20_000)
   })
 })

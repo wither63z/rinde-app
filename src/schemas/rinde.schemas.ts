@@ -31,6 +31,16 @@ export const productInputSchema = z.object({
 })
 export type ProductInput = z.infer<typeof productInputSchema>
 
+/**
+ * Producto de un duelo guardado: precio y cantidad de UNA compra con su promoción (un 3×2 de 200 g son 600 g),
+ * así el costo por unidad es el efectivo. `package_quantity` es el contenido de un envase en la misma unidad.
+ * Los registros anteriores no lo tienen: entonces no se sabe y no se deduce de la cantidad total.
+ */
+export const productoCompraSchema = productInputSchema.extend({
+  package_quantity: positiveNumber('El contenido de un envase').optional(),
+})
+export type ProductoCompra = z.infer<typeof productoCompraSchema>
+
 /** Ajuste manual: Producto A vs Producto B. Solo se comparan unidades iguales. */
 export const manualCompareSchema = z
   .object({

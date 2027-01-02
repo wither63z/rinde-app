@@ -1,4 +1,4 @@
-import type { Category, PriceAlertInput, ProductInput, Unit } from '../schemas/rinde.schemas'
+import type { Category, PriceAlertInput, ProductoCompra, Unit } from '../schemas/rinde.schemas'
 
 /**
  * Contrato de datos de Rinde (contract-first). Los adapters mock y Supabase lo implementan;
@@ -16,8 +16,9 @@ export interface NewScan {
   id?: string
   /** Cuenta que lo guardó (null = invitado). La base rechaza el envío si lo firma otra persona. */
   dueno?: string | null
-  product_a: ProductInput
-  product_b: ProductInput
+  /** Una compra con su promoción (precio y cantidad totales) y, si se conoce, el contenido de un envase. */
+  product_a: ProductoCompra
+  product_b: ProductoCompra
   unit: Unit
   winner: Winner
   savings_percent: number
@@ -62,7 +63,7 @@ export interface RepositorioRinde {
   eliminarAlertaPropia(id: string): Promise<void>
   /** Solo inspectores (RLS lo impone en Supabase). */
   verificarAlerta(id: string): Promise<PriceAlert>
-  /** Reservado: subir foto de etiqueta (≤800 px JPEG) y devolver su ruta en Storage. */
+  /** Prepara la foto (≤ 800 px, JPEG, sin EXIF), la sube y devuelve su ruta para `photo_paths`. Rechaza sin sesión o sin red. */
   subirFotoEtiqueta(foto: Blob): Promise<string>
 }
 

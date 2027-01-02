@@ -70,7 +70,7 @@ Si el servidor guarda pero la respuesta se pierde, la app no puede saberlo. Por 
 2. Ante un fallo de red, 15 segundos sin respuesta o una pasarela caída (502 a 504, 520 a 524), el envío va a la [cola](../src/services/colaSincronizacion.ts) con ese mismo `id`. Un rechazo por permisos se muestra.
 3. Al subirla, si la base responde que el `id` ya existe, se toma como guardado.
 
-La cola se sube al volver la red, al regresar a la app, al cargar la sesión y una vez a los 20 segundos.
+La cola se sube al volver la red, al regresar a la app, al cargar la sesión y, mientras quede algo de la cuenta actual, cada vez más espaciado: a los 20 s, 40 s, 80 s, 160 s y luego cada 5 min.
 
 Cada envío lleva escrita la cuenta que lo guardó ([duenoSesion](../src/services/duenoSesion.ts)). Solo se sube con esa cuenta, y si la sesión cambia a mitad del envío, la base lo rechaza y queda pendiente. El historial de un invitado no se envía.
 

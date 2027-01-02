@@ -11,6 +11,8 @@ const productoGuardado = z.looseObject({
   price: z.number().finite(),
   quantity: z.number().finite(),
   unit: unitSchema,
+  // Contenido de un envase; si falta o no es válido, no se sabe (registros anteriores).
+  package_quantity: z.number().finite().positive().optional().catch(undefined),
 })
 
 export const escaneoGuardadoSchema = z.looseObject({

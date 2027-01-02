@@ -14,7 +14,8 @@ type Eliminado = { item: ListaCompra['items'][number]; indice: number }
 export function BloqueLista() {
   const [lista, setLista] = useState<ListaCompra>(leerLista)
   // Guardar solo lo borrado para no descartar cambios posteriores.
-  const [deshacer, setDeshacer] = useState<{ eliminados: Eliminado[]; mensaje: string } | null>(null)
+  // Al pegar una lista se guarda la anterior entera: «Reemplazar mi lista» borra todo y debe poder volver.
+  const [deshacer, setDeshacer] = useState<{ eliminados: Eliminado[]; mensaje: string; previa?: ListaCompra } | null>(null)
   const [habitual] = useState(() => { const p = leerPreferencias(); return { ciudad: p.ciudad, local: p.local } })
 
   useEffect(() => {
@@ -62,6 +63,12 @@ export function BloqueLista() {
         onCerrar: cerrar,
         onDeshacer: () => {
           if (!deshacer) return
+          if (deshacer.previa) {
+            const restaurada = guardarLista(deshacer.previa)
+            if (restaurada.ok) setLista(restaurada.lista)
+            setDeshacer(null)
+            return
+          }
           cambiar(l => {
             const items = [...l.items]
             const ids = new Set(items.map(i => i.id))
@@ -87,10 +94,11 @@ export function BloqueLista() {
       onImportar={(texto) => {
         const r = importarTexto(texto, () => nuevoIdItem())
         if (!r.ok) return r.mensaje
+        const previa = leerLista()
         const resultado = guardarLista(r.lista)
         if (!resultado.ok) return resultado.mensaje
         setLista(resultado.lista)
-        setDeshacer(null)
+        setDeshacer(previa.items.length ? { eliminados: [], mensaje: 'Reemplazaste tu lista.', previa } : null)
         return null
       }}
     />

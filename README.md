@@ -24,7 +24,7 @@ Rinde busca resolver este problema facilitando la comparación de precios y ayud
 
 La comparación manual y los ejemplos de demostración pueden utilizarse sin conexión a servicios externos. La lectura con inteligencia artificial y el almacenamiento en línea necesitan conexión e iniciar sesión.
 
-**Listo en el motor, aún sin pantalla:** memoria de precios (mínimo, promedio y máximo por producto), descuento de afiliado, vuelto en efectivo, retirar un reporte propio pendiente y lecturas de IA que quedan en la hora.
+**Listo en el motor, aún sin pantalla:** subir la foto de una etiqueta, leer el código de barras con la cámara en vivo, compartir la lista como recibo y ver el registro local de fallos.
 
 ## Documentación
 
@@ -35,7 +35,7 @@ Qué hace cada parte, dónde está y cómo cambiarla: **[docs/README.md](docs/RE
 - **William Ortiz :** coordinación e integración del proyecto, diseño de la estructura y desarrollo de funciones principales.
 - **María Armijos:** identidad visual, diseño del ícono, apoyo en la configuración del proyecto, creación de la base de datos y el login.
 
-## Estado actual: App v2 (última publicación: v2.2.0)
+## Estado actual: App v2 (v2.3.0 en la web)
 
 La v1.0.0 fue el primer avance con las pantallas principales. La **v2.0.0** une todo en un solo motor de cálculo, suma la lista con presupuesto, las unidades de Ecuador con IVA y promos, siluetas de carga con la forma de cada pantalla, contraste mínimo WCAG, el logo nuevo y la landing renovada.
 
@@ -53,7 +53,7 @@ La v1.0.0 fue el primer avance con las pantallas principales. La **v2.0.0** une 
 | useState / useEffect | Estado de pantallas y formularios; efectos para sesión, red y carga del Radar |
 | Releases | Etiquetas de `v1.0.0` a `v2.2.0`; las APK están en GitHub Releases |
 
-Probado el 23/12/2026: 546 tests unitarios, build, 126 pruebas en navegador con Playwright y 22 comprobaciones de permisos en una base PostgreSQL local. Pendiente de probar en un celular real: Expo Go con IA y el APK. La versión 2.3.0 está en `main` y falta publicarla: ver [docs/publicar.md](docs/publicar.md).
+Probado el 24/12/2026: 639 pruebas unitarias, build y 169 pruebas en navegador con Playwright. Falta probar en un celular real, la subida de fotos a Supabase y la firma en GitHub Actions. La versión 2.3.0 ya está en la web y su APK se descarga desde la landing; en GitHub Releases la última es v2.2.0. Cómo publicar: [docs/publicar.md](docs/publicar.md).
 
 ## ¿Cómo ejecutar el proyecto?
 

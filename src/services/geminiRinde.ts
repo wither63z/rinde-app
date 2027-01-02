@@ -4,6 +4,7 @@ import { fetchRinde } from './transporte'
 import { CABECERA_CUOTA, anotarCuota } from './cuotaIa'
 import { LECTURA_INCOMPLETA, SIN_IA, SIN_RED, leerCupo, mensajeHttp } from './mensajesLectura'
 import { guardarLectura, lecturaEnCache } from './cacheLecturas'
+import { anotarAhorroRed } from './registroSalud'
 import { cabenEnPeticion, huellaFotos } from '../lib/hashImagen'
 import { aiScanResponseSchema, type AiScanResponse } from '../schemas/rinde.schemas'
 import type { ScanImage } from '../types/imagen'
@@ -34,7 +35,10 @@ export async function scanProducts(images: ScanImage[], signal?: AbortSignal): P
   // Misma foto en las últimas 24 h: se reutiliza la lectura sin red ni cupo.
   const huella = huellaFotos(images)
   const previa = lecturaEnCache(huella)
-  if (previa) return resultadoDe(previa)
+  if (previa) {
+    anotarAhorroRed('lecturas')
+    return resultadoDe(previa)
+  }
   try {
     const token = await tokenWorker()
     const response = await fetchRinde(ENDPOINT_PRODUCCION || '/api/gemini/scan', {

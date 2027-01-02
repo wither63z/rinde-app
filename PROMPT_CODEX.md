@@ -14,10 +14,11 @@ Expo SDK 58 + Expo Router + Metro + React 19 + TypeScript estricto (sin any, noU
 ESTRUCTURA
 - Expo Router en app/: landing en /; aplicación en /app/. src/expo/ enlaza los módulos nativos.
 - src/schemas, src/types → contratos (Zod y tipos). src/lib → funciones puras con tests (calculateRealCost hace TODA la aritmética; la IA solo extrae datos).
-- src/services → adapters: repositorio (mock/Supabase por obtenerRepositorio()), geminiRinde.ts, tokenSesion.ts, supabaseClient.ts.
+- src/services → adapters: repositorio (mock/Supabase por obtenerRepositorio()), geminiRinde.ts, tokenSesion.ts, supabaseClient.ts, storageFotos.ts (fotos), registroSalud.ts (fallos locales).
 - src/features/scanner (escáner con fotos), src/features/sesion (Clerk), src/features/shell; src/components (solo props), src/pages, src/App.tsx.
 - server/ → contrato del endpoint de escaneo y servidor local de Vite. worker/ → Worker rinde-gemini (verifica la sesión con Supabase, cupo de 30 lecturas/hora, llama a Gemini).
-- supabase/migrations 0001–0010 (0001–0008 aplicadas en la base real; confirma 0009 antes de depender de ella; 0010 NO está aplicada). Pruebas de RLS en local: bash supabase/pruebas/ejecutar.sh. android/ → generado con Expo prebuild.
+- scripts/ → verificadores, APK (compilar-apk, firmar-apk) y scripts/metro (recortes de la web; medir con scripts/medir-bundle.mjs).
+- supabase/migrations 0001–0010 (todas aplicadas en la base real; no se editan: se escribe otra). Pruebas de RLS en local: bash supabase/pruebas/ejecutar.sh. android/ → generado con Expo prebuild.
 
 REGLAS
 - Dependencias solo hacia abajo: schemas/types → lib → services → components → pages → App. La UI usa obtenerRepositorio(), nunca supabase directo.
@@ -32,19 +33,22 @@ COMANDOS
 npm run dev · npm run check · npm run test:e2e · npm run worker:dev · npm run deploy:web (web en Cloudflare) · npm run apk:preparar y luego npm run apk:compilar · tag v* → GitHub Actions publica Rinde.apk en Releases.
 
 ESTADO (diciembre 2026)
-Publicado: web https://rinde.rinde-ec.workers.dev (landing → /app/ con inicio de sesión Clerk), Worker de Gemini, Release v2.2.0 con Rinde.apk.
-Pruebas del 21/12: 441 unitarias, 54 E2E y 22 comprobaciones SQL locales en verde.
+Publicado: web https://rinde.rinde-ec.workers.dev (landing → /app/ con inicio de sesión Clerk), Worker de Gemini y Rinde.apk 2.3.0 en la web. GitHub Releases sigue en v2.2.0.
+Probado el 24/12/2026: 639 pruebas unitarias, build y 169 pruebas en navegador con Playwright. Falta probar en un celular real, la subida de fotos a Supabase y la firma en GitHub Actions.
 Probado de verdad: guardar escaneos en Supabase con token Clerk y RLS; lectura real de etiquetas ficticias con Gemini por el Worker; APK abierta en emulador.
 No probado: APK en un celular real e inicio de sesión dentro de la APK con internet. Clerk sigue en instancia de desarrollo (producción requiere dominio propio).
 
 IDEAS DE TRABAJO PENDIENTE
 1. Probar la APK en un celular real (inicio de sesión, cámara, lectura con Gemini) y corregir lo que falle.
-2. Reducir el chunk del framework (1,13 MB). Clerk bajo demanda (PR 39) ya está dentro de v2/claude-cierre-total-backend.
-3. Subida de fotos a Storage (subirFotoEtiqueta sigue como NoImplementadoError).
+2. Fotos: subirFotoEtiqueta() ya sube a Storage, pero ninguna pantalla la llama. En el celular falta permitir POST a /storage/v1/object/label-photos/ en src/expo/serviciosNativos.ts y convertir cuerpoBase64 en bytes.
+3. Peso de la web: ya recortado; cifras y cómo medir en docs/migracion-expo.md.
 4. Pantallas para lo que ya está en el motor (detalle en docs/bitacora-contratos-dic-2026.md):
+   - iniciarEscaneoEnVivo() y hayEscaneoEnVivo() en services/lectorBarras; llamar a la función devuelta al cerrar.
+   - compartirReciboLista(lista) en services/compartirImagen.
+   - registrarFalloUi() en LimiteBloque y LimitePestana; resumenSaludLocal() en Cuenta.
    - Borrar lo propio: eliminarEscaneo(id) y eliminarAlertaPropia(id) de obtenerRepositorio(). Rechazan sin red; hay que mostrar el aviso. No crear otro repositorio: el contrato ya los trae.
    - evaluarPrecioHoy() en services/historialPreciosLocal: llamar ANTES de guardar.
    - cuotaRestante(usuario.id) y suscribirCuotaIa en services/cuotaIa: null = no se sabe; no mostrar un número.
    - descuentoPercent en los ajustes del producto; calcularVuelto() y redondeoCincoCentavos() en lib/efectivoEcuador.
-5. Firmar la APK de release y preparar Clerk de producción cuando haya dominio.
+5. Crear la clave de firma y sus cuatro secretos (docs/publicar.md) y preparar Clerk de producción cuando haya dominio.
 ```
