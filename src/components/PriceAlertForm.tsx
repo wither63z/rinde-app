@@ -74,9 +74,10 @@ export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: 
       </label>
       <label className="block">Descripción<textarea className={input} maxLength={1000} {...register('description')} /></label>
       <label className="block">Adjuntar foto del cartel (opcional)
-        <input className={input} type="file" accept="image/*" disabled={formState.isSubmitting}
+        <input className={input} type="file" accept="image/*" aria-describedby="nota-foto" disabled={formState.isSubmitting}
           onChange={e => { setFoto(e.target.files?.[0] ?? null); e.target.value = '' }} />
       </label>
+      <p id="nota-foto" className="text-sm text-gris">Necesitas iniciar sesión. La foto se guarda en línea y la ven solo quienes revisan los reportes. Evita rostros, recibos y datos personales.</p>
       {foto && <button type="button" className="min-h-11 underline" disabled={formState.isSubmitting} onClick={() => setFoto(null)}>Quitar foto del reporte</button>}
       {avisoFoto && <p role="status" className="text-sm text-aviso">{avisoFoto}</p>}
       <TecladoDecimal>

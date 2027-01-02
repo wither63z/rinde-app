@@ -21,7 +21,7 @@ Marcas: **Bloqueo** impide publicar · **Pendiente** falta hacerlo o probarlo ·
 | Comparar a mano sin cuenta ni red | Cumple | Escáner: «Sin foto, sin cuenta y sin internet» |
 | El aviso cubre las fotos a Gemini | Cumple en parte | Falta decir la modalidad (bloqueo «Proveedor») |
 | El aviso cubre las preguntas a Rindi | **Pendiente** | `worker/src/guiaHandler.ts` envía el texto a Gemini; el aviso solo habla de fotos. Rindi dice «usa tu límite de IA», no adónde va |
-| Fotos guardadas en la nube | **Bloqueo si se integra el PR #67** | Ese PR sube fotos a Supabase Storage (`label-photos/<cuenta>/`). El aviso no lo cubre. No fusionarlo antes de decidir y actualizar el texto |
+| Fotos guardadas en la nube | Cumple en parte | El reporte del Radar puede subir una foto a Supabase Storage (`label-photos/<cuenta>/`). El aviso y el formulario lo explican desde el PR #79. Falta cuánto se conserva y cómo pedir que se borre |
 | Lista de destinatarios y transferencias | Pendiente | Clerk, Supabase, Cloudflare, Google (Gemini), Open Food Facts. Faltan países, conservación y borrado de cada uno |
 | Borrar la cuenta y lo guardado en línea | Pendiente | Cuenta borra datos del teléfono, no la cuenta ni lo de Supabase. Falta cómo se pide |
 | Datos de otras personas en el Radar | Cumple en el diseño | Los términos piden no publicar datos de terceros; un inspector revisa antes de publicar |

@@ -104,6 +104,7 @@ test('el reporte de texto sigue disponible cuando la foto no se puede subir', as
   await ir(page, 'Radar')
   await page.getByLabel('Producto', { exact: true }).fill('Harina ficticia')
   await page.getByLabel('Descripción').fill('El precio final de prueba quedó por debajo del cartel anterior.')
+  await expect(page.getByText(/La foto se guarda en línea/)).toBeVisible()
   await page.getByLabel('Adjuntar foto del cartel (opcional)').setInputFiles({ name: 'cartel.png', mimeType: 'image/png', buffer })
   await page.getByRole('button', { name: 'Enviar reporte' }).click()
   await expect(page.getByText(/No pudimos adjuntar la foto/)).toBeVisible()
