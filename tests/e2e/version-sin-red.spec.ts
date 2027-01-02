@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, renameSync,
 import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import { extname, join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 /**
  * Actualización web A → B con el service worker real: una pestaña queda en A y la red se cae justo después
@@ -34,7 +35,7 @@ function crearVersionB(): string {
     writeFileSync(ruta, texto)
   }
   const r = spawnSync(process.execPath, ['--input-type=module', '-e',
-    `const m = await import(${JSON.stringify(resolve('scripts/instalable.mjs'))}); m.prepararInstalacion(${JSON.stringify(dir)})`])
+    `const m = await import(${JSON.stringify(pathToFileURL(resolve('scripts/instalable.mjs')).href)}); m.prepararInstalacion(${JSON.stringify(dir)})`])
   if (r.status !== 0) throw new Error(String(r.stderr))
   return dir
 }

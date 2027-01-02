@@ -51,6 +51,7 @@ function Contenido() {
   useEffect(() => {
     const restaurar = () => {
       const hash = window.location.hash.slice(1)
+      if (hash.startsWith('/')) return // Paso del inicio de sesión de Clerk, no una sección.
       const tab = Object.hasOwn(NOMBRES, hash) ? hash as Tab : 'escaner'
       activa.current = tab
       setDestino({ tab, enfocarHistorial: false })

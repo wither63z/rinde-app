@@ -51,8 +51,9 @@ test.describe('Invitado desde la primera apertura', () => {
     await expect.poll(() => scansLocales(page)).toBe(1)
     console.log(`RINDE-MEDIDA recorrido-invitado acciones_hasta_veredicto=${hastaVeredicto} acciones_hasta_guardado=${c.total()}`)
 
+    // Al recargar se conserva la sección abierta (#manual).
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Comparar con fotos' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Comparar productos' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     expect(await scansLocales(page)).toBe(1)
     expect(externas).toEqual([])
@@ -79,8 +80,9 @@ test.describe('Invitado desde la primera apertura', () => {
     await page.getByRole('button', { name: 'Guardar comparación' }).click()
     await expect(page.getByText('Comparación guardada.')).toBeVisible()
     await context.setOffline(false)
+    // Al recargar se conserva la sección abierta (#manual).
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Comparar con fotos' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Comparar productos' })).toBeVisible()
     expect(await scansLocales(page)).toBe(1)
   })
 })

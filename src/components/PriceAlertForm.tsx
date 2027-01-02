@@ -45,7 +45,7 @@ export function PriceAlertForm({ onReport, valoresIniciales, existentes = [] }: 
           const blob = new Blob([Uint8Array.from(atob(img.base64), c => c.charCodeAt(0))], { type: img.mimeType })
           path = await obtenerRepositorio().subirFotoEtiqueta(blob)
         } catch {
-          setAvisoFoto('No pudimos adjuntar la foto. Puedes enviar el reporte de texto.')
+          setAvisoFoto('No pudimos adjuntar la foto. El reporte va solo con el texto.')
         }
       }
       await onReport({ ...data, photo_path: path })

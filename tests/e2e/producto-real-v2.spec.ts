@@ -66,6 +66,16 @@ test('Atrás y Adelante recorren las secciones dentro de la app', async ({ page 
   await expect(page.getByRole('heading', { name: 'Radar', exact: true })).toBeVisible()
 })
 
+test('los pasos del inicio de sesión no sacan a la persona de Cuenta', async ({ page }) => {
+  await page.goto('/app/')
+  await ir(page, 'Cuenta')
+  // Clerk guarda sus pasos en la dirección: #/factor-one, #/sso-callback…
+  await page.evaluate(() => { window.location.hash = '#/factor-one' })
+  await expect(page).toHaveURL(/#\/factor-one$/)
+  await page.waitForTimeout(300)
+  await expect(nav(page).getByRole('button', { name: 'Cuenta' })).toHaveAttribute('aria-current', 'page')
+})
+
 test('código en vivo simulado se rellena y libera la cámara', async ({ page }) => {
   await page.addInitScript(() => {
     const stream = new MediaStream()
@@ -88,8 +98,8 @@ test('código en vivo simulado se rellena y libera la cámara', async ({ page })
 })
 
 test('el reporte de texto sigue disponible cuando la foto no se puede subir', async ({ page }) => {
-  await page.setContent('<p>Cartel de prueba $2,50</p>')
-  const buffer = await page.locator('p').screenshot()
+  // Un archivo dañado falla al prepararlo, igual que una subida rechazada.
+  const buffer = Buffer.from('esto no es una imagen')
   await page.goto('/app/')
   await ir(page, 'Radar')
   await page.getByLabel('Producto', { exact: true }).fill('Harina ficticia')
