@@ -45,11 +45,12 @@ async function esDeEstaVersion(respuesta) {
 /**
  * Páginas: primero la red, para ver la versión publicada. Sin red, con el servidor caído (5xx) o si la página
  * es de otra publicación, la copia de esta versión: así página y archivos siempre son de la misma.
+ * La landing no espera: ahí no hay una comparación en curso y, con internet, se ve siempre lo último publicado.
  */
 async function abrirPagina(peticion, pagina) {
   try {
     const respuesta = await fetch(peticion)
-    if (respuesta.status < 500 && (await esDeEstaVersion(respuesta))) return respuesta
+    if (respuesta.status < 500 && (pagina === '/' || (await esDeEstaVersion(respuesta)))) return respuesta
     return (await guardada(pagina)) ?? respuesta
   } catch {
     return (await guardada(pagina)) ?? Response.error()
