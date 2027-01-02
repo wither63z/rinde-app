@@ -38,7 +38,6 @@ test('si no se descarga el Radar, «Intentar de nuevo» lo recupera al volver el
   await ir(page, 'Radar')
   cortar = false
   await page.getByRole('button', { name: 'Intentar de nuevo' }).click()
-  await expect(page.getByRole('heading', { name: 'Comparar con fotos' })).toBeVisible()
-  await ir(page, 'Radar')
+  await expect(page).toHaveURL(/#radar$/)
   await expect(page.getByRole('heading', { name: 'Radar', exact: true })).toBeVisible()
 })

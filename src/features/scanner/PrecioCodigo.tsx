@@ -1,3 +1,5 @@
+import { AvisoPrecioRecordado } from '../../components/CampoProductoManual'
+import { evaluarPrecioHoy } from '../../services/historialPreciosLocal'
 import { Decimal } from '../../components/Decimal'
 import { leerCantidadSegunUnidad, leerMonto, separadorMedida } from '../../lib/decimal'
 import LoaderCircle from 'lucide-react/icons/loader-circle'
@@ -59,6 +61,11 @@ export function PrecioCodigo({ codigo, anterior }: { codigo: string; anterior: P
           </select>
         </label>
         <p id="medida-codigo" className="col-span-2 text-xs text-gris">{separadorMedida}</p>
+        <div className="col-span-2">
+          <AvisoPrecioRecordado estado={listo === null ? evaluarPrecioHoy({
+            nombre, unidad, precio: leerMonto(precio), cantidad: leerCantidadSegunUnidad(cantidad, unidad),
+          })?.clasificacion : undefined} />
+        </div>
         <button disabled={!(leerMonto(precio) > 0 && leerCantidadSegunUnidad(cantidad, unidad) > 0)} type="submit" className="col-span-2 min-h-11 rounded-xl bg-percha px-4 font-semibold text-tinta">{anterior ? 'Comparar y guardar' : 'Guardar precio'}</button>
       </form>
       <p aria-live="polite" className="font-semibold">

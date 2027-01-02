@@ -60,7 +60,7 @@ El `id` de `scans` y `price_alerts` lo pone la app; las APK anteriores lo dejan 
 | `price_alerts` | Reportes del Radar | Los verificados; los propios; el rol `inspector`, todos |
 | `gemini_usage` | Lecturas de IA usadas por hora | Solo mediante funciones de la base |
 
-Las fotos de etiquetas van al depósito `label-photos` de Supabase Storage, como `<cuenta>/<id>.jpg`: hasta 800 px, 2 MB y sin ubicación ni otros datos EXIF. El envío está en `services/storageFotos.ts`; todavía ninguna pantalla lo usa.
+Las fotos de etiquetas van al depósito `label-photos` de Supabase Storage, como `<cuenta>/<id>.jpg`: hasta 800 px, 2 MB y sin ubicación ni otros datos EXIF. El envío está en `services/storageFotos.ts`; lo usa el formulario de reportes del Radar. Las ven la propia cuenta y el rol `inspector`. Retirar el reporte no borra la foto.
 
 Los permisos exactos están en las migraciones, y se prueban con `bash supabase/pruebas/ejecutar.sh`.
 

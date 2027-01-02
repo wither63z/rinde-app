@@ -1,3 +1,6 @@
+import type { ProductInput } from '../schemas/rinde.schemas'
+import { evaluarPrecioHoy } from '../services/historialPreciosLocal'
+import type { ClasificacionPrecio } from '../lib/historialPrecios'
 import { Decimal } from './Decimal'
 import { leerMonto, separadorMedida } from '../lib/decimal'
 import type { UseFormRegister } from 'react-hook-form'
@@ -24,11 +27,12 @@ interface Props {
   ajustes: Ajustes
   onAjustes: (a: Ajustes) => void
   /** Costo por unidad ya formateado, o null si faltan datos. */
+  compra?: ProductInput
   costo: { valor: string; unidad: string } | null
 }
 
 /** Un producto de Manual: nombre, precio, cantidad y controles de unidad local, IVA y promo. */
-export function CampoProductoManual({ clave, register, entrada, cantidad, abrirAjustes, onCantidad, onSumar, errores, ajustes, onAjustes, costo }: Props) {
+export function CampoProductoManual({ clave, register, entrada, cantidad, abrirAjustes, onCantidad, onSumar, errores, ajustes, onAjustes, costo, compra }: Props) {
   const letra = clave === 'productA' ? 'A' : 'B'
   const opciones = opcionesCantidad(entrada, ajustes.unidad)
   const errorCantidad = !opciones && !(typeof cantidad === 'number' && Number.isFinite(cantidad) && cantidad > 0) ? errores.quantity : undefined
@@ -41,6 +45,9 @@ export function CampoProductoManual({ clave, register, entrada, cantidad, abrirA
           ? <p className="precio text-base text-tinta">{costo.valor} <span className="text-sm text-gris">por {costo.unidad}</span></p>
           : <p className="text-sm text-gris">Escribe el precio y la cantidad.</p>}
       </div>
+      <AvisoPrecioRecordado estado={compra && evaluarPrecioHoy({
+        nombre: compra.product_name, precio: compra.price, cantidad: compra.quantity, unidad: compra.unit,
+      })?.clasificacion} />
       <div className="grid grid-cols-2 gap-3">
         <label className={etiqueta}>
           Precio (USD)
@@ -94,4 +101,15 @@ export function CampoProductoManual({ clave, register, entrada, cantidad, abrirA
       {errores.unit && <p className="text-sm text-aviso">{errores.unit}</p>}
     </fieldset>
   )
+}
+
+const mensajesPrecio = {
+  minimo_historico: 'Precio más bajo que has registrado',
+  bajo_promedio: 'Más barato que tu promedio habitual',
+  caro: 'Más caro que tu promedio habitual',
+}
+
+export function AvisoPrecioRecordado({ estado }: { estado?: ClasificacionPrecio }) {
+  if (!estado || estado === 'normal') return null
+  return <p className={`rounded-xl bg-niebla px-3 py-2 text-sm font-semibold ${estado === 'caro' ? 'text-oferta' : 'text-rinde'}`}>{mensajesPrecio[estado]}</p>
 }

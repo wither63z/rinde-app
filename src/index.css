@@ -124,3 +124,8 @@ body { @apply bg-niebla font-sans text-tinta antialiased; }
   html { scroll-padding-top: 5rem; }
   .aviso-girar { display: flex; top: calc(.5rem + env(safe-area-inset-top, 0px)); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .entrada-pestana { animation: entrada-pestana 160ms ease-out; }
+  @keyframes entrada-pestana { from { opacity: .75; } to { opacity: 1; } }
+}
