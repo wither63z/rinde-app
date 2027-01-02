@@ -2,6 +2,7 @@ import Play from 'lucide-react/icons/play'
 import { useState } from 'react'
 import { Encabezado } from './Encabezado'
 import { VIDEOS, type VideoRinde } from './listaVideos'
+import { Reproductor } from './Reproductor'
 
 /**
  * Entrada: un video corto · Proceso: muestra la portada y solo descarga el video cuando alguien lo pide
@@ -13,7 +14,7 @@ function Tarjeta({ video, activo, onVer }: { video: VideoRinde; activo: boolean;
     <li className="w-[min(72vw,17rem)] shrink-0 snap-start lg:w-auto">
       <div className="aspect-[9/16] overflow-hidden rounded-2xl bg-tinta">
         {activo ? (
-          <video className="size-full" src={`${ruta}.mp4`} poster={`${ruta}.webp`} controls autoPlay playsInline aria-label={video.titulo} />
+          <Reproductor video={video} />
         ) : (
           <button type="button" onClick={onVer} aria-label={`Ver «${video.titulo}», ${video.segundos} segundos`} className="group relative block size-full">
             <img src={`${ruta}.webp`} alt="" width={540} height={960} loading="lazy" decoding="async" className="size-full object-cover" />

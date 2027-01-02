@@ -78,9 +78,22 @@ test('los videos no se descargan hasta que alguien los pide y se ve uno a la vez
   await expect(videos.getByRole('button')).toHaveCount(5)
   expect(pedidos).toHaveLength(0)
   await videos.getByRole('button', { name: /El chocolate/ }).click()
-  await expect(videos.locator('video')).toHaveAttribute('src', '/landing/videos/chocolate.mp4')
+  await expect(videos.locator('video')).toHaveAttribute('src', /^blob:/)
+  expect(pedidos.map((u) => new URL(u).pathname)).toEqual(['/landing/videos/chocolate.mp4'])
+  await expect.poll(() => videos.locator('video').evaluate((v: HTMLVideoElement) => v.duration)).toBeGreaterThan(20)
   await videos.getByRole('button', { name: /Otro ya cayó/ }).click()
   await expect(videos.locator('video')).toHaveCount(1)
+})
+
+test('si un video no carga, lo dice y deja intentar otra vez', async ({ page }) => {
+  await page.route('**/radar.mp4', (r) => r.abort())
+  await page.goto('/')
+  const videos = page.getByRole('region', { name: 'Míralo en video' })
+  await videos.getByRole('button', { name: /Otro ya cayó/ }).click()
+  await expect(videos.getByText('No se pudo cargar el video.')).toBeVisible()
+  await page.unroute('**/radar.mp4')
+  await videos.getByRole('button', { name: 'Intentar otra vez' }).click()
+  await expect(videos.locator('video')).toHaveAttribute('src', /^blob:/)
 })
 
 test('al bajar, cada bloque entra una vez y nada queda oculto', async ({ page }) => {
