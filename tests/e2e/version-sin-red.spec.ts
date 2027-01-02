@@ -119,3 +119,23 @@ test('A → B con una pestaña en A y la red caída tras el HTML nuevo: abre ent
   await sinRed.goto(`${ORIGEN}/app/`)
   await verHistorial(sinRed)
 })
+
+test('la landing muestra lo recién publicado al recargar, y sin red abre la copia guardada', async ({ page }) => {
+  estado.dir = A
+  estado.red = 'bien'
+  // La copia sin internet se instala después de aceptar los términos.
+  await page.addInitScript(() => localStorage.setItem('rinde:terminos', '1.0'))
+  await abrirControlada(page)
+  const archivosB = page.locator('script[src$="-b.js"]')
+  await page.goto(`${ORIGEN}/`)
+  await expect(archivosB).toHaveCount(0)
+
+  estado.dir = B
+  await page.reload()
+  await expect(archivosB).not.toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Míralo en video' })).toBeAttached()
+
+  estado.red = 'caida'
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+})
